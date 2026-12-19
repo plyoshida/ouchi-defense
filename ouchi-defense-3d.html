@@ -31,6 +31,7 @@ button.on2{background:var(--gold);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:8px;flex-wrap:wrap} .row button{flex:1}
+.row.s3 button{font-size:12px;padding:6px 4px}
 .cam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .cam button{padding:6px;font-size:13px}
 #sel{background:#fff4d6;border-radius:12px;padding:10px 12px;font-size:14px} #sel p{margin:0 0 8px}
 #msg{font-size:13px;color:#4a4438;margin:0}
@@ -81,6 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div id="sel" hidden></div>
   <p id="msg">3Dの地図を読み込んでいます…</p>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="bld">建物：表示</button></div>
+  <div class="row s3"><button class="alt" id="rt">ルート：ふつう</button><button class="alt" id="sz">キャラ：中</button><button class="alt" id="zn">置けない場所：表示</button></div>
   <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。住所の判定（国土地理院）と道路データ（国土地理院、取れないときはOpenStreetMap）のために、周辺の位置をそれぞれのサーバーに送ります。</p>
   <p class="note" id="credit">建物：3D都市モデル（Project PLATEAU）国土交通省（PLATEAU配信サービスのデータを加工して作成）｜地図・航空写真：国土地理院 地理院タイル｜地形：国土地理院 標高タイルを加工して作成｜道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）</p>
 </aside>
@@ -219,14 +221,17 @@ const PT=scene.primitives.add(new Cesium.PointPrimitiveCollection());
 const LB=scene.primitives.add(new Cesium.LabelCollection({scene}));
 const C3=(p,up=0)=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat,(p.h||0)+up);
 const ALWAYS=Number.POSITIVE_INFINITY;
-const SBD=new Cesium.NearFarScalar(150,1.7,4000,.55);
+const SBD=new Cesium.NearFarScalar(150,1.25,4000,.45);
+let SZ=.7; const SZS=[[1,'大'],[.7,'中'],[.45,'小']]; let szI=1;
+const keep=(bb,w,h)=>{ bb._w=w; bb._h=h; return bb; };
+function applySizes(){ for(let i=0;i<BB.length;i++){ const b=BB.get(i); if(b._w){ b.width=b._w*SZ; b.height=b._h*SZ; } } if(homeLB) homeLB.pixelOffset=new Cesium.Cartesian2(0,-85*SZ); }
 
 // ===== 場所えらび =====
 let home=null, homeBB=null, homeLB=null, ringEnt=null;
 const groundAt=pos=>{ const ray=viewer.camera.getPickRay(pos); const c=ray&&scene.globe.pick(ray,scene); if(!c) return null; const g=Cesium.Cartographic.fromCartesian(c); return {lon:Cesium.Math.toDegrees(g.longitude),lat:Cesium.Math.toDegrees(g.latitude),h:g.height}; };
 function setHome(p){
   home=p; if(homeBB) BB.remove(homeBB); if(ringEnt) viewer.entities.remove(ringEnt);
-  homeBB=BB.add({position:C3(p,1),image:IMG.home,width:72,height:72,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS});
+  homeBB=keep(BB.add({position:C3(p,1),image:IMG.home,width:72*SZ,height:72*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}),72,72);
   ringEnt=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(p.lon,p.lat),ellipse:{semiMajorAxis:RADIUS,semiMinorAxis:RADIUS,material:Cesium.Color.fromCssColorString('#ff5a1f').withAlpha(.12),classificationType:Cesium.ClassificationType.TERRAIN}});
   $('here').disabled=false;
 }
@@ -313,16 +318,18 @@ async function start(){
   await bp;
   R=routes.map(pts=>{ const cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+dist2(pts[i-1],pts[i])); return {pts,cum,len:cum[cum.length-1]}; });
   setHome(home); if(ringEnt){ viewer.entities.remove(ringEnt); ringEnt=null; }
-  homeLB=LB.add({position:C3(home,1),pixelOffset:new Cesium.Cartesian2(0,-80),scaleByDistance:SBD,text:'おうち 20',font:'800 18px "M PLUS Rounded 1c",sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#14213d'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,disableDepthTestDistance:ALWAYS});
+  homeLB=LB.add({position:C3(home,1),pixelOffset:new Cesium.Cartesian2(0,-85*SZ),scaleByDistance:SBD,text:'おうち 20',font:'800 18px "M PLUS Rounded 1c",sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#14213d'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,disableDepthTestDistance:ALWAYS});
   for(const r of R){
-    routeEnts.push(viewer.entities.add({polyline:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),clampToGround:true,width:6,material:new Cesium.PolylineDashMaterialProperty({color:Cesium.Color.fromCssColorString('#ffd54f').withAlpha(.85),gapColor:Cesium.Color.fromCssColorString('#14213d').withAlpha(.35),dashLength:24})}}));
-    flagBB.push(BB.add({position:C3(r.pts[0],1),image:IMG.flag,width:30,height:30,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}));
+    routeEnts.push(viewer.entities.add({polyline:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),clampToGround:true,width:6,material:routeMat()}}));
+    flagBB.push(keep(BB.add({position:C3(r.pts[0],1),image:IMG.flag,width:30*SZ,height:30*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}),30,30));
   }
+  buildZones(); applyRoute();
   $('pick').hidden=true; phase='play';
   $('msg').textContent=`${R.length}方向から${roadSrc?`本物の道（${roadSrc}）`:'デモの道'}を通って敵が来ます。${bldInfo?'｜'+bldInfo:''}｜${terrainState}${fetchLog.length?'（'+fetchLog.join('／')+'）':''}`;
   reset(); setCam(1); ui();
+  $('msg').textContent+='｜赤くぬられた場所にはユニットを置けません';
 }
-function clearPlay(){ for(const t of towers||[]) BB.remove(t.bb); for(const e of enemies||[]) BB.remove(e.bb); for(const s of shots||[]) PT.remove(s.pt); for(const b of booms||[]) BB.remove(b.bb); }
+function clearPlay(){ for(const t of towers||[]){ BB.remove(t.bb); if(t.zone) viewer.entities.remove(t.zone); } for(const e of enemies||[]) BB.remove(e.bb); for(const s of shots||[]) PT.remove(s.pt); for(const b of booms||[]) BB.remove(b.bb); }
 function reset(){ clearPlay(); money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; if(homeLB) homeLB.text='おうち 20'; showRange(null); }
 
 // ===== カメラ =====
@@ -358,6 +365,32 @@ const segD=(p,a,b)=>{ const ax=0,ay=0,bx=(b.lon-a.lon)*mx(a.lat),by=(b.lat-a.lat
 const nearPath=p=>{ let m=Infinity; for(const r of R) for(let i=1;i<r.pts.length;i++) m=Math.min(m,segD(p,r.pts[i-1],r.pts[i])); return m; };
 const canPlace=p=>nearPath(p)>=35 && !towers.some(t=>dist2(t.p,p)<65) && dist2(home,p)>50;
 
+// ===== ルートの濃さ・置けない場所・大きさ =====
+let routeMode=0, zoneOn=true, zoneEnts=[], previewEnt=null;
+const routeMat=()=>new Cesium.PolylineDashMaterialProperty({color:Cesium.Color.fromCssColorString('#ffd54f').withAlpha(routeMode?.35:.85),gapColor:Cesium.Color.fromCssColorString('#14213d').withAlpha(routeMode?.12:.35),dashLength:24});
+function applyRoute(){ for(const e of routeEnts){ e.show=routeMode<2; e.polyline.material=routeMat(); } }
+$('rt').onclick=()=>{ routeMode=(routeMode+1)%3; $('rt').textContent='ルート：'+['ふつう','うすく','かくす'][routeMode]; applyRoute(); };
+$('sz').onclick=()=>{ szI=(szI+1)%3; SZ=SZS[szI][0]; $('sz').textContent='キャラ：'+SZS[szI][1]; applySizes(); };
+const NOZONE=Cesium.Color.fromCssColorString('#e0353b').withAlpha(.22);
+const zoneCircle=(p,r)=>viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(p.lon,p.lat),ellipse:{semiMajorAxis:r,semiMinorAxis:r,material:NOZONE,classificationType:Cesium.ClassificationType.TERRAIN}});
+function clearZones(){ for(const e of zoneEnts) viewer.entities.remove(e); zoneEnts=[]; for(const t of towers||[]) if(t.zone){ viewer.entities.remove(t.zone); t.zone=null; } }
+function buildZones(){
+  clearZones();
+  // 敵の通り道から35m以内・おうちから50m以内には置けない
+  for(const r of R) zoneEnts.push(viewer.entities.add({corridor:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),width:70,material:NOZONE,classificationType:Cesium.ClassificationType.TERRAIN}}));
+  zoneEnts.push(zoneCircle(home,50));
+  for(const t of towers) t.zone=zoneCircle(t.p,65);
+  showZones();
+}
+function showZones(){ for(const e of zoneEnts) e.show=zoneOn; for(const t of towers) if(t.zone) t.zone.show=zoneOn; }
+$('zn').onclick=()=>{ zoneOn=!zoneOn; $('zn').textContent='置けない場所：'+(zoneOn?'表示':'かくす'); showZones(); };
+function setPreview(g){
+  if(previewEnt){ viewer.entities.remove(previewEnt); previewEnt=null; }
+  if(!g||phase!=='play'||over||sel) return;
+  const ok=canPlace(g)&&money>=TW[pick].cost, c=Cesium.Color.fromCssColorString(ok?'#3ccf5a':'#e0353b');
+  previewEnt=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(g.lon,g.lat),ellipse:{semiMajorAxis:TW[pick].r,semiMinorAxis:TW[pick].r,material:c.withAlpha(.12),classificationType:Cesium.ClassificationType.TERRAIN}});
+}
+let mvT=0; new Cesium.ScreenSpaceEventHandler(scene.canvas).setInputAction(ev=>{ const now=performance.now(); if(now-mvT<90||phase!=='play') return; mvT=now; setPreview(groundAt(ev.endPosition)); },Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 function showRange(t){
   if(rangeEnt){ viewer.entities.remove(rangeEnt); rangeEnt=null; }
   if(!t) return;
@@ -377,8 +410,8 @@ function ui(){
   if(sel){ const t=sel,T=TW[t.k],up=Math.round(T.cost*.8*t.lv),sell=Math.round(t.spent*.6); $('sel').hidden=false;
     $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button id="sell">売る +${sell}</button><button class="alt" id="eye">このユニットの目線</button></div>`;
     $('eye').onclick=()=>setCam(4);
-    $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; t.bb.width=t.bb.height=56+t.lv*8; showRange(t); ui(); };
-    $('sell').onclick=()=>{ money+=sell; BB.remove(t.bb); towers=towers.filter(x=>x!==t); sel=null; showRange(null); ui(); };
+    $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; keep(t.bb,56+t.lv*8,56+t.lv*8); applySizes(); showRange(t); ui(); };
+    $('sell').onclick=()=>{ money+=sell; BB.remove(t.bb); if(t.zone) viewer.entities.remove(t.zone); towers=towers.filter(x=>x!==t); sel=null; showRange(null); ui(); };
   } else $('sel').hidden=true;
 }
 
@@ -393,7 +426,8 @@ new Cesium.ScreenSpaceEventHandler(scene.canvas).setInputAction(ev=>{
   if(money<T.cost) return void($('msg').textContent='お金が足りません。敵を倒すと増えます。');
   if(!canPlace(g)) return void($('msg').textContent='敵の通り道・ほかのユニット・おうちに近すぎて置けません。');
   const t={isTower:true,k:pick,p:g,lv:1,dmg:T.dmg,r:T.r,cd:0,spent:T.cost,kills:0};
-  t.bb=BB.add({id:t,position:C3(g,1),image:IMG[pick],width:64,height:64,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS});
+  t.bb=keep(BB.add({id:t,position:C3(g,1),image:IMG[pick],width:64*SZ,height:64*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}),64,64);
+  t.zone=zoneCircle(g,65); t.zone.show=zoneOn;
   towers.push(t); money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`; ui();
 },Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
@@ -406,7 +440,7 @@ $('next').onclick=()=>{
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
 $('again').onclick=()=>{ $('ov').hidden=true; reset(); ui(); };
-$('change').onclick=()=>{ $('ov').hidden=true; reset(); for(const e of routeEnts) viewer.entities.remove(e); routeEnts=[]; for(const b of flagBB) BB.remove(b); flagBB=[]; if(homeLB){ LB.remove(homeLB); homeLB=null; }
+$('change').onclick=()=>{ $('ov').hidden=true; reset(); for(const e of routeEnts) viewer.entities.remove(e); routeEnts=[]; clearZones(); setPreview(null); for(const b of flagBB) BB.remove(b); flagBB=[]; if(homeLB){ LB.remove(homeLB); homeLB=null; }
   if(tileset){ scene.primitives.remove(tileset); tileset=null; } setCam(0); phase='select'; $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地面をクリックして、守る場所（おうち）を選んでください<small>ドラッグで移動、ホイール（2本指）で拡大</small>'; if(home) setHome(home); ui(); };
 
@@ -415,7 +449,7 @@ function step(dt){
   if(waveOn){
     spawnT-=dt;
     if(queue.length&&spawnT<=0){ const q=queue.shift(),E=EN[q.type],ri=Math.floor(Math.random()*R.length),p=posOn(ri,0);
-      const e={t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri,d:0,slow:0}; e.bb=BB.add({position:C3(p,1),image:IMG[q.type],width:E.px,height:E.px*.75,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM}); enemies.push(e); spawnT=q.type==='boar'?1.6:.7; }
+      const e={t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri,d:0,slow:0}; e.bb=keep(BB.add({position:C3(p,1),image:IMG[q.type],width:E.px*SZ,height:E.px*.75*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM}),E.px,E.px*.75); enemies.push(e); spawnT=q.type==='boar'?1.6:.7; }
     if(!queue.length&&!enemies.length){ waveOn=false; const bn=10+wave*3; money+=bn; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}`; if(wave>=WAVES) return end(true); ui(); }
   }
   for(const e of enemies){ e.slow-=dt; e.d+=e.sp*(e.slow>0?.5:1)*dt; if(e.d>=R[e.ri].len){ e.dead=true; lives--; ui(); if(lives<=0) return end(false); } }
