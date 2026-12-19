@@ -20,6 +20,9 @@ h1 span{color:var(--acc)} h1 small{display:block;font-size:12px;color:#6b6457;fo
 .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .st div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px}
 .st small{display:block;font-size:11px;color:#6b6457} .st b{font-size:20px}
+#phase{font-size:13px;font-weight:800;text-align:center;border-radius:10px;padding:6px;background:#e3f5e8;color:#1d6b35}
+#phase.war{background:#ffe3dc;color:#b3261e}
+#phase.mv{background:#fff1c2;color:#7a5200}
 .tw{display:grid;gap:8px}
 .tw button{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);padding:6px 10px}
 .tw button.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff5a1f44}
@@ -34,7 +37,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row.s3 button{font-size:12px;padding:6px 4px}
 .cam{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .cam button{padding:6px;font-size:13px}
 #sel{background:#fff4d6;border-radius:12px;padding:10px 12px;font-size:14px} #sel p{margin:0 0 8px}
-#msg{font-size:13px;color:#4a4438;margin:0}
+#sel .hint{font-size:12px;color:#6b4e00;margin:8px 0 0}
+#msg{font-size:13px;color:#4a4438;margin:0;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.legend{font-size:12px;display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;gap:8px;align-items:center}
+.legend s{display:inline-block;width:22px;height:12px;border-radius:6px;flex:none;text-decoration:none}
 .note{font-size:11px;color:#6b6457;margin:0}
 .pick{position:absolute;left:12px;right:12px;top:12px;z-index:10;background:var(--paper);border-radius:12px;padding:10px 14px;box-shadow:0 4px 14px #0005;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pick p{margin:0;flex:1 1 240px;font-weight:800} .pick small{display:block;font-weight:500;font-size:12px;color:#6b6457}
@@ -76,11 +83,18 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div><small>おうちの体力</small><b id="lives">-</b></div>
     <div><small>ウェーブ</small><b id="wave">-</b></div>
   </div>
+  <div id="phase" hidden></div>
   <div class="tw" id="tw"></div>
   <div class="row"><button class="acc" id="next" disabled>ウェーブ開始</button><button id="spd">速さ ×1</button></div>
   <div class="cam"><button id="c1">上から</button><button id="c2">ななめ</button><button id="c3">おうち目線</button></div>
   <div id="sel" hidden></div>
   <p id="msg">3Dの地図を読み込んでいます…</p>
+  <ul class="legend">
+    <li><s style="background:rgba(224,53,59,.45)"></s>赤くぬられた場所：ユニットを置けない</li>
+    <li><s style="background:repeating-linear-gradient(90deg,#f39a3c 0 6px,#fff0 6px 10px)"></s>点線の丸：ユニットの攻撃範囲</li>
+    <li><s style="background:#f39a3c"></s>道が太く光る部分：攻撃がとどく場所</li>
+  </ul>
+  <div class="row"><button class="alt" id="rg">攻撃範囲：全部表示</button></div>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="bld">建物：表示</button></div>
   <div class="row s3"><button class="alt" id="rt">ルート：ふつう</button><button class="alt" id="sz">キャラ：中</button><button class="alt" id="zn">置けない場所：表示</button></div>
   <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。住所の判定（国土地理院）と道路データ（国土地理院、取れないときはOpenStreetMap）のために、周辺の位置をそれぞれのサーバーに送ります。</p>
@@ -95,14 +109,16 @@ const $=id=>document.getElementById(id);
 const M=1/111320;  // 1mあたりの緯度（だいたい）
 const mx=(lat)=>111320*Math.cos(lat*Math.PI/180);
 const dist2=(a,b)=>Math.hypot((b.lon-a.lon)*mx(a.lat),(b.lat-a.lat)*110540);
+const msg=t=>{ $('msg').textContent=t; };
 
 // ===== ユニットと敵（単位はメートル・秒） =====
 const TW={
-  cat:{n:'ねこ警備員',cost:50,r:170,dmg:12,rate:.55,d:'どんぐりを投げて1体ずつ攻撃',shot:'#8a5a2b'},
-  kap:{n:'カッパ消防士',cost:70,r:145,dmg:4,rate:.4,slow:.5,d:'水をかけて敵をおそくする',shot:'#4aa8ff'},
-  han:{n:'花火職人',cost:120,r:210,dmg:24,rate:1.5,splash:80,d:'打ち上げ花火でまとめてドカン',shot:'#ff3d6e'}
+  cat:{n:'ねこ警備員',cost:50,r:170,rn:'ふつう',dmg:12,rate:.55,d:'どんぐりを投げて1体ずつ攻撃',shot:'#8a5a2b',col:'#f39a3c'},
+  kap:{n:'カッパ消防士',cost:70,r:145,rn:'短い',dmg:4,rate:.4,slow:.5,d:'水をかけて敵をおそくする',shot:'#4aa8ff',col:'#2f8fff'},
+  han:{n:'花火職人',cost:120,r:210,rn:'長い',dmg:24,rate:1.5,splash:80,d:'打ち上げ花火でまとめてドカン',shot:'#ff3d6e',col:'#ff3d6e'}
 };
 const EN={crow:{n:'カラス',hp:30,sp:70,rw:4,px:44},tanu:{n:'タヌキ',hp:85,sp:42,rw:7,px:52},boar:{n:'イノシシ',hp:330,sp:27,rw:35,px:78}};
+const NO_PATH=35, NO_TOWER=65, NO_HOME=50;   // 置けない距離（m）
 
 // ===== 絵（キャンバスで描く） =====
 function drawUnit(c,k,x,y,s){
@@ -162,7 +178,7 @@ const GSIc=new Cesium.Credit('<a href="https://maps.gsi.go.jp/development/ichira
 const photoL=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({url:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',maximumLevel:18,credit:GSIc}));
 const stdL=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({url:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',maximumLevel:18,credit:GSIc})); stdL.show=false;
 let terrainOK=false, terrainState='地形：読み込み中…', terrainFailed=false;
-const showStatus=()=>{ if(phase==='select') $('msg').textContent='地面をクリックして、守る場所を選んでください。｜'+terrainState; };
+const showStatus=()=>{ if(phase==='select') msg('地面をクリックして、守る場所を選んでください。｜'+terrainState); };
 function terrainFail(why){
   if(terrainFailed) return; terrainFailed=true; terrainOK=false;
   viewer.terrainProvider=new Cesium.EllipsoidTerrainProvider();
@@ -304,7 +320,9 @@ let usePhoto=true;
 $('lay').onclick=()=>{ usePhoto=!usePhoto; photoL.show=usePhoto; stdL.show=!usePhoto; $('lay').textContent=usePhoto?'地図に切り替え':'航空写真に切り替え'; };
 
 // ===== ゲームの状態 =====
-let R=[], money, lives, wave, towers, enemies, shots, booms, queue, spawnT, pick='cat', sel=null, speed=1, waveOn=false, over=false, camMode=0, routeEnts=[], flagBB=[], rangeEnt=null;
+let R=[], money, lives, wave, towers, enemies, shots, booms, queue, spawnT, pick='cat', sel=null, speed=1, waveOn=false, over=false, camMode=0, routeEnts=[], flagBB=[];
+let moving=null, showAll=true, rangeAll=[], ghostBB=null, ghostLB=null, ghostK='';
+const canMove=()=>phase==='play' && !over && !waveOn;
 async function start(){
   if(!home) return; phase='loading'; $('here').disabled=true; $('demo').disabled=true;
   $('pickMsg').innerHTML='3Dの街と道路を読み込み中…<small>PLATEAUの建物、国土地理院の道路データなどを読み込んでいます（10〜30秒）</small>';
@@ -320,17 +338,17 @@ async function start(){
   setHome(home); if(ringEnt){ viewer.entities.remove(ringEnt); ringEnt=null; }
   homeLB=LB.add({position:C3(home,1),pixelOffset:new Cesium.Cartesian2(0,-85*SZ),scaleByDistance:SBD,text:'おうち 20',font:'800 18px "M PLUS Rounded 1c",sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#14213d'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,disableDepthTestDistance:ALWAYS});
   for(const r of R){
-    routeEnts.push(viewer.entities.add({polyline:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),clampToGround:true,width:6,material:routeMat()}}));
+    routeEnts.push(viewer.entities.add({polyline:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),clampToGround:true,width:6,material:routeMat(),zIndex:1}}));
     flagBB.push(keep(BB.add({position:C3(r.pts[0],1),image:IMG.flag,width:30*SZ,height:30*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}),30,30));
   }
   buildZones(); applyRoute();
   $('pick').hidden=true; phase='play';
-  $('msg').textContent=`${R.length}方向から${roadSrc?`本物の道（${roadSrc}）`:'デモの道'}を通って敵が来ます。${bldInfo?'｜'+bldInfo:''}｜${terrainState}${fetchLog.length?'（'+fetchLog.join('／')+'）':''}`;
+  const info=`${R.length}方向から${roadSrc?`本物の道（${roadSrc}）`:'デモの道'}を通って敵が来ます。${bldInfo?'｜'+bldInfo:''}｜${terrainState}${fetchLog.length?'（'+fetchLog.join('／')+'）':''}`;
   reset(); setCam(1); ui();
-  $('msg').textContent+='｜赤くぬられた場所にはユニットを置けません';
+  msg(info+'｜赤くぬられた場所には置けません。置いたユニットは、ウェーブ開始前なら選んで「動かす」で移動できます。');
 }
 function clearPlay(){ for(const t of towers||[]){ BB.remove(t.bb); if(t.zone) viewer.entities.remove(t.zone); } for(const e of enemies||[]) BB.remove(e.bb); for(const s of shots||[]) PT.remove(s.pt); for(const b of booms||[]) BB.remove(b.bb); }
-function reset(){ clearPlay(); money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; if(homeLB) homeLB.text='おうち 20'; showRange(null); }
+function reset(){ clearPlay(); money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; moving=null; waveOn=false; over=false; if(homeLB) homeLB.text='おうち 20'; setPreview(null); refreshRanges(); }
 
 // ===== カメラ =====
 let homeDir=0;
@@ -347,13 +365,13 @@ function setCam(m){
     // おうちから、敵のスタート地点の方向を見る（少し先の道の点をめざす）
     const r=R[homeDir], tgt=r.pts[0];
     eyeView(home,28,headTo(home,tgt),-9);
-    $('msg').textContent=`おうち目線：${homeDir+1}番目の入口のほうを見ています（もう一度押すと向きが変わります）`;
+    msg(`おうち目線：${homeDir+1}番目の入口のほうを見ています（もう一度押すと向きが変わります）`);
   }
   if(m===4&&sel){
     // ユニットの位置から、いちばん近い道の点のほうを見る
     let best=null,bd=Infinity; for(const r of R) for(const p of r.pts){ const d=dist2(sel.p,p); if(d>15&&d<bd){bd=d;best=p;} }
     eyeView(sel.p,16,best?headTo(sel.p,best):0,-12);
-    $('msg').textContent=`${TW[sel.k].n}の目線で見ています。上の視点に戻るときは「上から」を押してください。`;
+    msg(`${TW[sel.k].n}の目線で見ています。上の視点に戻るときは「上から」を押してください。`);
   }
 }
 $('c1').onclick=()=>setCam(1); $('c2').onclick=()=>setCam(2); $('c3').onclick=()=>setCam(3);
@@ -361,9 +379,19 @@ $('c1').onclick=()=>setCam(1); $('c2').onclick=()=>setCam(2); $('c3').onclick=()
 // ===== 位置の計算 =====
 const posOn=(ri,d)=>{ const r=R[ri]; let i=1; while(i<r.cum.length-1&&r.cum[i]<d) i++; const a=r.pts[i-1], b=r.pts[i], f=Math.min(1,(d-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1));
   return {lon:a.lon+(b.lon-a.lon)*f,lat:a.lat+(b.lat-a.lat)*f,h:(a.h||0)+((b.h||0)-(a.h||0))*f,hd:Math.atan2((b.lon-a.lon)*mx(a.lat),(b.lat-a.lat)*110540)}; };
-const segD=(p,a,b)=>{ const ax=0,ay=0,bx=(b.lon-a.lon)*mx(a.lat),by=(b.lat-a.lat)*110540,px=(p.lon-a.lon)*mx(a.lat),py=(p.lat-a.lat)*110540; const l=bx*bx+by*by; let t=l?(px*bx+py*by)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-bx*t,py-by*t); };
+const segD=(p,a,b)=>{ const bx=(b.lon-a.lon)*mx(a.lat),by=(b.lat-a.lat)*110540,px=(p.lon-a.lon)*mx(a.lat),py=(p.lat-a.lat)*110540; const l=bx*bx+by*by; let t=l?(px*bx+py*by)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-bx*t,py-by*t); };
 const nearPath=p=>{ let m=Infinity; for(const r of R) for(let i=1;i<r.pts.length;i++) m=Math.min(m,segD(p,r.pts[i-1],r.pts[i])); return m; };
-const canPlace=p=>nearPath(p)>=35 && !towers.some(t=>dist2(t.p,p)<65) && dist2(home,p)>50;
+// 置けるかどうか（置けないときは理由の記号を返す）
+const WHY={path:['敵の通り道に近すぎます。赤くぬられた場所の外に置いてください。','道に近い'],
+  tower:['ほかのユニットに近すぎます。赤い丸の外に置いてください。','ユニットに近い'],
+  home:['おうちに近すぎます。','おうちに近い'], money:['お金が足りません。敵を倒すと増えます。','お金不足']};
+function check(p,ignore,cost){
+  if(nearPath(p)<NO_PATH) return 'path';
+  if(towers.some(t=>t!==ignore&&dist2(t.p,p)<NO_TOWER)) return 'tower';
+  if(dist2(home,p)<=NO_HOME) return 'home';
+  if(cost&&money<cost) return 'money';
+  return null;
+}
 
 // ===== ルートの濃さ・置けない場所・大きさ =====
 let routeMode=0, zoneOn=true, zoneEnts=[], previewEnt=null;
@@ -377,41 +405,102 @@ function clearZones(){ for(const e of zoneEnts) viewer.entities.remove(e); zoneE
 function buildZones(){
   clearZones();
   // 敵の通り道から35m以内・おうちから50m以内には置けない
-  for(const r of R) zoneEnts.push(viewer.entities.add({corridor:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),width:70,material:NOZONE,classificationType:Cesium.ClassificationType.TERRAIN}}));
-  zoneEnts.push(zoneCircle(home,50));
-  for(const t of towers) t.zone=zoneCircle(t.p,65);
+  for(const r of R) zoneEnts.push(viewer.entities.add({corridor:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),width:NO_PATH*2,material:NOZONE,classificationType:Cesium.ClassificationType.TERRAIN}}));
+  zoneEnts.push(zoneCircle(home,NO_HOME));
+  for(const t of towers) t.zone=zoneCircle(t.p,NO_TOWER);
   showZones();
 }
-function showZones(){ for(const e of zoneEnts) e.show=zoneOn; for(const t of towers) if(t.zone) t.zone.show=zoneOn; }
+function showZones(){ for(const e of zoneEnts) e.show=zoneOn; for(const t of towers) if(t.zone) t.zone.show=zoneOn&&t!==moving; }
 $('zn').onclick=()=>{ zoneOn=!zoneOn; $('zn').textContent='置けない場所：'+(zoneOn?'表示':'かくす'); showZones(); };
+
+// ===== 攻撃範囲：丸（点線）＋「道のうち攻撃がとどく部分」を太く光らせる =====
+const circlePts=(p,r,n=72)=>{ const a=[]; for(let i=0;i<=n;i++){ const t=i/n*Math.PI*2; a.push(Cesium.Cartesian3.fromDegrees(p.lon+Math.sin(t)*r/mx(p.lat),p.lat+Math.cos(t)*r/110540)); } return a; };
+function coverRuns(c,r){
+  const runs=[];
+  for(const rt of R){
+    let cur=[];
+    for(let i=1;i<rt.pts.length;i++){
+      const a=rt.pts[i-1], b=rt.pts[i], n=Math.max(1,Math.ceil(dist2(a,b)/6));
+      for(let k=(i===1?0:1);k<=n;k++){ const f=k/n, q={lon:a.lon+(b.lon-a.lon)*f,lat:a.lat+(b.lat-a.lat)*f};
+        if(dist2(c,q)<=r) cur.push(q); else { if(cur.length>1) runs.push(cur); cur=[]; } }
+    }
+    if(cur.length>1) runs.push(cur);
+  }
+  return runs;
+}
+function rangeEnts(p,r,css,strong){
+  const c=Cesium.Color.fromCssColorString(css), out=[];
+  out.push(viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(p.lon,p.lat),ellipse:{semiMajorAxis:r,semiMinorAxis:r,material:c.withAlpha(strong?.16:.06),classificationType:Cesium.ClassificationType.TERRAIN}}));
+  out.push(viewer.entities.add({polyline:{positions:circlePts(p,r),clampToGround:true,width:strong?4:2.5,zIndex:3,material:strong?c.withAlpha(.95):new Cesium.PolylineDashMaterialProperty({color:c.withAlpha(.85),dashLength:18})}}));
+  for(const run of coverRuns(p,r)) out.push(viewer.entities.add({polyline:{positions:run.map(q=>Cesium.Cartesian3.fromDegrees(q.lon,q.lat)),clampToGround:true,width:strong?13:9,zIndex:2,material:c.withAlpha(strong?.9:.6)}}));
+  return out;
+}
+function refreshRanges(){
+  for(const e of rangeAll) viewer.entities.remove(e); rangeAll=[];
+  if(phase!=='play') return;
+  for(const t of towers||[]){ if(t===moving) continue; if(showAll||t===sel) rangeAll.push(...rangeEnts(t.p,t.r,TW[t.k].col,t===sel)); }
+}
+$('rg').onclick=()=>{ showAll=!showAll; $('rg').textContent=showAll?'攻撃範囲：全部表示':'攻撃範囲：選んだものだけ'; refreshRanges(); };
+
+// ===== 置く・動かす前の「見本」 =====
 function setPreview(g){
   if(previewEnt){ viewer.entities.remove(previewEnt); previewEnt=null; }
-  if(!g||phase!=='play'||over||sel) return;
-  const ok=canPlace(g)&&money>=TW[pick].cost, c=Cesium.Color.fromCssColorString(ok?'#3ccf5a':'#e0353b');
-  previewEnt=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(g.lon,g.lat),ellipse:{semiMajorAxis:TW[pick].r,semiMinorAxis:TW[pick].r,material:c.withAlpha(.12),classificationType:Cesium.ClassificationType.TERRAIN}});
+  if(ghostBB){ ghostBB.show=false; ghostLB.show=false; }
+  if(!g||phase!=='play'||over) return;
+  if(sel&&!moving) return;
+  const k=moving?moving.k:pick, r=moving?moving.r:TW[k].r, why=check(g,moving,moving?0:TW[k].cost), ok=!why;
+  const c=Cesium.Color.fromCssColorString(ok?TW[k].col:'#e0353b');
+  previewEnt=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(g.lon,g.lat),ellipse:{semiMajorAxis:r,semiMinorAxis:r,material:c.withAlpha(.18),classificationType:Cesium.ClassificationType.TERRAIN}});
+  if(!ghostBB){
+    ghostBB=BB.add({position:C3(g,1),image:IMG[k],width:64*SZ,height:64*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS});
+    ghostLB=LB.add({position:C3(g,1),text:'',font:'800 16px "M PLUS Rounded 1c",sans-serif',fillColor:Cesium.Color.WHITE,showBackground:true,backgroundPadding:new Cesium.Cartesian2(8,5),verticalOrigin:Cesium.VerticalOrigin.TOP,pixelOffset:new Cesium.Cartesian2(0,10),disableDepthTestDistance:ALWAYS});
+    ghostK=k;
+  }
+  if(ghostK!==k){ ghostBB.image=IMG[k]; ghostK=k; }
+  ghostBB.position=C3(g,1); ghostBB.width=64*SZ; ghostBB.height=64*SZ; ghostBB.color=Cesium.Color.WHITE.withAlpha(ok?.8:.45); ghostBB.show=true;
+  ghostLB.position=C3(g,1); ghostLB.text=ok?(moving?'ここに動かす':'ここに置ける'):'置けない：'+WHY[why][1];
+  ghostLB.backgroundColor=Cesium.Color.fromCssColorString(ok?'#1d9a46':'#e0353b').withAlpha(.92); ghostLB.show=true;
 }
 let mvT=0; new Cesium.ScreenSpaceEventHandler(scene.canvas).setInputAction(ev=>{ const now=performance.now(); if(now-mvT<90||phase!=='play') return; mvT=now; setPreview(groundAt(ev.endPosition)); },Cesium.ScreenSpaceEventType.MOUSE_MOVE);
-function showRange(t){
-  if(rangeEnt){ viewer.entities.remove(rangeEnt); rangeEnt=null; }
-  if(!t) return;
-  rangeEnt=viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(t.p.lon,t.p.lat),ellipse:{semiMajorAxis:t.r,semiMinorAxis:t.r,material:Cesium.Color.fromCssColorString('#ff5a1f').withAlpha(.18),classificationType:Cesium.ClassificationType.TERRAIN}});
+
+// ===== 動かす =====
+function startMove(t){
+  if(!canMove()) return;
+  moving=t; t.bb.color=Cesium.Color.WHITE.withAlpha(.4); showZones(); refreshRanges(); ui();
+  msg(`${TW[t.k].n}を動かします。新しい場所をクリック（タップ）してください。やめるときは「やめる」かEscキー。`);
 }
+function endMove(){
+  if(!moving) return; moving.bb.color=Cesium.Color.WHITE; moving=null; showZones(); setPreview(null); refreshRanges(); ui();
+}
+function moveTo(t,g){
+  t.p=g; t.bb.position=C3(g,1);
+  if(t.zone) viewer.entities.remove(t.zone); t.zone=zoneCircle(g,NO_TOWER);
+  sel=t; endMove(); msg(`${TW[t.k].n}を動かしました。`);
+}
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&moving){ endMove(); msg('動かすのをやめました。'); } });
 
 // ===== 画面 =====
-$('tw').innerHTML=Object.entries(TW).map(([k,t])=>`<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}</small></span><b>${t.cost}</b></button>`).join('');
+$('tw').innerHTML=Object.entries(TW).map(([k,t])=>`<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}｜範囲：${t.rn}</small></span><b>${t.cost}</b></button>`).join('');
 for(const c of $('tw').querySelectorAll('canvas')) drawUnit(c.getContext('2d'),c.dataset.u,44,40,30);
-$('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; sel=null; showRange(null); ui(); };
+$('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; if(moving) endMove(); sel=null; refreshRanges(); msg(`${TW[pick].n}を選びました。赤くぬられた場所の外をクリックすると置けます。`); ui(); };
 function ui(){
   const play=phase==='play';
   $('money').textContent=play?money:'-'; $('lives').textContent=play?lives:'-'; $('wave').textContent=play?`${wave}/${WAVES}`:'-';
   for(const b of $('tw').children){ b.classList.toggle('on',b.dataset.k===pick&&!sel); b.disabled=!play||money<TW[b.dataset.k].cost; }
   $('next').disabled=!play||waveOn||over||wave>=WAVES; $('next').textContent=waveOn?'ウェーブ中…':wave>=WAVES?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
+  $('phase').hidden=!play;
+  $('phase').className=moving?'mv':waveOn?'war':'';
+  $('phase').textContent=moving?'移動中：新しい場所をクリックしてください':waveOn?'ウェーブ中：ユニットは動かせません（置く・強化はできます）':'じゅんび中：ユニットを置いたり動かしたりできます';
   if(homeLB) homeLB.text=`おうち ${lives}`;
-  if(sel){ const t=sel,T=TW[t.k],up=Math.round(T.cost*.8*t.lv),sell=Math.round(t.spent*.6); $('sel').hidden=false;
-    $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button id="sell">売る +${sell}</button><button class="alt" id="eye">このユニットの目線</button></div>`;
+  if(sel){ const t=sel,T=TW[t.k],up=Math.round(T.cost*.8*t.lv), full=wave===0&&!waveOn, back=full?t.spent:Math.round(t.spent*.6); $('sel').hidden=false;
+    $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜範囲 ${T.rn}（${Math.round(t.r)}m）｜倒した数 ${t.kills}</p>
+      <div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button id="sell">${full?'取り消し':'売る'} +${back}</button></div>
+      <div class="row" style="margin-top:8px"><button class="${moving===t?'on2':'alt'}" id="mv" ${canMove()?'':'disabled'}>${moving===t?'やめる':'動かす'}</button><button class="alt" id="eye">このユニットの目線</button></div>
+      <p class="hint">${canMove()?(moving===t?'新しい場所をクリック（タップ）すると動きます。':'「動かす」を押してから、新しい場所をクリックすると動かせます。'):'ウェーブ中は動かせません。終わったら動かせます。'}</p>`;
     $('eye').onclick=()=>setCam(4);
-    $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; keep(t.bb,56+t.lv*8,56+t.lv*8); applySizes(); showRange(t); ui(); };
-    $('sell').onclick=()=>{ money+=sell; BB.remove(t.bb); if(t.zone) viewer.entities.remove(t.zone); towers=towers.filter(x=>x!==t); sel=null; showRange(null); ui(); };
+    $('mv').onclick=()=>{ if(moving===t){ endMove(); msg('動かすのをやめました。'); } else startMove(t); };
+    $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; keep(t.bb,56+t.lv*8,56+t.lv*8); applySizes(); refreshRanges(); ui(); };
+    $('sell').onclick=()=>{ if(moving===t) endMove(); money+=back; BB.remove(t.bb); if(t.zone) viewer.entities.remove(t.zone); towers=towers.filter(x=>x!==t); sel=null; refreshRanges(); msg(full?'置くのを取り消しました（全額もどり）。':'ユニットを売りました。'); ui(); };
   } else $('sel').hidden=true;
 }
 
@@ -420,28 +509,36 @@ new Cesium.ScreenSpaceEventHandler(scene.canvas).setInputAction(ev=>{
   if(phase==='select'){ const g=groundAt(ev.position); if(g) setHome(g); return; }
   if(phase!=='play'||over) return;
   const pk=scene.pick(ev.position);
-  if(pk&&pk.id&&pk.id.isTower){ sel=sel===pk.id?null:pk.id; showRange(sel); ui(); return; }
-  if(sel){ sel=null; showRange(null); ui(); return; }
+  if(moving){
+    if(pk&&pk.id===moving){ endMove(); msg('動かすのをやめました。'); return; }
+    const g=groundAt(ev.position); if(!g) return;
+    const why=check(g,moving); if(why){ msg(WHY[why][0]); setPreview(g); return; }
+    moveTo(moving,g); return;
+  }
+  if(pk&&pk.id&&pk.id.isTower){ sel=sel===pk.id?null:pk.id; setPreview(null); refreshRanges(); ui();
+    if(sel) msg(canMove()?'「動かす」を押すと、場所を変えられます。':'ウェーブ中は動かせません。'); return; }
+  if(sel){ sel=null; refreshRanges(); ui(); return; }
   const g=groundAt(ev.position); if(!g) return; const T=TW[pick];
-  if(money<T.cost) return void($('msg').textContent='お金が足りません。敵を倒すと増えます。');
-  if(!canPlace(g)) return void($('msg').textContent='敵の通り道・ほかのユニット・おうちに近すぎて置けません。');
+  const why=check(g,null,T.cost); if(why){ msg(WHY[why][0]); setPreview(g); return; }
   const t={isTower:true,k:pick,p:g,lv:1,dmg:T.dmg,r:T.r,cd:0,spent:T.cost,kills:0};
   t.bb=keep(BB.add({id:t,position:C3(g,1),image:IMG[pick],width:64*SZ,height:64*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}),64,64);
-  t.zone=zoneCircle(g,65); t.zone.show=zoneOn;
-  towers.push(t); money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`; ui();
+  t.zone=zoneCircle(g,NO_TOWER); t.zone.show=zoneOn;
+  towers.push(t); money-=T.cost; setPreview(null); refreshRanges();
+  msg(`${T.n}を配置しました。${!waveOn?'ウェーブ開始前なら、選んで「動かす」で場所を変えられます。':''}`); ui();
 },Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
 $('next').onclick=()=>{
   if(phase!=='play'||waveOn||over||wave>=WAVES) return;
+  if(moving) endMove();
   wave++; waveOn=true; queue=[]; const n=6+wave*3, mult=1+(wave-1)*.42;
   for(let i=0;i<n;i++) queue.push({type:wave>=2&&i%3===2?'tanu':'crow',mult});
   if(wave%5===0) queue.push({type:'boar',mult},{type:'boar',mult}); else if(wave>=6) queue.push({type:'boar',mult:mult*.7});
-  spawnT=0; $('msg').textContent=wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`; ui();
+  spawnT=0; msg(wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`); ui();
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
 $('again').onclick=()=>{ $('ov').hidden=true; reset(); ui(); };
 $('change').onclick=()=>{ $('ov').hidden=true; reset(); for(const e of routeEnts) viewer.entities.remove(e); routeEnts=[]; clearZones(); setPreview(null); for(const b of flagBB) BB.remove(b); flagBB=[]; if(homeLB){ LB.remove(homeLB); homeLB=null; }
-  if(tileset){ scene.primitives.remove(tileset); tileset=null; } setCam(0); phase='select'; $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
+  if(tileset){ scene.primitives.remove(tileset); tileset=null; } setCam(0); phase='select'; refreshRanges(); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地面をクリックして、守る場所（おうち）を選んでください<small>ドラッグで移動、ホイール（2本指）で拡大</small>'; if(home) setHome(home); ui(); };
 
 // ===== 1コマ =====
@@ -450,7 +547,7 @@ function step(dt){
     spawnT-=dt;
     if(queue.length&&spawnT<=0){ const q=queue.shift(),E=EN[q.type],ri=Math.floor(Math.random()*R.length),p=posOn(ri,0);
       const e={t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri,d:0,slow:0}; e.bb=keep(BB.add({position:C3(p,1),image:IMG[q.type],width:E.px*SZ,height:E.px*.75*SZ,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM}),E.px,E.px*.75); enemies.push(e); spawnT=q.type==='boar'?1.6:.7; }
-    if(!queue.length&&!enemies.length){ waveOn=false; const bn=10+wave*3; money+=bn; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}`; if(wave>=WAVES) return end(true); ui(); }
+    if(!queue.length&&!enemies.length){ waveOn=false; const bn=10+wave*3; money+=bn; msg(`ウェーブ${wave}クリア！ ボーナス +${bn}。次のウェーブまで、ユニットを動かせます。`); if(wave>=WAVES) return end(true); ui(); }
   }
   for(const e of enemies){ e.slow-=dt; e.d+=e.sp*(e.slow>0?.5:1)*dt; if(e.d>=R[e.ri].len){ e.dead=true; lives--; ui(); if(lives<=0) return end(false); } }
   for(const t of towers){ t.cd-=dt; if(t.cd>0) continue; let best=null,bd=-1;
@@ -468,7 +565,7 @@ function hit(t,e,p){
   if(T.splash){ booms.push({r:T.splash,life:.5,bb:BB.add({position:C3(p,25),image:IMG.boom,width:T.splash,height:T.splash,sizeInMeters:true,disableDepthTestDistance:ALWAYS})}); for(const en of enemies) if(dist2(posOn(en.ri,en.d),p)<=T.splash) dmgTo(en,t.dmg); }
   else { dmgTo(e,t.dmg); if(T.slow) e.slow=1.5; }
 }
-function end(win){ over=true; waveOn=false; ui();
+function end(win){ over=true; waveOn=false; if(moving) endMove(); setPreview(null); ui();
   $('ovT').textContent=win?'おうちを守りきった！':'おうちまで来られてしまった…';
   $('ovP').textContent=win?`全${WAVES}ウェーブクリア！ おうちの体力 ${lives}、ユニット ${towers.length}体。`:`ウェーブ${wave}で力つきました。置き場所を変えてもう一度！`;
   $('ov').hidden=false; }
