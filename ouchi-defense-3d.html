@@ -461,6 +461,7 @@ function setPreview(g){
   ghostLB.position=C3(g,1); ghostLB.text=ok?(moving?'ここに動かす':'ここに置ける'):'置けない：'+WHY[why][1];
   ghostLB.backgroundColor=Cesium.Color.fromCssColorString(ok?'#1d9a46':'#e0353b').withAlpha(.92); ghostLB.show=true;
 }
+scene.canvas.addEventListener('mouseleave',()=>setPreview(null));
 let mvT=0; new Cesium.ScreenSpaceEventHandler(scene.canvas).setInputAction(ev=>{ const now=performance.now(); if(now-mvT<90||phase!=='play') return; mvT=now; setPreview(groundAt(ev.endPosition)); },Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
 // ===== 動かす =====
