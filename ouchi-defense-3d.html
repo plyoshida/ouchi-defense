@@ -77,7 +77,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
   <div class="tw" id="tw"></div>
   <div class="row"><button class="acc" id="next" disabled>ウェーブ開始</button><button id="spd">速さ ×1</button></div>
-  <div class="cam"><button id="c1">上から</button><button id="c2">ななめ</button><button id="c3">敵目線</button></div>
+  <div class="cam"><button id="c1">上から</button><button id="c2">ななめ</button><button id="c3">おうち目線</button></div>
   <div id="sel" hidden></div>
   <p id="msg">3Dの地図を読み込んでいます…</p>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="bld">建物：表示</button></div>
@@ -326,13 +326,28 @@ function clearPlay(){ for(const t of towers||[]) BB.remove(t.bb); for(const e of
 function reset(){ clearPlay(); money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; if(homeLB) homeLB.text='おうち 20'; showRange(null); }
 
 // ===== カメラ =====
+let homeDir=0;
+const headTo=(a,b)=>Math.atan2((b.lon-a.lon)*mx(a.lat),(b.lat-a.lat)*110540);
+const eyeView=(p,up,hd,pitch)=>viewer.camera.flyTo({destination:C3(p,up),orientation:{heading:hd,pitch:Cesium.Math.toRadians(pitch),roll:0},duration:.9});
 function setCam(m){
-  if(camMode===3&&m!==3) viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+  const again=(m===3&&camMode===3);
   camMode=m; ['c1','c2','c3'].forEach((id,i)=>$(id).classList.toggle('on2',i+1===m));
   if(!home) return;
   if(m===1) camTo(home.lon,home.lat,(home.h||0)+1700,-75);
   if(m===2) camTo(home.lon,home.lat,(home.h||0)+520,-30);
-  if(m===3 && !enemies.length) $('msg').textContent='敵目線：ウェーブ中に、先頭の敵の後ろからついていきます。';
+  if(m===3&&R.length){
+    if(again) homeDir=(homeDir+1)%R.length;
+    // おうちから、敵のスタート地点の方向を見る（少し先の道の点をめざす）
+    const r=R[homeDir], tgt=r.pts[0];
+    eyeView(home,28,headTo(home,tgt),-9);
+    $('msg').textContent=`おうち目線：${homeDir+1}番目の入口のほうを見ています（もう一度押すと向きが変わります）`;
+  }
+  if(m===4&&sel){
+    // ユニットの位置から、いちばん近い道の点のほうを見る
+    let best=null,bd=Infinity; for(const r of R) for(const p of r.pts){ const d=dist2(sel.p,p); if(d>15&&d<bd){bd=d;best=p;} }
+    eyeView(sel.p,16,best?headTo(sel.p,best):0,-12);
+    $('msg').textContent=`${TW[sel.k].n}の目線で見ています。上の視点に戻るときは「上から」を押してください。`;
+  }
 }
 $('c1').onclick=()=>setCam(1); $('c2').onclick=()=>setCam(2); $('c3').onclick=()=>setCam(3);
 
@@ -360,7 +375,8 @@ function ui(){
   $('next').disabled=!play||waveOn||over||wave>=WAVES; $('next').textContent=waveOn?'ウェーブ中…':wave>=WAVES?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
   if(homeLB) homeLB.text=`おうち ${lives}`;
   if(sel){ const t=sel,T=TW[t.k],up=Math.round(T.cost*.8*t.lv),sell=Math.round(t.spent*.6); $('sel').hidden=false;
-    $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button id="sell">売る +${sell}</button></div>`;
+    $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button id="sell">売る +${sell}</button><button class="alt" id="eye">このユニットの目線</button></div>`;
+    $('eye').onclick=()=>setCam(4);
     $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; t.bb.width=t.bb.height=56+t.lv*8; showRange(t); ui(); };
     $('sell').onclick=()=>{ money+=sell; BB.remove(t.bb); towers=towers.filter(x=>x!==t); sel=null; showRange(null); ui(); };
   } else $('sel').hidden=true;
@@ -426,8 +442,6 @@ function end(win){ over=true; waveOn=false; ui();
 // ===== 描画の更新 =====
 function render(){
   for(const e of enemies){ const p=posOn(e.ri,e.d); e.bb.position=C3(p,5); const f=Math.max(0,e.hp/e.max); e.bb.color=e.slow>0?new Cesium.Color(.6,.8,1,1):new Cesium.Color(1,.35+.65*f,.35+.65*f,1); }
-  if(camMode===3){ const lead=enemies.reduce((a,e)=>!a||e.d/R[e.ri].len>a.d/R[a.ri].len?e:a,null);
-    if(lead){ const p=posOn(lead.ri,lead.d); viewer.camera.lookAt(C3(p,10),new Cesium.HeadingPitchRange(p.hd,Cesium.Math.toRadians(-18),95)); } }
 }
 let last=performance.now();
 function loop(now){ const dt=Math.min(.1,(now-last)/1000)*speed; last=now; if(phase==='play'&&!over) step(dt); if(phase==='play') render(); requestAnimationFrame(loop); }
