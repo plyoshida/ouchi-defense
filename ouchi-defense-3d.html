@@ -82,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <p id="msg">3Dの地図を読み込んでいます…</p>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="bld">建物：表示</button></div>
   <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。住所の判定（国土地理院）と道路データ（国土地理院、取れないときはOpenStreetMap）のために、周辺の位置をそれぞれのサーバーに送ります。</p>
-  <p class="note" id="credit">建物・地形・航空写真：3D都市モデル（Project PLATEAU）国土交通省（PLATEAU配信サービスのデータを加工して作成）｜地図・航空写真：国土地理院 地理院タイル｜道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）</p>
+  <p class="note" id="credit">建物・地形：3D都市モデル（Project PLATEAU）国土交通省（PLATEAU配信サービスのデータを加工して作成）｜地図・航空写真：国土地理院 地理院タイル｜道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）</p>
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.117.0/Build/Cesium/Cesium.js"></script>
@@ -158,7 +158,6 @@ const viewer=new Cesium.Viewer('cz',{baseLayer:false,animation:false,timeline:fa
 const scene=viewer.scene; scene.globe.depthTestAgainstTerrain=true; scene.globe.baseColor=Cesium.Color.fromCssColorString('#7da36a');
 const GSIc=new Cesium.Credit('<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>');
 const photoL=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({url:'https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',maximumLevel:18,credit:GSIc}));
-const plOrtho=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({url:'https://api.plateauview.mlit.go.jp/tiles/plateau-ortho-2023/{z}/{x}/{y}.png',minimumLevel:10,maximumLevel:19,credit:new Cesium.Credit('PLATEAU-Ortho')}));
 const stdL=viewer.imageryLayers.addImageryProvider(new Cesium.UrlTemplateImageryProvider({url:'https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',maximumLevel:18,credit:GSIc})); stdL.show=false;
 let terrainOK=false, terrainState='地形：読み込み中…', terrainFailed=false;
 const showStatus=()=>{ if(phase==='select') $('msg').textContent='地面をクリックして、守る場所を選んでください。｜'+terrainState; };
@@ -185,6 +184,9 @@ async function sinkTileset(){
   tileset.modelMatrix=Cesium.Matrix4.fromTranslation(Cesium.Cartesian3.multiplyByScalar(n,-(el+37),new Cesium.Cartesian3()));
 }
 const camTo=(lon,lat,h,pitch,dur=1.2)=>{ const back=h/Math.tan(-pitch*Math.PI/180); viewer.camera.flyTo({destination:Cesium.Cartesian3.fromDegrees(lon,lat-back/110540,h),orientation:{heading:0,pitch:Cesium.Math.toRadians(pitch),roll:0},duration:dur}); };
+const diag=[]; addEventListener('error',e=>diag.push(String(e.message||e).slice(0,120)));
+const oce=console.error.bind(console); console.error=(...a)=>{ diag.push(a.map(String).join(' ').slice(0,120)); oce(...a); };
+setTimeout(()=>{ if(!scene.globe.tilesLoaded && phase==='select'){ const h=Math.round(viewer.camera.positionCartographic.height); $('msg').textContent+=`｜地面の読み込みが終わっていません（カメラの高さ ${h}m）${diag.length?'｜エラー：'+diag.slice(-3).join(' / '):''}`; } },12000);
 const resetView=()=>{ viewer.camera.lookAtTransform(Cesium.Matrix4.IDENTITY); camTo(139.5900,35.4600,2200,-55,0); };
 resetView();
 let phase='select';
@@ -272,7 +274,7 @@ async function loadBuildings(ll){
 }
 $('bld').onclick=()=>{ if(!tileset) return; tileset.show=!tileset.show; $('bld').textContent='建物：'+(tileset.show?'表示':'かくす'); };
 let usePhoto=true;
-$('lay').onclick=()=>{ usePhoto=!usePhoto; photoL.show=plOrtho.show=usePhoto; stdL.show=!usePhoto; $('lay').textContent=usePhoto?'地図に切り替え':'航空写真に切り替え'; };
+$('lay').onclick=()=>{ usePhoto=!usePhoto; photoL.show=usePhoto; stdL.show=!usePhoto; $('lay').textContent=usePhoto?'地図に切り替え':'航空写真に切り替え'; };
 
 // ===== ゲームの状態 =====
 let R=[], money, lives, wave, towers, enemies, shots, booms, queue, spawnT, pick='cat', sel=null, speed=1, waveOn=false, over=false, camMode=0, routeEnts=[], flagBB=[], rangeEnt=null;
