@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>おうちを守れ！まちなかタワーディフェンス</title>
+<meta name="description" content="本物の地図と道路を使ったタワーディフェンス。守る場所を選ぶと、まわりの道を通って敵がやってきます。">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fffdf6;--acc:#ff5a1f;--gold:#f2b01e;--grass:#5f8a4c;--sky:#cfe8f7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.6 "M PLUS Rounded 1c",system-ui,sans-serif;color:var(--ink);background:var(--grass);overflow-x:clip}
+a{color:inherit}
+header{background:linear-gradient(var(--sky),#e9f4ea);padding:40px 20px 0;text-align:center;position:relative;overflow:hidden}
+h1{margin:0;font-size:clamp(32px,7vw,56px);line-height:1.1;font-weight:800}
+h1 span{color:var(--acc)}
+.lead{margin:14px auto 0;max-width:640px;font-size:17px}
+#town{display:block;width:100%;max-width:1100px;height:auto;margin:18px auto 0}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+.card{background:var(--paper);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 24px #0003;border-top:8px solid var(--gold);text-decoration:none}
+.card.d3{border-top-color:var(--acc)}
+.card h2{margin:0;font-size:26px}
+.card p{margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:800;background:#14213d;color:#fff;border-radius:99px;padding:2px 10px;align-self:flex-start}
+.card ul{margin:0;padding-left:1.2em}
+.btn{margin-top:auto;display:block;text-align:center;font-weight:800;font-size:18px;background:var(--ink);color:#fff;border-radius:12px;padding:12px;min-height:48px}
+.d3 .btn{background:var(--acc)}
+.card:hover .btn,.card:focus-visible .btn{filter:brightness(1.15)}
+.card:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.units{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;max-width:1100px;margin:0 auto;padding:0 16px 30px;color:#fff}
+.units div{display:flex;align-items:center;gap:8px;font-weight:800}
+.units canvas{width:52px;height:52px}
+footer{background:#14213d;color:#d9dfe8;font-size:12px;padding:20px 16px 28px}
+footer div{max-width:1100px;margin:0 auto}
+footer p{margin:0 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>おうちを守れ！<br><span>まちなか</span>タワーディフェンス</h1>
+  <p class="lead">本物の地図の上で遊ぶタワーディフェンス。守る場所を選ぶと、そのまわりの本物の道を通って、いたずら動物たちがやってきます。</p>
+  <canvas id="town" width="1100" height="260" aria-label="道を進むカラスとタヌキ、おうちを守るユニットのイラスト"></canvas>
+</header>
+
+<main>
+  <a class="card d2" href="ouchi-defense.html">
+    <span class="tag">2D版</span>
+    <h2>航空写真で遊ぶ</h2>
+    <p>上から見た航空写真の上で、作戦を立てて守ります。</p>
+    <ul><li>スマホでも軽く動く</li><li>日本中どこでも選べる</li><li>ルートの濃さを切り替えられる</li></ul>
+    <span class="btn">2D版で遊ぶ</span>
+  </a>
+  <a class="card d3" href="ouchi-defense-3d.html">
+    <span class="tag">3D版（PLATEAU）</span>
+    <h2>3Dの街で遊ぶ</h2>
+    <p>国土交通省のPLATEAUの建物が立ち並ぶ3Dの街で守ります。</p>
+    <ul><li>上から・ななめ・敵目線の3つの視点</li><li>建物データがある地域では街並みが立体に</li><li>パソコンがおすすめ（少し重めです）</li></ul>
+    <span class="btn">3D版で遊ぶ</span>
+  </a>
+</main>
+
+<div class="units" id="units"></div>
+
+<footer><div>
+  <p>試作版です。選んだ場所はブラウザの中だけで使い、保存しません。道路や住所の判定のために、周辺の位置を国土地理院などのデータ配信サーバーに送ります。</p>
+  <p>地図・航空写真：国土地理院 地理院タイル｜道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）｜3D版の建物：3D都市モデル（Project PLATEAU）国土交通省（PLATEAU配信サービスのデータを加工して作成）</p>
+</div></footer>
+
+<script>
+{
+function drawUnit(c,k,x,y,s){
+  c.save(); c.translate(x,y);
+  c.fillStyle='#0004'; c.beginPath(); c.ellipse(0,s*.95,s*.8,s*.25,0,0,7); c.fill();
+  if(k==='cat'){
+    c.fillStyle='#f39a3c'; c.beginPath(); c.moveTo(-s*.75,-s*.35); c.lineTo(-s*.55,-s*1.05); c.lineTo(-s*.15,-s*.6); c.fill(); c.beginPath(); c.moveTo(s*.75,-s*.35); c.lineTo(s*.55,-s*1.05); c.lineTo(s*.15,-s*.6); c.fill();
+    c.beginPath(); c.arc(0,0,s*.8,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.ellipse(0,s*.25,s*.45,s*.32,0,0,7); c.fill();
+    c.fillStyle='#1d4fa0'; c.beginPath(); c.arc(0,-s*.35,s*.62,Math.PI,0); c.fill(); c.fillRect(-s*.2,-s*.4,s*.95,s*.14);
+    c.fillStyle='#f2b01e'; c.beginPath(); c.arc(0,-s*.7,s*.12,0,7); c.fill();
+    c.fillStyle='#14213d'; c.beginPath(); c.arc(-s*.28,-s*.05,s*.09,0,7); c.arc(s*.28,-s*.05,s*.09,0,7); c.fill();
+    c.fillStyle='#e05a7a'; c.beginPath(); c.arc(0,s*.12,s*.07,0,7); c.fill();
+  } else if(k==='kap'){
+    c.fillStyle='#4caf50'; c.beginPath(); c.arc(0,0,s*.8,0,7); c.fill();
+    c.fillStyle='#d62b2b'; c.beginPath(); c.arc(0,-s*.3,s*.7,Math.PI*1.05,Math.PI*1.95); c.lineTo(s*.75,-s*.25); c.lineTo(-s*.75,-s*.25); c.fill();
+    c.fillStyle='#f2b01e'; c.fillRect(-s*.12,-s*.95,s*.24,s*.35);
+    c.fillStyle='#ffe08a'; c.beginPath(); c.ellipse(0,s*.25,s*.32,s*.18,0,0,7); c.fill();
+    c.fillStyle='#fff'; c.beginPath(); c.arc(-s*.3,-s*.02,s*.15,0,7); c.arc(s*.3,-s*.02,s*.15,0,7); c.fill();
+    c.fillStyle='#14213d'; c.beginPath(); c.arc(-s*.27,0,s*.07,0,7); c.arc(s*.33,0,s*.07,0,7); c.fill();
+    c.fillStyle='#4aa8ff'; c.beginPath(); c.moveTo(s*.85,s*.1); c.quadraticCurveTo(s*1.2,-s*.3,s*1.05,s*.45); c.fill();
+  } else {
+    c.fillStyle='#f6d2a8'; c.beginPath(); c.arc(0,0,s*.78,0,7); c.fill();
+    c.fillStyle='#2a2a2a'; c.beginPath(); c.arc(0,-s*.2,s*.72,Math.PI*1.08,Math.PI*1.92); c.fill();
+    c.fillStyle='#e0353b'; c.fillRect(-s*.78,-s*.42,s*1.56,s*.2); c.beginPath(); c.moveTo(s*.7,-s*.35); c.lineTo(s*1.05,-s*.55); c.lineTo(s*1.0,-s*.25); c.fill();
+    c.fillStyle='#14213d'; c.fillRect(-s*.38,-s*.08,s*.18,s*.06); c.fillRect(s*.2,-s*.08,s*.18,s*.06);
+    c.strokeStyle='#a0522d'; c.lineWidth=s*.08; c.beginPath(); c.arc(0,s*.25,s*.18,.2,Math.PI-.2); c.stroke();
+    c.fillStyle='#3d5afe'; c.fillRect(-s*1.1,-s*.1,s*.25,s*.7); c.fillStyle='#ffd54f'; c.beginPath(); c.moveTo(-s*1.1,-s*.1); c.lineTo(-s*.97,-s*.35); c.lineTo(-s*.85,-s*.1); c.fill();
+  }
+  c.restore();
+}
+function drawEnemy(c,t,x,y,s,f){
+  c.save(); c.translate(x,y);
+  if(t==='crow'){ c.fillStyle='#161616'; c.beginPath(); c.ellipse(0,0,s,s*.6,0,0,7); c.fill();
+    c.beginPath(); c.moveTo(-s*.2,0); c.lineTo(-s*.95,-s*.2-f*s*.6); c.lineTo(s*.3,-s*.1); c.fill(); c.beginPath(); c.moveTo(s*.2,0); c.lineTo(s*.95,-s*.2-f*s*.6); c.lineTo(-s*.3,-s*.1); c.fill();
+    c.fillStyle='#f2b01e'; c.beginPath(); c.moveTo(s*.9,0); c.lineTo(s*1.4,s*.1); c.lineTo(s*.9,s*.25); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(s*.6,-s*.15,s*.12,0,7); c.fill(); }
+  else if(t==='tanu'){ c.fillStyle='#8a6a4a'; c.beginPath(); c.ellipse(-s*.2,0,s*.85,s*.65,0,0,7); c.fill(); c.beginPath(); c.arc(s*.65,-s*.3,s*.5,0,7); c.fill();
+    c.fillStyle='#5a4330'; c.beginPath(); c.ellipse(-s*1.05,s*.1,s*.45,s*.25,.4,0,7); c.fill();
+    c.fillStyle='#2a1f16'; c.beginPath(); c.ellipse(s*.72,-s*.35,s*.32,s*.16,0,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(s*.62,-s*.37,s*.07,0,7); c.arc(s*.86,-s*.37,s*.07,0,7); c.fill(); }
+  else { c.fillStyle='#5a3b2a'; c.beginPath(); c.ellipse(0,0,s,s*.7,0,0,7); c.fill(); c.beginPath(); c.ellipse(s*.85,-s*.1,s*.5,s*.4,0,0,7); c.fill();
+    c.fillStyle='#c98f6a'; c.beginPath(); c.ellipse(s*1.3,-s*.05,s*.18,s*.15,0,0,7); c.fill();
+    c.fillStyle='#f3e6cc'; c.beginPath(); c.moveTo(s*1.1,s*.05); c.lineTo(s*1.45,-s*.35); c.lineTo(s*1.18,-s*.15); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(s*.9,-s*.3,s*.08,0,7); c.fill(); }
+  c.restore();
+}
+// ユニット紹介
+const U=[['cat','ねこ警備員'],['kap','カッパ消防士'],['han','花火職人']];
+document.getElementById('units').innerHTML=U.map(([k,n])=>`<div><canvas width="104" height="104" data-k="${k}"></canvas>${n}</div>`).join('');
+for(const c of document.querySelectorAll('#units canvas')) drawUnit(c.getContext('2d'),c.dataset.k,52,48,34);
+
+// ヘッダーの街
+const cv=document.getElementById('town'), g=cv.getContext('2d'), W=1100, H=260;
+const houses=[...Array(14)].map((_,i)=>({x:40+i*78+(i%3)*9,w:44+(i*17)%26,h:40+(i*29)%70,c:['#f6f1e7','#eae3d4','#fffaf0'][i%3]}));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(t){
+  g.clearRect(0,0,W,H);
+  for(const h of houses){ g.fillStyle=h.c; g.fillRect(h.x,150-h.h,h.w,h.h); g.fillStyle='#0001'; g.fillRect(h.x+h.w-8,150-h.h,8,h.h); g.fillStyle='#9cc7e8'; for(let y=150-h.h+10;y<140;y+=16) for(let x=h.x+7;x<h.x+h.w-12;x+=14) g.fillRect(x,y,7,8); }
+  g.fillStyle='#7da36a'; g.fillRect(0,150,W,110);
+  g.fillStyle='#d9cfb5'; g.fillRect(0,182,W,38);
+  g.strokeStyle='#ffd54f'; g.lineWidth=4; g.setLineDash([18,16]); g.lineDashOffset=-(t/40%34); g.beginPath(); g.moveTo(0,201); g.lineTo(W,201); g.stroke(); g.setLineDash([]);
+  // おうち
+  const s=34, hx=W-90, hy=175; g.fillStyle='#fffaf0'; g.fillRect(hx-s*.8,hy-s*.2,s*1.6,s*.95); g.fillStyle='#e0353b'; g.beginPath(); g.moveTo(hx-s*1.05,hy-s*.15); g.lineTo(hx,hy-s*1.05); g.lineTo(hx+s*1.05,hy-s*.15); g.fill(); g.fillStyle='#8a5a2b'; g.fillRect(hx-s*.18,hy+s*.25,s*.36,s*.5);
+  drawUnit(g,'cat',W-200,165,22); drawUnit(g,'kap',W-290,240,22); drawUnit(g,'han',W-150,240,22);
+  const p=reduce?0:(t/14)%(W-260);
+  const fl=reduce?0:Math.sin(t/90);
+  drawEnemy(g,'crow',40+p,192,18,fl); drawEnemy(g,'tanu',-60+p,204,18,0); drawEnemy(g,'boar',-170+p,200,24,0);
+  if(!reduce) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
