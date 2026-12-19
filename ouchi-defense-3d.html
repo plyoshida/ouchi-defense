@@ -82,7 +82,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <p id="msg">3Dの地図を読み込んでいます…</p>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="bld">建物：表示</button></div>
   <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。住所の判定（国土地理院）と道路データ（国土地理院、取れないときはOpenStreetMap）のために、周辺の位置をそれぞれのサーバーに送ります。</p>
-  <p class="note" id="credit">建物・地形：3D都市モデル（Project PLATEAU）国土交通省（PLATEAU配信サービスのデータを加工して作成）｜地図・航空写真：国土地理院 地理院タイル｜道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）</p>
+  <p class="note" id="credit">建物：3D都市モデル（Project PLATEAU）国土交通省（PLATEAU配信サービスのデータを加工して作成）｜地図・航空写真：国土地理院 地理院タイル｜地形：国土地理院 標高タイルを加工して作成｜道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）</p>
 </aside>
 
 <script src="https://cdn.jsdelivr.net/npm/cesium@1.117.0/Build/Cesium/Cesium.js"></script>
@@ -166,15 +166,37 @@ function terrainFail(why){
   viewer.terrainProvider=new Cesium.EllipsoidTerrainProvider();
   terrainState='地形：使えないため平らな地面で表示中（'+why+'）'; showStatus(); if(tileset) sinkTileset();
 }
+// ===== 地形：国土地理院の標高タイル（dem_png）から作る =====
+// 標高タイルの値は「海からの高さ」。PLATEAUの建物は「楕円体からの高さ」なので、ジオイド高（横浜付近で約37m）を足して合わせる
+const DEMZ=14, GEOID=37, NN=33, demCache=new Map();
+function demTile(z,x,y){
+  const k=z+'/'+x+'/'+y; if(demCache.has(k)) return demCache.get(k);
+  const p=(async()=>{ try{
+    const r=await fetch(`https://cyberjapandata.gsi.go.jp/xyz/dem_png/${z}/${x}/${y}.png`); if(!r.ok) return null;
+    const bmp=await createImageBitmap(await r.blob()); const c=document.createElement('canvas'); c.width=c.height=256;
+    const g=c.getContext('2d',{willReadFrequently:true}); g.drawImage(bmp,0,0); const d=g.getImageData(0,0,256,256).data; const h=new Float32Array(65536);
+    for(let i=0;i<65536;i++){ const v=d[i*4]*65536+d[i*4+1]*256+d[i*4+2]; h[i]=v<8388608?v*.01:v===8388608?NaN:(v-16777216)*.01; }
+    return h; }catch(e){ return null; } })();
+  demCache.set(k,p); if(demCache.size>600) demCache.delete(demCache.keys().next().value); return p;
+}
+const pix=(h,u,v)=>{ const x0=Math.max(0,Math.min(255,Math.floor(u))), y0=Math.max(0,Math.min(255,Math.floor(v))), x1=Math.min(255,x0+1), y1=Math.min(255,y0+1), fx=u-Math.floor(u), fy=v-Math.floor(v);
+  const q=(a)=>Number.isFinite(a)?a:0; return q(h[y0*256+x0])*(1-fx)*(1-fy)+q(h[y0*256+x1])*fx*(1-fy)+q(h[y1*256+x0])*(1-fx)*fy+q(h[y1*256+x1])*fx*fy; };
+async function demHeights(x,y,level){
+  const out=new Float32Array(NN*NN); let z=level,tx=x,ty=y,sub=1,ox=0,oy=0;
+  if(level>DEMZ){ sub=2**(level-DEMZ); tx=Math.floor(x/sub); ty=Math.floor(y/sub); ox=(x-tx*sub)/sub; oy=(y-ty*sub)/sub; z=DEMZ; }
+  const h=await demTile(z,tx,ty); if(!h) return out;
+  for(let j=0;j<NN;j++) for(let i=0;i<NN;i++) out[j*NN+i]=pix(h,(ox+i/(NN-1)/sub)*256,(oy+j/(NN-1)/sub)*256)+GEOID;
+  return out;
+}
+async function heightAt(lon,lat){
+  const n=2**DEMZ, fx=(lon+180)/360*n, r=lat*Math.PI/180, fy=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n, tx=Math.floor(fx), ty=Math.floor(fy);
+  const h=await demTile(DEMZ,tx,ty); if(!h) return null; return pix(h,(fx-tx)*256,(fy-ty)*256)+GEOID;
+}
 (async()=>{ try{
-  // PLATEAU-Terrain（PLATEAU配信チュートリアルで公開されているアクセストークンを使用）
-  Cesium.Ion.defaultAccessToken='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJlNjk0MTM4NC1lMWI0LTQxNTgtYjcxZS01ZWJhMGJlMTE1MWQiLCJpZCI6MTQ5ODk3LCJpYXQiOjE3MTUxNTEyODZ9.2aUmEQ2-fDsjf-XeC6-hZpwkgwLse3yXoXF4xTOvPAY';
-  const tp=await Cesium.CesiumTerrainProvider.fromIonAssetId(2488101);
-  // 実際に地形データが読めるか、1地点だけ試してから使う（読めないと地面が消えて星空になるため）
-  const test=Cesium.sampleTerrainMostDetailed(tp,[Cesium.Cartographic.fromDegrees(139.59,35.46)]).then(r=>Number.isFinite(r[0].height)).catch(()=>false);
-  const ok=await Promise.race([test,new Promise(r=>setTimeout(()=>r(false),12000))]);
-  if(!ok){ terrainFail('地形データが読めない'); return; }
-  viewer.terrainProvider=tp; terrainOK=true; terrainState='地形：PLATEAU-Terrain'; showStatus();
+  const test=await heightAt(139.59,35.46);
+  if(!Number.isFinite(test)){ terrainFail('標高データが読めない'); return; }
+  viewer.terrainProvider=new Cesium.CustomHeightmapTerrainProvider({width:NN,height:NN,tilingScheme:new Cesium.WebMercatorTilingScheme(),callback:(x,y,l)=>demHeights(x,y,l),credit:new Cesium.Credit('地形：国土地理院 標高タイルを加工して作成')});
+  terrainOK=true; terrainState='地形：国土地理院の標高タイル'; showStatus();
 }catch(e){ console.warn('terrain',e); terrainFail('接続できない'); } })();
 // 地形がないときは、建物を地面の高さまで下げる（PLATEAUの建物は標高＋ジオイド高の高さで作られているため）
 async function sinkTileset(){
@@ -287,13 +309,13 @@ async function start(){
   if(!data){ data=demoRoads(home); roadSrc=''; }
   let routes=buildRoutes(data,home); if(routes.length<2){ routes=buildRoutes(demoRoads(home),home); roadSrc=''; }
   // 地形の高さをとる
-  if(terrainOK){ try{ const pts=routes.flat().concat([home]); const carts=pts.map(p=>Cesium.Cartographic.fromDegrees(p.lon,p.lat)); await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider,carts); carts.forEach((c,i)=>pts[i].h=c.height||0); }catch(e){} }
+  if(terrainOK){ const pts=routes.flat().concat([home]); await Promise.all(pts.map(async p=>{ const h=await heightAt(p.lon,p.lat); p.h=Number.isFinite(h)?h:0; })); }
   await bp;
   R=routes.map(pts=>{ const cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+dist2(pts[i-1],pts[i])); return {pts,cum,len:cum[cum.length-1]}; });
   setHome(home); if(ringEnt){ viewer.entities.remove(ringEnt); ringEnt=null; }
   homeLB=LB.add({position:C3(home,1),pixelOffset:new Cesium.Cartesian2(0,-80),scaleByDistance:SBD,text:'おうち 20',font:'800 18px "M PLUS Rounded 1c",sans-serif',fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.fromCssColorString('#14213d'),outlineWidth:4,style:Cesium.LabelStyle.FILL_AND_OUTLINE,disableDepthTestDistance:ALWAYS});
   for(const r of R){
-    routeEnts.push(viewer.entities.add({polyline:{positions:r.pts.map(p=>C3(p,2.5)),width:6,material:new Cesium.PolylineDashMaterialProperty({color:Cesium.Color.fromCssColorString('#ffd54f').withAlpha(.85),gapColor:Cesium.Color.fromCssColorString('#14213d').withAlpha(.35),dashLength:24})}}));
+    routeEnts.push(viewer.entities.add({polyline:{positions:r.pts.map(p=>Cesium.Cartesian3.fromDegrees(p.lon,p.lat)),clampToGround:true,width:6,material:new Cesium.PolylineDashMaterialProperty({color:Cesium.Color.fromCssColorString('#ffd54f').withAlpha(.85),gapColor:Cesium.Color.fromCssColorString('#14213d').withAlpha(.35),dashLength:24})}}));
     flagBB.push(BB.add({position:C3(r.pts[0],1),image:IMG.flag,width:30,height:30,scaleByDistance:SBD,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,disableDepthTestDistance:ALWAYS}));
   }
   $('pick').hidden=true; phase='play';
@@ -403,7 +425,7 @@ function end(win){ over=true; waveOn=false; ui();
 
 // ===== 描画の更新 =====
 function render(){
-  for(const e of enemies){ const p=posOn(e.ri,e.d); e.bb.position=C3(p,1); const f=Math.max(0,e.hp/e.max); e.bb.color=e.slow>0?new Cesium.Color(.6,.8,1,1):new Cesium.Color(1,.35+.65*f,.35+.65*f,1); }
+  for(const e of enemies){ const p=posOn(e.ri,e.d); e.bb.position=C3(p,5); const f=Math.max(0,e.hp/e.max); e.bb.color=e.slow>0?new Cesium.Color(.6,.8,1,1):new Cesium.Color(1,.35+.65*f,.35+.65*f,1); }
   if(camMode===3){ const lead=enemies.reduce((a,e)=>!a||e.d/R[e.ri].len>a.d/R[a.ri].len?e:a,null);
     if(lead){ const p=posOn(lead.ri,lead.d); viewer.camera.lookAt(C3(p,10),new Cesium.HeadingPitchRange(p.hd,Cesium.Math.toRadians(-18),95)); } }
 }
