@@ -42,6 +42,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ov .box{background:var(--paper);border-radius:16px;padding:24px;max-width:480px;border-top:8px solid var(--gold)}
 .ov h2{margin:0 0 8px;font-size:26px}
 .ov p{margin:0 0 14px}
+#help{position:fixed;z-index:1000}
+.ov .box.help{max-width:600px;width:100%;max-height:90vh;max-height:90svh;overflow:auto;font-size:14px}
+.help h2{font-size:22px} .help h3{margin:14px 0 6px;font-size:16px;color:var(--acc)}
+.help p{margin:0 0 8px} .help ol,.help ul{margin:0 0 8px;padding-left:20px} .help li{margin:0 0 3px}
+.hl{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 6px}
+.hl canvas{width:56px;height:auto} .hl small{display:block;color:#6b6457;font-size:12px}
+.helpBtn{min-height:36px;padding:4px 10px;font-size:13px}
 .pick{position:absolute;left:12px;right:12px;top:12px;z-index:800;background:var(--paper);border-radius:12px;padding:10px 14px;box-shadow:0 4px 14px #0005;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pick p{margin:0;flex:1 1 240px;font-weight:800}
 .pick small{display:block;font-weight:500;font-size:12px;color:#6b6457}
@@ -72,6 +79,7 @@ body{touch-action:manipulation}
     <p id="pickMsg">地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます。ぴったり自宅でなく、近くの公園などでもOKです</small></p>
     <button class="alt" id="demo">保土ケ谷駅で試す</button>
     <button class="acc" id="here" disabled>ここを守る！</button>
+    <button class="alt" id="hp1">遊び方</button>
   </div>
   <div class="ov" id="ov" hidden>
     <div class="box">
@@ -80,9 +88,53 @@ body{touch-action:manipulation}
       <div class="row"><button class="acc" id="again">同じ場所でもう一度</button><button class="alt" id="change">場所を選び直す</button></div>
     </div>
   </div>
+  <div class="ov" id="help" hidden>
+    <div class="box help" role="dialog" aria-label="遊び方">
+      <h2>遊び方</h2>
+      <p><small>説明を開いているあいだ、ゲームは止まります。</small></p>
+      <h3>ゲームの目的</h3>
+      <p>敵が本物の道を通って、おうちに向かってきます。道のそばにユニットを置いて敵を倒し、全10ウェーブのあいだおうちを守りきればクリアです。敵がおうちに着くたびに体力が1へり、最初の20が0になると負けです。</p>
+      <h3>すすめ方</h3>
+      <ol>
+        <li>地図をクリックして、守る場所（おうち）を選びます。「保土ケ谷駅で試す」でもかまいません。</li>
+        <li>「ここを守る！」を押します。おうちのまわり約600mの道から、敵の通り道が2〜3本決まります（読み込みに10秒ほど）。</li>
+        <li>ユニットの一覧（パソコンは右、スマホは地図の下）でユニットを選び、地図をクリックして置きます。最初のお金は150です。</li>
+        <li>「ウェーブ開始」を押すと敵が出てきます。全部いなくなるとウェーブクリアで、ボーナスのお金がもらえます。</li>
+        <li>お金でユニットを増やしたり強化したりして、次のウェーブへ進みます。</li>
+      </ol>
+      <h3>地図の見方</h3>
+      <ul>
+        <li><b>黄色い点線</b>：敵の通り道です。赤い「！」のところから敵が出てきます。</li>
+        <li><b>赤くぬられた場所</b>：ユニットを置けない場所です（通り道のすぐそば、おうちのすぐそば、ほかのユニットのすぐそば）。</li>
+        <li>点線と赤い色は、ウェーブの前だけ表示し、ウェーブ中は消えます。</li>
+        <li>置く前に地図の上でマウスを動かすと、射程の円とユニットの見本が出ます。<b>オレンジ</b>の円なら置けます、<b>灰色</b>なら置けません（パソコンのみ）。</li>
+        <li>置けたときは緑の輪、置けなかったときは赤い×が一瞬出ます。</li>
+      </ul>
+      <h3>ユニット</h3>
+      <div id="helpU"></div>
+      <ul>
+        <li>ユニットは射程の中にいる敵のうち、いちばんおうちに近い敵をねらいます。</li>
+        <li>置いたユニットをクリックすると、射程の円が出て、強化・売る、が選べます。</li>
+        <li>強化は2回まで（レベル3が最大）。強化するたびに攻撃力が1.5倍、射程が少し（1.12倍）広がります。ユニットの下の黄色い丸が、強化した回数です。</li>
+        <li>売ると、そのユニットに使ったお金の6割が戻ります。</li>
+      </ul>
+      <h3>敵</h3>
+      <div id="helpE"></div>
+      <p>ウェーブが進むたびに、敵の体力がふえていきます。</p>
+      <h3>ボタン</h3>
+      <ul>
+        <li><b>速さ ×1／×2</b>：ゲームの速さを切り替えます。</li>
+        <li><b>航空写真に切り替え／地図に切り替え</b>：地図と航空写真を切り替えます。</li>
+      </ul>
+      <h3>地図の動かし方</h3>
+      <p>守る場所を選ぶときは、ドラッグで移動、ホイール（スマホは2本指）や＋−ボタンで拡大・縮小できます。ゲームが始まると、地図はおうちのまわりに固定されます。</p>
+      <div class="row"><button class="acc" id="helpX">閉じる</button></div>
+    </div>
+  </div>
 </div>
 <aside>
   <h1>おうちを守れ！<br><span>まちなか</span>タワーディフェンス<small>試作 第2版</small></h1>
+  <button class="alt helpBtn" id="hp2">遊び方・ユニットの説明</button>
   <div class="st">
     <div><small>お金</small><b id="money">-</b></div>
     <div><small>おうちの体力</small><b id="lives">-</b></div>
@@ -95,7 +147,8 @@ body{touch-action:manipulation}
   </div>
   <div id="sel" hidden></div>
   <p id="msg">まず地図で守る場所を選んでください。</p>
-  <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="rt">ルート：ふつう</button></div>
+  <div class="row"><button class="alt" id="lay">地図に切り替え</button></div>
+  <p class="note">敵の通り道（点線）と置けない場所（赤）は、ウェーブの前だけ表示し、ウェーブ中は消えます。</p>
   <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。道路データは、まわりの範囲の地図データを国土地理院のサーバーから読み込みます（取れないときはOpenStreetMapのサーバーに周辺の範囲を送って取ります）。</p>
   <p class="note">道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）｜航空写真・地図：国土地理院 地理院タイル</p>
 </aside>
@@ -109,14 +162,14 @@ const $ = id => document.getElementById(id);
 
 // ===== ユニットと敵 =====
 const TW = {
-  cat:{n:'ねこ警備員', cost:50, r:14, dmg:12, rate:.55, d:'どんぐりを投げて1体ずつ攻撃', shot:'#8a5a2b'},
-  kap:{n:'カッパ消防士', cost:70, r:12, dmg:4, rate:.4, slow:.5, d:'水をかけて敵をおそくする', shot:'#4aa8ff'},
-  han:{n:'花火職人', cost:120, r:17, dmg:24, rate:1.5, splash:6.5, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'}
+  cat:{n:'ねこ警備員', cost:50, r:14, rn:'ふつう', dmg:12, rate:.55, d:'どんぐりを投げて1体ずつ攻撃', shot:'#8a5a2b'},
+  kap:{n:'カッパ消防士', cost:70, r:12, rn:'短め', dmg:4, rate:.4, slow:.5, d:'水をかけて敵をおそくする', shot:'#4aa8ff'},
+  han:{n:'花火職人', cost:120, r:17, rn:'長い', dmg:24, rate:1.5, splash:6.5, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'}
 };
 const EN = {
-  crow:{n:'カラス', hp:30, sp:8, rw:4, s:1.5},
-  tanu:{n:'タヌキ', hp:85, sp:4.8, rw:7, s:2},
-  boar:{n:'イノシシ', hp:330, sp:3, rw:35, s:3}
+  crow:{n:'カラス', hp:30, sp:8, spn:'はやい', rw:4, s:1.5},
+  tanu:{n:'タヌキ', hp:85, sp:4.8, spn:'ふつう', rw:7, s:2},
+  boar:{n:'イノシシ', hp:330, sp:3, spn:'おそい', rw:35, s:3}
 };
 
 // ===== 地図 =====
@@ -128,7 +181,6 @@ let usePhoto=false;
 const setLayer = p => { usePhoto=p; map.removeLayer(p?std:photo); (p?photo:std).addTo(map); $('lay').textContent=p?'地図に切り替え':'航空写真に切り替え'; };
 $('lay').onclick=()=>setLayer(!usePhoto);
 $('lay').textContent='航空写真に切り替え';
-let routeMode=0; $('rt').onclick=()=>{ routeMode=(routeMode+1)%3; $('rt').textContent='ルート：'+['ふつう','うすく','かくす'][routeMode]; };
 
 const lockMap = on => { for (const h of ['dragging','scrollWheelZoom','doubleClickZoom','touchZoom','boxZoom','keyboard']) on?map[h].disable():map[h].enable(); map.zoomControl.getContainer().hidden=on; };
 
@@ -251,12 +303,13 @@ async function start(){
   if(g.routes.length<2){ data=demoRoads(home); real=false; Object.assign(g,buildRoutes(data,home)); }
   ROUTES=g.routes; EDGES=g.allEdges;
   $('pick').hidden=true; phase='play'; ring?.remove();
-  $('msg').textContent = real ? `${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。ユニットを置いて守りましょう！` : `道路データが取れなかったので、デモの道（格子状）で遊びます。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
+  $('msg').textContent = real ? `${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
   reset(); layout(); ui();
   setTimeout(layout,300);
 }
 function reset(){ money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; }
 
+let zoneImg=null;
 function layout(){
   map.invalidateSize();
   if(phase==='play') map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false});
@@ -273,6 +326,7 @@ function layout(){
   const rc=roadImg.getContext('2d'); rc.setTransform(dpr,0,0,dpr,0,0); rc.lineCap='round';
   rc.strokeStyle= real?'#ffffff55':'#e9e2cf'; rc.lineWidth= real?1.5:.9*U;
   rc.beginPath(); for(const [a,b] of EDGES){ const p=px(a), q=px(b); rc.moveTo(p.x,p.y); rc.lineTo(q.x,q.y); } rc.stroke();
+  zoneImg=document.createElement('canvas'); zoneImg.width=W*dpr; zoneImg.height=H*dpr;
 }
 addEventListener('resize',layout);
 map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); });
@@ -280,7 +334,9 @@ map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); });
 const posOn=(ri,d)=>{ const r=R[ri]; let i=1; while(i<r.cum.length-1&&r.cum[i]<d) i++; const a=r.pts[i-1], b=r.pts[i], f=Math.min(1,(d-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1)); return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}; };
 const segDist=(p,a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, l=dx*dx+dy*dy; let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t); };
 const nearPath=p=>{ let m=Infinity; for(const r of R) for(let i=1;i<r.pts.length;i++) m=Math.min(m,segDist(p,r.pts[i-1],r.pts[i])); return m; };
-const canPlace=p=>nearPath(p)>=3*U && !towers.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<5.5*U) && Math.hypot(p.x-homePx.x,p.y-homePx.y)>4*U;
+// 置けない距離（画面の大きさに合わせた単位U）：通り道から3、ユニットどうし5.5、おうちから4
+const NO_PATH=3, NO_TOWER=5.5, NO_HOME=4;
+const canPlace=p=>nearPath(p)>=NO_PATH*U && !towers.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<NO_TOWER*U) && Math.hypot(p.x-homePx.x,p.y-homePx.y)>NO_HOME*U;
 
 // ===== ユニットの絵 =====
 function drawUnit(c,k,x,y,s,t){
@@ -313,8 +369,10 @@ function drawUnit(c,k,x,y,s,t){
   }
   c.restore();
 }
-function drawEnemy(e,p,t){
-  const E=EN[e.t], s=E.s*U; cx.save(); cx.translate(p.x,p.y);
+// g：描くキャンバス（説明画面のアイコン用に変えられる）、sz：大きさ（指定したときは体力バーを描かない）
+function drawEnemy(e,p,t,g,sz){
+  const cx=g||cv.getContext('2d');
+  const E=EN[e.t], s=sz||E.s*U; cx.save(); cx.translate(p.x,p.y);
   if(e.t==='crow'){ const f=Math.sin(t*14)*s*.6; cx.fillStyle='#161616'; cx.beginPath(); cx.ellipse(0,0,s,s*.6,0,0,7); cx.fill();
     cx.beginPath(); cx.moveTo(-s*.2,0); cx.lineTo(-s*.95,-s*.2-f); cx.lineTo(s*.3,-s*.1); cx.fill(); cx.beginPath(); cx.moveTo(s*.2,0); cx.lineTo(s*.95,-s*.2-f); cx.lineTo(-s*.3,-s*.1); cx.fill();
     cx.fillStyle='#f2b01e'; cx.beginPath(); cx.moveTo(s*.9,0); cx.lineTo(s*1.4,s*.1); cx.lineTo(s*.9,s*.25); cx.fill(); cx.fillStyle='#fff'; cx.beginPath(); cx.arc(s*.6,-s*.15,s*.12,0,7); cx.fill(); }
@@ -324,8 +382,10 @@ function drawEnemy(e,p,t){
   else { cx.fillStyle='#5a3b2a'; cx.beginPath(); cx.ellipse(0,0,s,s*.7,0,0,7); cx.fill(); cx.beginPath(); cx.ellipse(s*.85,-s*.1,s*.5,s*.4,0,0,7); cx.fill();
     cx.fillStyle='#c98f6a'; cx.beginPath(); cx.ellipse(s*1.3,-s*.05,s*.18,s*.15,0,0,7); cx.fill();
     cx.fillStyle='#f3e6cc'; cx.beginPath(); cx.moveTo(s*1.1,s*.05); cx.lineTo(s*1.45,-s*.35); cx.lineTo(s*1.18,-s*.15); cx.fill(); cx.fillStyle='#fff'; cx.beginPath(); cx.arc(s*.9,-s*.3,s*.08,0,7); cx.fill(); }
-  if(e.slow>0){ cx.strokeStyle='#5ab0ff'; cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,s*1.25,0,7); cx.stroke(); }
-  const w=s*2.2; cx.fillStyle='#0008'; cx.fillRect(-w/2,-s*1.5,w,4); cx.fillStyle=e.hp/e.max>.4?'#3ccf5a':'#ff4a3a'; cx.fillRect(-w/2,-s*1.5,w*Math.max(0,e.hp/e.max),4);
+  if(!sz){
+    if(e.slow>0){ cx.strokeStyle='#5ab0ff'; cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,s*1.25,0,7); cx.stroke(); }
+    const w=s*2.2; cx.fillStyle='#0008'; cx.fillRect(-w/2,-s*1.5,w,4); cx.fillStyle=e.hp/e.max>.4?'#3ccf5a':'#ff4a3a'; cx.fillRect(-w/2,-s*1.5,w*Math.max(0,e.hp/e.max),4);
+  }
   cx.restore();
 }
 function drawHome(){
@@ -359,6 +419,18 @@ function ui(){
     $('sell').onclick=()=>{ money+=sell; towers=towers.filter(x=>x!==t); sel=null; ui(); };
   } else $('sel').hidden=true;
 }
+
+// ===== 遊び方 =====
+const ENd={crow:'数が多い。足が速いけれど、体力は少ない。',tanu:'ウェーブ2から登場。カラスより体力が多い。',boar:'ウェーブ5と10に2体ずつ、ウェーブ6からは毎回1体（少し弱め）。とても体力が多いけれど、足はおそい。'};
+$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>射程 ${t.rn}｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?'｜当たったところのまわりの敵にもまとめてダメージ':''}</small></div></div>`).join('');
+for(const c of $('helpU').querySelectorAll('canvas')) drawUnit(c.getContext('2d'),c.dataset.u,44,40,30,0);
+$('helpE').innerHTML=Object.entries(EN).map(([k,e])=>`<div class="hl"><canvas width="88" height="66" data-e="${k}"></canvas><div><b>${e.n}</b><br>${ENd[k]}<small>体力 ${e.hp}（ウェーブ1のとき）｜速さ ${e.spn}｜倒すとお金 +${e.rw}</small></div></div>`).join('');
+for(const c of $('helpE').querySelectorAll('canvas')) drawEnemy({t:c.dataset.e},{x:c.dataset.e==='boar'?38:44,y:36},0,c.getContext('2d'),c.dataset.e==='boar'?24:26);
+const openHelp=()=>{ $('help').hidden=false; $('help').querySelector('.box').scrollTop=0; $('helpX').focus({preventScroll:true}); };
+$('hp1').onclick=openHelp; $('hp2').onclick=openHelp;
+$('helpX').onclick=()=>{ $('help').hidden=true; };
+$('help').onclick=e=>{ if(e.target.id==='help') $('help').hidden=true; };
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('help').hidden=true; });
 
 // ===== 操作 =====
 const ptr=e=>{ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; };
@@ -418,17 +490,30 @@ function end(win){
 }
 
 // ===== 描画 =====
+// 置けない場所（赤）：重なっても色がこくならないように、別のキャンバスに描いてから半透明で重ねる
+function drawZones(){
+  if(!zoneImg) return;
+  const dpr=devicePixelRatio||1, z=zoneImg.getContext('2d');
+  z.setTransform(dpr,0,0,dpr,0,0); z.clearRect(0,0,W,H); z.fillStyle=z.strokeStyle='#e0353b'; z.lineCap='round'; z.lineJoin='round';
+  z.lineWidth=NO_PATH*2*U; for(const r of R){ line(r,z); z.stroke(); }
+  z.beginPath(); z.arc(homePx.x,homePx.y,NO_HOME*U,0,7); z.fill();
+  for(const t of towers){ z.beginPath(); z.arc(t.x,t.y,NO_TOWER*U,0,7); z.fill(); }
+  cx.globalAlpha=.26; cx.drawImage(zoneImg,0,0,W,H); cx.globalAlpha=1;
+}
 function draw(t){
   cx.clearRect(0,0,W,H);
   if(phase!=='play') return;
   if(roadImg) cx.drawImage(roadImg,0,0,W,H);
   cx.lineCap='round'; cx.lineJoin='round';
-  // ルート：細い半透明の線＋おうちへ流れる点線（航空写真が透けて見える）
-  const RS=[{w:1.5,a:.55},{w:.9,a:.35},{w:0,a:0}][routeMode];
-  if(RS.w){ for(const r of R){
-    cx.setLineDash([]); cx.strokeStyle=`rgba(20,33,61,${RS.a*.8})`; cx.lineWidth=RS.w*U; line(r); cx.stroke();
-    cx.setLineDash([1.2*U,1.6*U]); cx.lineDashOffset=-t*4*U; cx.strokeStyle=`rgba(255,213,79,${Math.min(1,RS.a*1.7)})`; cx.lineWidth=RS.w*.55*U; line(r); cx.stroke();
-  } cx.setLineDash([]); }
+  // ウェーブの前（と終わったあと）だけ、置けない場所とルートの点線を表示する
+  if(!waveOn){
+    drawZones();
+    for(const r of R){
+      cx.setLineDash([]); cx.strokeStyle='rgba(20,33,61,.44)'; cx.lineWidth=1.5*U; line(r); cx.stroke();
+      cx.setLineDash([1.2*U,1.6*U]); cx.lineDashOffset=-t*4*U; cx.strokeStyle='rgba(255,213,79,.94)'; cx.lineWidth=.82*U; line(r); cx.stroke();
+    }
+    cx.setLineDash([]);
+  }
   for(const r of R){ const s=r.pts[0]; cx.fillStyle='#e0353b'; cx.beginPath(); cx.arc(s.x,s.y,1.6*U,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=`800 ${1.6*U}px sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('!',s.x,s.y+1); }
   const ring=(x,y,r,c)=>{ cx.beginPath(); cx.arc(x,y,r,0,7); cx.fillStyle=c+'22'; cx.fill(); cx.strokeStyle=c+'bb'; cx.lineWidth=2; cx.stroke(); };
   if(sel) ring(sel.x,sel.y,sel.r*U,'#ff5a1f');
@@ -441,10 +526,10 @@ function draw(t){
   for(const s of shots){ const c=TW[s.t.k].shot; cx.fillStyle=c; cx.strokeStyle='#fff'; cx.lineWidth=1.2; cx.beginPath(); cx.arc(s.x,s.y,(s.t.k==='han'?.8:.6)*U,0,7); cx.fill(); cx.stroke(); }
   for(const b of booms){ const f=b.life/.45; for(let i=0;i<10;i++){ const a=i/10*Math.PI*2, rr=b.r*(1.1-f*.6); cx.fillStyle=['#ff3d6e','#ffd54f','#4aa8ff','#7cff6b'][i%4]; cx.globalAlpha=f; cx.beginPath(); cx.arc(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr,.6*U,0,7); cx.fill(); } cx.globalAlpha=1; }
 }
-function line(r){ cx.beginPath(); r.pts.forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y)); }
+function line(r,c=cx){ c.beginPath(); r.pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)); }
 
 let last=performance.now();
-function loop(now){ const dt=Math.min(.05,(now-last)/1000)*speed; last=now; if(phase==='play'&&!over) step(dt); draw(now/1000); requestAnimationFrame(loop); }
+function loop(now){ const dt=Math.min(.05,(now-last)/1000)*speed; last=now; if(phase==='play'&&!over&&$('help').hidden) step(dt); draw(now/1000); requestAnimationFrame(loop); }
 reset(); layout(); ui(); requestAnimationFrame(loop);
 }
 </script>
