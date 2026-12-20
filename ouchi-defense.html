@@ -143,6 +143,9 @@ body{touch-action:manipulation}
       <h2>記録</h2>
       <div id="recBody"></div>
       <div class="row"><button class="acc" id="recX">閉じる</button><button class="alt" id="recDel">記録を消す</button></div>
+      <h3>開発用：レベル調整</h3>
+      <p><small>キャラを試すため、プレイヤーレベルをすぐに変えられます。プレイの記録はそのまま残ります。</small></p>
+      <div class="row"><select id="devLv" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 8px"></select><button class="alt" id="devSet">このレベルにする</button><button class="alt" id="dev15">Lv15（全部解放）</button></div>
     </div>
   </div>
   <div class="ov" id="help" hidden>
@@ -187,7 +190,8 @@ body{touch-action:manipulation}
       <ul>
         <li>ゲームが終わるたびに、結果を記録して<b>経験値</b>がもらえます。経験値がたまると<b>プレイヤーレベル</b>が上がります。</li>
         <li>経験値：倒した敵1体で1、クリアしたウェーブ1つで8（エンドレスの11以降は12）、全10ウェーブクリアで60、★1つで20。</li>
-        <li>レベル2で<b>エンドレスモード</b>、レベル3で<b>いぬ郵便屋</b>、レベル6で<b>ふくろう測量士</b>が使えるようになります。</li>
+        <li>レベル2で<b>エンドレスモード</b>、レベル3で<b>いぬ郵便屋</b>、レベル6で<b>ふくろう測量士</b>、レベル9で<b>うさぎ看護師</b>、レベル12で<b>くま料理人</b>、レベル15で<b>モグラ工事士</b>が使えるようになります。</li>
+        <li><b>組み合わせの例</b>：くま料理人のそばに花火職人を集めると、まとめ撃ちが速くなります。モグラ工事士の柵の前に花火職人やカッパ消防士の射程を重ねると、止まった敵にまとめて当たります。うさぎ看護師はエンドレスで長く守るのに向いています。</li>
         <li><b>エンドレスモード</b>：最初の画面の「モード」ボタンで切り替えます。ウェーブ11からも敵がどんどん強くなり、おうちの体力が0になるまで続きます。何ウェーブまで行けたかを記録します。</li>
         <li><b>地域別の記録</b>：遊んだ場所の市区町村ごとに、いちばん良い結果を記録します。「記録」ボタンで見られます。</li>
         <li>記録はこのブラウザの中だけに保存されます。ほかのスマホやパソコンとは共有されません。</li>
@@ -196,7 +200,7 @@ body{touch-action:manipulation}
       <ul>
         <li>ウェーブをクリアすると、ボーナスのお金がもらえます。そのウェーブでおうちの体力が1も減らなければ、<b>無傷ボーナス +10</b>がもらえます。</li>
         <li>短い時間に続けて敵を倒すと「COMBO」、花火で一度に何体も倒すと「まとめて○体撃破！」が出ます（お金はふえません）。</li>
-        <li>全10ウェーブをクリアすると、残ったおうちの体力で★1〜3の評価が出ます（体力20で★3、14以上で★2）。</li>
+        <li>全10ウェーブをクリアすると、受けたダメージの合計で★1〜3の評価が出ます（一度も受けなければ★3、6以下で★2）。うさぎ看護師で回復しても、受けたダメージは減りません。</li>
       </ul>
       <h3>ボタン</h3>
       <ul>
@@ -263,7 +267,11 @@ const TW = {
   han:{n:'花火職人', cost:100, r:210, dmg:24, rate:1.5, splash:80, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'},
   // ↓プレイヤーレベルで解放されるユニット（unlock：必要なレベル）
   dog:{n:'いぬ郵便屋', cost:80, r:150, dmg:6, rate:.8, mail:[15,25,40], unlock:3, d:'ウェーブクリアごとにお金を配達', shot:'#ffffff'},
-  owl:{n:'ふくろう測量士', cost:130, r:280, dmg:45, rate:2.2, strong:true, unlock:6, d:'遠くの強い敵をねらい撃ち', shot:'#ffd54f'}
+  owl:{n:'ふくろう測量士', cost:130, r:280, dmg:45, rate:2.2, strong:true, unlock:6, d:'遠くの強い敵をねらい撃ち', shot:'#ffd54f'},
+  // ↓支援ユニット（攻撃しない）。数字の配列は［レベル1, 2, 3］
+  rab:{n:'うさぎ看護師', cost:110, r:0, dmg:0, rate:0, support:true, heal:[16,12,9], unlock:9, d:'ウェーブ中、おうちの体力を回復'},
+  bea:{n:'くま料理人', cost:120, r:150, dmg:0, rate:0, support:true, buff:[.2,.3,.4], unlock:12, d:'まわりの味方の攻撃を速くする'},
+  mol:{n:'モグラ工事士', cost:140, r:120, dmg:0, rate:0, support:true, stop:[.8,1.2,1.6], unlock:15, d:'道に工事の柵を置いて敵を止める'}
 };
 const EN = {
   crow:{n:'カラス', hp:30, sp:70, rw:4, s:1.5},
@@ -428,7 +436,7 @@ function buildRoutes(data, ll){
 const cv=$('cv'), cx=cv.getContext('2d');
 let SZ=1, szI=1; const SZS=[[1.3,'大'],[1,'中'],[.65,'小']];   // キャラの大きさ
 let W=0,H=0,U=1,K=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
-let waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
+let healed=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
 
 async function start(){
   if(!home) return;
@@ -447,7 +455,7 @@ async function start(){
   reset(); layout(); ui();
   setTimeout(layout,300);
 }
-function reset(){ soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
+function reset(){ healed=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
 
 let zoneImg=null;
 function layout(){
@@ -463,6 +471,7 @@ function layout(){
   R=ROUTES.map(r=>{ const pts=r.map(px), cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1])); return {pts,cum,len:cum[cum.length-1],lenM:cum[cum.length-1]/K}; });
   homePx=px(home);
   for(const t of towers){ const p=px(t.ll); t.x=p.x; t.y=p.y; }
+  for(const t of towers) if(t.k==='mol') placeBars(t);
   // 道路を下書きしておく
   roadImg=document.createElement('canvas'); roadImg.width=W*dpr; roadImg.height=H*dpr;
   const rc=roadImg.getContext('2d'); rc.setTransform(dpr,0,0,dpr,0,0); rc.lineCap='round';
@@ -600,6 +609,82 @@ function drawUnit(c,k,x,y,s,t,o={}){
     // 帽子（郵便マーク）
     rrect(c,-.42,-.92,.84,.26,.1); F('#d62b2b'); rrect(c,-.44,-.7,.88,.08,.03); F('#22325a'); ell(c,.1,-.63,.42,.08); F('#14213d');
     rrect(c,-.1,-.86,.2,.13,.02); F('#fff'); c.beginPath(); c.moveTo(-.1,-.86); c.lineTo(0,-.79); c.lineTo(.1,-.86); c.stroke();
+  } else if(k==='rab'){
+    // 耳
+    c.save(); c.translate(-.2,-.78); c.rotate(-.15+sw*.04); ell(c,0,-.28,.12,.34); F('#fff'); c.fillStyle='#ffc2d1'; ell(c,0,-.26,.06,.24); c.fill(); c.restore();
+    c.save(); c.translate(.2,-.78); c.rotate(.15-sw*.04); ell(c,0,-.28,.12,.34); F('#fff'); c.fillStyle='#ffc2d1'; ell(c,0,-.26,.06,.24); c.fill(); c.restore();
+    // しっぽ・足
+    ell(c,-.4,.4,.12,.11); F('#fff');
+    rrect(c,-.25,.5,.2,.32,.08); F('#fff'); rrect(c,.05,.5,.2,.32,.08); F('#fff');
+    ell(c,-.16,.84,.16,.08); F('#ffd6e0'); ell(c,.16,.84,.16,.08); F('#ffd6e0');
+    rrect(c,-.5,.06,.17,.34,.08); F('#f4f7fb'); ell(c,-.42,.42,.09,.08); F('#fff');
+    // 看護師の服（ワンピース）
+    c.beginPath(); c.moveTo(-.3,.02); c.lineTo(.3,.02); c.lineTo(.44,.6); c.lineTo(-.44,.6); c.closePath(); F('#f4f7fb');
+    c.fillStyle=lv>=3?'#f2b01e':'#ff8fab'; c.fillRect(-.42,.52,.84,.05); c.fillRect(-.03,.04,.06,.46);
+    if(lv>=2){ c.fillStyle='#ff4d6d'; c.fillRect(-.27,.12,.12,.04); c.fillRect(-.23,.08,.04,.12); }
+    // 救急バッグ
+    c.save(); c.translate(.33,.1); c.rotate(fire?-2.2:.25+sw*.05); rrect(c,-.08,0,.16,.32,.08); F('#f4f7fb');
+    rrect(c,-.16,.3,.32,.24,.05); F('#fff'); c.fillStyle='#ff4d6d'; c.fillRect(-.03,.35,.06,.14); c.fillRect(-.07,.39,.14,.06); c.restore();
+    // 頭
+    ell(c,0,-.42,.48,.42); F('#fff');
+    eye(c,-.18,-.44,.085); eye(c,.18,-.44,.085);
+    c.fillStyle='#ff8fab'; ell(c,0,-.3,.05,.035); c.fill();
+    c.lineWidth=.035; c.beginPath(); c.arc(-.04,-.25,.04,0,Math.PI); c.arc(.04,-.25,.04,0,Math.PI); c.stroke(); c.lineWidth=.055;
+    c.fillStyle='#ffb3c6'; ell(c,-.32,-.3,.07,.045); c.fill(); ell(c,.32,-.3,.07,.045); c.fill();
+    // ナースキャップ
+    c.beginPath(); c.moveTo(-.26,-.74); c.lineTo(.26,-.74); c.lineTo(.2,-.9); c.lineTo(-.2,-.9); c.closePath(); F('#fff');
+    c.fillStyle='#ff4d6d'; c.fillRect(-.025,-.88,.05,.12); c.fillRect(-.06,-.845,.12,.05);
+  } else if(k==='bea'){
+    // 足
+    rrect(c,-.27,.46,.22,.36,.08); F('#2b2b3a'); rrect(c,.05,.46,.22,.36,.08); F('#2b2b3a');
+    ell(c,-.17,.84,.17,.09); F('#5a3b1a'); ell(c,.17,.84,.17,.09); F('#5a3b1a');
+    rrect(c,-.54,.06,.18,.34,.08); F('#fafafa'); ell(c,-.45,.42,.1,.08); F('#9a6b43');
+    // コックコート
+    rrect(c,-.4,.02,.8,.58,.18); F('#fafafa');
+    c.fillStyle=INK; for(const [xx,yy] of [[-.12,.16],[.12,.16],[-.12,.3],[.12,.3],[-.12,.44],[.12,.44]]){ ell(c,xx,yy,.03,.03); c.fill(); }
+    // 赤いスカーフ
+    c.beginPath(); c.moveTo(-.26,.0); c.lineTo(.26,.0); c.lineTo(.06,.16); c.lineTo(0,.28); c.lineTo(-.06,.16); c.closePath(); F(lv>=3?'#f2b01e':'#d62b2b');
+    // フライパン
+    c.save(); c.translate(.34,.1); c.rotate(fire?-2.0:-.3+sw*.06); rrect(c,-.09,0,.18,.32,.08); F('#fafafa'); ell(c,0,.35,.1,.08); F('#9a6b43');
+    c.lineWidth=.07; c.beginPath(); c.moveTo(0,.38); c.lineTo(0,.62); c.stroke(); c.lineWidth=.055;
+    ell(c,0,.82,.2,.2); F(lv>=2?'#6b6f78':'#2e2e33');
+    if(fire){ ell(c,0,.82,.09,.07); F('#ffd54f'); } c.restore();
+    // 頭
+    ell(c,-.36,-.78,.13,.13); F('#9a6b43'); ell(c,.36,-.78,.13,.13); F('#9a6b43');
+    c.fillStyle='#e6b98d'; ell(c,-.36,-.78,.06,.06); c.fill(); ell(c,.36,-.78,.06,.06); c.fill();
+    ell(c,0,-.42,.5,.44); F('#9a6b43');
+    c.fillStyle='#e6b98d'; ell(c,0,-.26,.26,.18); c.fill();
+    eye(c,-.19,-.46,.08); eye(c,.19,-.46,.08);
+    ell(c,0,-.32,.08,.06); F(INK);
+    c.beginPath(); c.moveTo(0,-.27); c.lineTo(0,-.2); c.arc(-.06,-.2,.06,0,Math.PI*.9); c.moveTo(0,-.2); c.arc(.06,-.2,.06,Math.PI,Math.PI*.1,true); c.stroke();
+    // コック帽
+    c.beginPath(); c.moveTo(-.3,-.74); c.lineTo(-.3,-.9); c.arc(-.2,-1.02,.16,Math.PI*.8,Math.PI*1.75); c.arc(0,-1.12,.18,Math.PI*1.1,Math.PI*1.9); c.arc(.2,-1.02,.16,Math.PI*1.25,Math.PI*.2); c.lineTo(.3,-.74); c.closePath(); F('#fff');
+    c.beginPath(); c.moveTo(-.3,-.8); c.lineTo(.3,-.8); c.stroke();
+  } else if(k==='mol'){
+    // スコップ（うしろ）
+    c.save(); c.translate(-.42,.2); c.rotate(fire?.9:.35); c.lineWidth=.07; c.strokeStyle='#8a5a2b'; c.beginPath(); c.moveTo(0,-.55); c.lineTo(0,.35); c.stroke(); c.strokeStyle=INK; c.lineWidth=.055;
+    c.beginPath(); c.moveTo(-.12,.3); c.lineTo(.12,.3); c.lineTo(.1,.55); c.lineTo(0,.62); c.lineTo(-.1,.55); c.closePath(); F('#aab4bf'); rrect(c,-.1,-.62,.2,.08,.03); F('#2e2e33'); c.restore();
+    // 足
+    rrect(c,-.27,.46,.22,.36,.08); F('#5b6b85'); rrect(c,.05,.46,.22,.36,.08); F('#5b6b85');
+    rrect(c,-.3,.7,.27,.16,.06); F('#3b2a1e'); rrect(c,.03,.7,.27,.16,.06); F('#3b2a1e');
+    // 作業着（つなぎ）
+    rrect(c,-.4,0,.8,.6,.16); F('#5b6b85');
+    c.fillStyle=lv>=3?'#f2b01e':'#e9eef3'; c.fillRect(-.39,.36,.78,.05);
+    rrect(c,-.28,.12,.18,.14,.03); F('#4a5870');
+    if(lv>=2){ c.fillStyle='#ff8a1f'; ell(c,.2,.16,.07,.07); c.fill(); c.stroke(); }
+    // 前の腕（つめ）
+    c.save(); c.translate(.34,.1); c.rotate(fire?-1.6:.2+sw*.05); rrect(c,-.08,0,.17,.32,.08); F('#5b6b85'); ell(c,0,.37,.12,.09); F('#ffb3a7');
+    c.lineWidth=.03; c.beginPath(); c.moveTo(-.06,.43); c.lineTo(-.07,.5); c.moveTo(0,.45); c.lineTo(0,.53); c.moveTo(.06,.43); c.lineTo(.07,.5); c.stroke(); c.lineWidth=.055; c.restore();
+    // 頭
+    ell(c,0,-.4,.5,.44); F('#5a5048');
+    c.fillStyle='#7a6e64'; ell(c,0,-.28,.3,.2); c.fill();
+    c.lineWidth=.045; c.beginPath(); c.arc(-.18,-.46,.06,Math.PI*1.1,Math.PI*1.9); c.moveTo(.24,-.48); c.arc(.18,-.46,.06,Math.PI*1.1,Math.PI*1.9); c.stroke(); c.lineWidth=.055;
+    ell(c,0,-.27,.13,.1); F('#ff8fa3');
+    c.strokeStyle='#14213d66'; c.lineWidth=.03; c.beginPath(); c.moveTo(-.14,-.26); c.lineTo(-.34,-.3); c.moveTo(-.14,-.22); c.lineTo(-.34,-.2); c.moveTo(.14,-.26); c.lineTo(.34,-.3); c.moveTo(.14,-.22); c.lineTo(.34,-.2); c.stroke(); c.strokeStyle=INK; c.lineWidth=.055;
+    // ヘルメットとライト
+    c.beginPath(); c.moveTo(-.46,-.62); c.quadraticCurveTo(-.44,-1.06,0,-1.06); c.quadraticCurveTo(.44,-1.06,.46,-.62); c.closePath(); F('#ffd23f');
+    ell(c,0,-.62,.56,.08); F('#f2b01e');
+    rrect(c,-.1,-.92,.2,.14,.04); F('#e9eef3'); c.fillStyle=fire||lv>=3?'#fff59d':'#cfd8dc'; ell(c,0,-.85,.05,.05); c.fill();
   } else if(k==='owl'){
     // 測量の三脚と器械
     c.lineWidth=.05; c.strokeStyle='#6b6457'; c.beginPath(); c.moveTo(.55,.05); c.lineTo(.4,.9); c.moveTo(.55,.05); c.lineTo(.72,.9); c.moveTo(.55,.05); c.lineTo(.56,.92); c.stroke(); c.strokeStyle=INK; c.lineWidth=.055;
@@ -770,8 +855,8 @@ function ui(){
       $('sel').innerHTML=`<p><b>${T.n}</b>を動かしています。新しい場所を${lastTouch?'タップして、もう一度タップすると決まります':'クリックしてください'}。</p><div class="row"><button class="alt" id="mvX">動かすのをやめる</button></div>`;
       $('mvX').onclick=()=>{ moving=null; pending=null; $('msg').textContent='動かすのをやめました。'; ui(); };
     } else {
-      $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜射程 ${Math.round(t.r)}m｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button class="alt" id="mv" ${waveOn?'disabled':''}>${waveOn?'ウェーブ中は動かせません':'動かす'}</button><button id="sell">${free?'取り消し':'売る'} +${sell}</button></div>`;
-      $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; ui(); };
+      $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜${supTxt(t)}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button class="alt" id="mv" ${waveOn?'disabled':''}>${waveOn?'ウェーブ中は動かせません':'動かす'}</button><button id="sell">${free?'取り消し':'売る'} +${sell}</button></div>`;
+      $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; placeBars(t); ui(); };
       $('mv').onclick=()=>{ if(waveOn) return; moving=t; pending=null; $('msg').textContent=`${T.n}を動かします。新しい場所を選んでください。`; ui(); };
       $('sell').onclick=()=>{ money+=sell; soldKills+=t.kills; towers=towers.filter(x=>x!==t); sel=null; ui(); };
     }
@@ -811,6 +896,7 @@ const SFX={
   bad:()=>{ tone(180,.18,'sawtooth',.06,140); },
   hurt:()=>{ if(once('hu',150)) tone(220,.28,'sawtooth',.09,90); },
   boar:()=>{ tone(110,.7,'sawtooth',.11,70); tone(165,.7,'sawtooth',.06,90,.05); noise(.5,.08,300,.05); },
+  heal:()=>{ if(!once('hl',200)) return; tone(880,.12,'sine',.08); tone(1175,.18,'sine',.08,0,.1); },
   combo:n=>{ tone(660+Math.min(n,15)*40,.12,'square',.05); tone(990+Math.min(n,15)*40,.16,'square',.05,0,.08); },
   clear:()=>{ [523,659,784,1047].forEach((f,i)=>tone(f,.22,'triangle',.11,0,i*.1)); },
   win:()=>{ [523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.12,0,i*.13)); },
@@ -868,6 +954,33 @@ function confetti(){
     for(const p of P){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.r+=p.vr*dt; if(p.y>b.height+10&&now-t0<4000){ p.y=-10; p.x=Math.random()*b.width; } g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillStyle=p.c; g.fillRect(-p.w/2,-p.h/2,p.w,p.h); g.restore(); }
     requestAnimationFrame(f); })(last);
 }
+
+// ===== モグラ工事士の柵：届く範囲の道で、いちばん近い所に置く（道ごとに1つ） =====
+function placeBars(t){
+  if(t.k!=='mol'){ t.bars=null; return; }
+  t.bars=[];
+  R.forEach((r,ri)=>{ let best=Infinity, bd=0, bp=null;
+    // おうちの手前70mより先（おうちのすぐそば）には置かない
+    const lim=(r.lenM-70)*K;
+    for(let i=1;i<r.pts.length;i++){ const a=r.pts[i-1], b=r.pts[i], dx=b.x-a.x, dy=b.y-a.y, l=dx*dx+dy*dy, sl=Math.sqrt(l); if(r.cum[i-1]>=lim) break;
+      let f=l?((t.x-a.x)*dx+(t.y-a.y)*dy)/l:0; f=Math.max(0,Math.min(1,f,sl?(lim-r.cum[i-1])/sl:1));
+      const x=a.x+dx*f, y=a.y+dy*f, d=Math.hypot(t.x-x,t.y-y); if(d<best){ best=d; bd=(r.cum[i-1]+Math.sqrt(l)*f)/K; } }
+    if(best<=t.r*K) t.bars.push({ri,dm:bd}); });
+}
+// 柵の絵（しま模様のバーとコーン）
+function drawBar(x,y,lv){ const s=1.7*U*SZ; cx.save(); cx.translate(x,y); cx.lineWidth=1.5; cx.strokeStyle=INK;
+  cx.fillStyle='#ff8a1f'; cx.beginPath(); cx.moveTo(-s*1.3,s*.6); cx.lineTo(-s*1.05,-s*.4); cx.lineTo(-s*.8,s*.6); cx.closePath(); cx.fill(); cx.stroke();
+  cx.beginPath(); cx.moveTo(s*.8,s*.6); cx.lineTo(s*1.05,-s*.4); cx.lineTo(s*1.3,s*.6); cx.closePath(); cx.fill(); cx.stroke();
+  cx.fillStyle='#fff'; cx.fillRect(-s*1.2,-s*.25,s*2.4,s*.45); cx.strokeRect(-s*1.2,-s*.25,s*2.4,s*.45);
+  cx.fillStyle=lv>=3?'#f2b01e':'#ff3d3d'; for(let i=0;i<4;i++){ cx.beginPath(); cx.moveTo(-s*1.2+i*s*.6,-s*.25); cx.lineTo(-s*.9+i*s*.6,-s*.25); cx.lineTo(-s*1.05+i*s*.6,s*.2); cx.lineTo(-s*1.2+i*s*.6,s*.2); cx.closePath(); cx.fill(); }
+  cx.restore(); }
+
+// 選んだユニットの能力の説明
+function supTxt(t){ const T=TW[t.k], i=t.lv-1;
+  if(T.heal) return `ウェーブ中、${T.heal[i]}秒ごとにおうちの体力を1回復（次のレベル：${T.heal[i+1]??'－'}秒）`;
+  if(T.buff) return `まわり${Math.round(t.r)}mの味方の攻撃の速さ +${T.buff[i]*100}%（次：${T.buff[i+1]!=null?'+'+T.buff[i+1]*100+'%':'－'}）`;
+  if(T.stop) return `柵で敵を${T.stop[i]}秒止める（イノシシは半分）・柵 ${t.bars?.length||0}か所`;
+  return `攻撃力 ${Math.round(t.dmg)}｜射程 ${Math.round(t.r)}m｜倒した数 ${t.kills}${t.buff?`｜くまの料理で速さ+${t.buff*100}%`:''}`; }
 
 // ===== 記録・プレイヤーレベル・地域 =====
 const SAVE_KEY='ouchi2d_save';
@@ -933,17 +1046,22 @@ function openRec(){
     `<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
     `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>ふつう</th><th>エンドレス</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>')+
     `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
-  $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
+  $('devLv').value=L.lv; $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
 }
 $('recGo').onclick=openRec; $('recX').onclick=()=>$('rec').hidden=true;
 $('rec').onclick=e=>{ if(e.target.id==='rec') $('rec').hidden=true; };
 $('recDel').onclick=()=>{ if($('recDel').textContent!=='本当に消す'){ $('recDel').textContent='本当に消す'; return; }
   PL={xp:0,plays:[],regions:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; plSave(); plvUI(); modeUI(); ui(); openRec(); };
+// 開発用：レベルを直接変える（そのレベルの最初の経験値にする）
+const xpOf=l=>{ let x=0; for(let i=1;i<l;i++) x+=needXP(i); return x; };
+$('devLv').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">Lv${i+1}</option>`).join('');
+const devTo=l=>{ PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') ui(); openRec(); $('msg').textContent=`開発用：プレイヤーLv${l}にしました。`; };
+$('devSet').onclick=()=>devTo(+$('devLv').value); $('dev15').onclick=()=>devTo(15);
 plvUI(); modeUI();
 
 // ===== 遊び方 =====
 const ENd={crow:'数が多い。足が速いけれど、体力は少ない。',tanu:'ウェーブ2から登場。カラスより体力が多い。',boar:'ウェーブ5と10に2体ずつ、ウェーブ6からは毎回1体（少し弱め）。とても体力が多いけれど、足はおそい。'};
-$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}${t.mail?`｜ウェーブクリアごとにお金 +${t.mail.join('／+')}（レベル1／2／3）`:''}${t.strong?'｜射程の中でいちばん体力の多い敵をねらう':''}${t.unlock?`｜<b>プレイヤーLv${t.unlock}で解放</b>`:''}</small></div></div>`).join('');
+$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>${t.support?'支援ユニット（攻撃しない）':`射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃`}${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}${t.mail?`｜ウェーブクリアごとにお金 +${t.mail.join('／+')}（レベル1／2／3）`:''}${t.strong?'｜射程の中でいちばん体力の多い敵をねらう':''}${t.heal?`｜ウェーブ中、${t.heal.join('／')}秒ごとにおうちの体力を1回復（最大20、★の評価は上がらない）`:''}${t.buff?`｜まわり${t.r}mの味方の攻撃の速さ +${t.buff.map(v=>v*100+'%').join('／')}（くま同士は重ならず、いちばん高い効果だけ）`:''}${t.stop?`｜${t.r}m以内の道に工事の柵を置き、通る敵を${t.stop.join('／')}秒止める（1体につき1回、イノシシは半分）`:''}${t.unlock?`｜<b>プレイヤーLv${t.unlock}で解放</b>`:''}</small></div></div>`).join('');
 for(const c of $('helpU').querySelectorAll('canvas')) drawUnit(c.getContext('2d'),c.dataset.u,44,40,30,0);
 $('helpE').innerHTML=Object.entries(EN).map(([k,e])=>`<div class="hl"><canvas width="88" height="66" data-e="${k}"></canvas><div><b>${e.n}</b><br>${ENd[k]}<small>体力 ${e.hp}（ウェーブ1のとき）｜速さ 秒速${e.sp}m｜倒すとお金 +${e.rw}</small></div></div>`).join('');
 for(const c of $('helpE').querySelectorAll('canvas')) drawEnemy({t:c.dataset.e},{x:{crow:40,tanu:46,boar:42}[c.dataset.e],y:{crow:38,tanu:42,boar:36}[c.dataset.e]},0,c.getContext('2d'),{crow:24,tanu:26,boar:21}[c.dataset.e]);
@@ -1027,7 +1145,7 @@ $('wrap').addEventListener('click',e=>{
     const r=why(p,moving);
     if(r){ pending=null; fx(p,false); SFX.bad(); return void($('msg').textContent=WHY[r]); }
     if(!confirmTap(p)) return void($('msg').textContent='ここでよければ、もう一度タップすると動かします。');
-    moving.x=p.x; moving.y=p.y; moving.ll=map.containerPointToLatLng([p.x,p.y]);
+    moving.x=p.x; moving.y=p.y; moving.ll=map.containerPointToLatLng([p.x,p.y]); placeBars(moving);
     $('msg').textContent=`${TW[moving.k].n}を動かしました。`; fx(p,true); SFX.place(); moving=null; pending=null; ui(); return;
   }
   const hit=towers.find(t=>Math.hypot(t.x-p.x,t.y-p.y)<Math.max(22,3.2*U*SZ));
@@ -1038,9 +1156,9 @@ $('wrap').addEventListener('click',e=>{
   const r=why(p);
   if(r){ pending=null; fx(p,false); SFX.bad(); return void($('msg').textContent=WHY[r]); }
   if(!confirmTap(p)) return void($('msg').textContent=`${T.n}をここに置くなら、もう一度タップしてください。`);
-  towers.push({k:pick, ll:map.containerPointToLatLng([p.x,p.y]), x:p.x, y:p.y, lv:1, dmg:T.dmg, r:T.r, cd:0, spent:T.cost, kills:0, fire:0});
+  towers.push({k:pick, ll:map.containerPointToLatLng([p.x,p.y]), x:p.x, y:p.y, lv:1, dmg:T.dmg, r:T.r, cd:0, spent:T.cost, kills:0, fire:0}); placeBars(towers[towers.length-1]);
   fx(p,true); pending=null; SFX.place(); burst(p.x,p.y,10,['#3ccf5a','#fff','#ffd54f'],U*7,.45,U*.35);
-  money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`; ui();
+  money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`+(pick==='mol'&&!towers[towers.length-1].bars.length?'ただし、120m以内に柵を置ける道がありません（おうちのすぐそばの道には置けません）。「動かす」で道の近くへ移してください。':''); ui();
 });
 $('next').onclick=()=>{
   if(phase!=='play'||waveOn||over||(mode!=='endless'&&wave>=WAVES)) return;
@@ -1049,6 +1167,7 @@ $('next').onclick=()=>{
   const {n,mult,boars}=waveDef(wave);
   for(let i=0;i<n;i++) queue.push({type:wave>=2&&i%3===2?'tanu':'crow',mult});
   for(const bm of boars) queue.push({type:'boar',mult:mult*bm});
+  for(const t of towers) if(t.k==='rab') t.hc=TW.rab.heal[t.lv-1];
   spawnT=0; waveHurt=false; boarSaid=false; combo=0; $('msg').textContent=wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`; ui();
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
@@ -1060,18 +1179,30 @@ $('change').onclick=()=>{ modeUI(); $('ov').hidden=true; confOn=false; parts=[];
 function step(dt){
   if(waveOn){
     spawnT-=dt;
-    if(queue.length&&spawnT<=0){ const q=queue.shift(), E=EN[q.type]; if(q.type==='boar'&&!boarSaid){ boarSaid=true; showCombo('イノシシが来た！'); SFX.boar(); buzz([80,60,80]); } enemies.push({t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri:Math.floor(Math.random()*R.length),d:0,slow:0}); spawnT=q.type==='boar'?1.6:.7; }
+    if(queue.length&&spawnT<=0){ const q=queue.shift(), E=EN[q.type]; if(q.type==='boar'&&!boarSaid){ boarSaid=true; showCombo('イノシシが来た！'); SFX.boar(); buzz([80,60,80]); } enemies.push({t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri:Math.floor(Math.random()*R.length),d:0,slow:0,stop:0}); spawnT=q.type==='boar'?1.6:.7; }
     if(!queue.length&&!enemies.length){ waveOn=false; const bn=BONUS(wave), nh=waveHurt?0:NOHIT;
       // いぬ郵便屋の配達
       let ml=0; for(const t of towers) if(TW[t.k].mail){ const v=TW[t.k].mail[t.lv-1]; ml+=v; floatTxt(t.x,t.y-3*U,'+'+v,'#ffffff'); flyCoin(t.x,t.y); }
       money+=bn+nh+ml; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}${nh?`、無傷ボーナス +${nh}`:''}${ml?`、配達 +${ml}`:''}（ユニットを動かせます）`; if(mode!=='endless'&&wave>=WAVES) return end(true);
       banner(`ウェーブ${wave} クリア！`,[[`ボーナス +${bn}`],...(nh?[[`無傷ボーナス +${nh}`,'sub']]:[]),...(ml?[[`配達 +${ml}`,'sub']]:[])]); SFX.clear(); buzz([30,40,30]); ui(); }
   }
-  for(const e of enemies){ e.slow-=dt; e.d+=e.sp*(e.slow>0?.5:1)*dt;
-    if(e.d>=R[e.ri].lenM){ e.dead=true; lives--; waveHurt=true; hurtFx=.5; SFX.hurt(); buzz(70); floatTxt(homePx.x,homePx.y-5*U,'-1','#ff5a4a',Math.max(18,2.4*U)); ui(); if(lives<=0) return end(false); } }
-  for(const t of towers){ t.cd-=dt; t.fire-=dt; if(t.cd>0) continue;
+  // モグラの柵：柵のところを通る敵を一度だけ止める（イノシシは半分の時間）
+  for(const t of towers){ if(!t.bars) continue; const dur=TW.mol.stop[t.lv-1];
+    for(const b of t.bars) for(const e of enemies){ if(e.ri!==b.ri||e.dead||Math.abs(e.d-b.dm)>12) continue; e.barSeen=e.barSeen||new Set(); if(e.barSeen.has(t)) continue;
+      e.barSeen.add(t); e.stop=Math.max(e.stop||0,dur*(e.t==='boar'?.5:1)); t.fire=.3; const q=posOn(e.ri,e.d); burst(q.x,q.y,6,['#ff8a1f','#fff','#ffd23f'],U*5,.35,U*.3); if(e.t==='boar') floatTxt(q.x,q.y-3*U,'通行止め！','#ffd23f'); } }
+  // うさぎ看護師：ウェーブ中、決まった秒数ごとに体力を1回復（20まで）
+  if(waveOn) for(const t of towers){ if(t.k!=='rab') continue; t.hc=(t.hc??TW.rab.heal[t.lv-1])-dt; if(t.hc>0) continue; t.hc=TW.rab.heal[t.lv-1];
+    if(lives<20){ lives++; healed++; t.fire=.5; burst(homePx.x,homePx.y-2*U,8,['#ff4d6d','#ff8fab','#fff'],U*5,.6,U*.35,-U*3); floatTxt(homePx.x,homePx.y-5*U,'+1 ❤','#ff8fab'); floatTxt(t.x,t.y-3.4*U,'❤','#ff4d6d'); SFX.heal(); ui(); } }
+  for(const e of enemies){ e.slow-=dt; if(e.stop>0){ e.stop-=dt; continue; } e.d+=e.sp*(e.slow>0?.5:1)*dt;
+    if(e.d>=R[e.ri].lenM){ e.dead=true; lives--; hurtTotal++; waveHurt=true; hurtFx=.5; SFX.hurt(); buzz(70); floatTxt(homePx.x,homePx.y-5*U,'-1','#ff5a4a',Math.max(18,2.4*U)); ui(); if(lives<=0) return end(false); } }
+  // くま料理人：まわりの味方の攻撃を速くする（くまが何頭いても、いちばん高い効果だけ）
+  for(const t of towers) t.buff=0;
+  for(const b of towers){ if(b.k!=='bea') continue; const v=TW.bea.buff[b.lv-1];
+    for(const t of towers){ if(TW[t.k].support) continue; if(Math.hypot(t.x-b.x,t.y-b.y)<=b.r*K&&v>t.buff) t.buff=v; }
+    b.nt=(b.nt??0)-dt; if(waveOn&&b.nt<=0){ b.nt=1.8; b.fire=.35; let n=0; for(const t of towers) if(!TW[t.k].support&&Math.hypot(t.x-b.x,t.y-b.y)<=b.r*K&&n++<4) floatTxt(t.x+(Math.random()-.5)*2*U,t.y-3.2*U,['♪','🍙','♪','🍳'][n%4],'#fff',Math.max(13,1.6*U)); } }
+  for(const t of towers){ t.cd-=dt; t.fire-=dt; if(TW[t.k].support||t.cd>0) continue;
     const strong=TW[t.k].strong; let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*K){ const v=strong?e.hp:e.d/R[e.ri].lenM; if(v>bd){ bd=v; best=e; } } }   // ふくろうはいちばん体力の多い敵をねらう
-    if(!best) continue; t.cd=TW[t.k].rate; t.fire=.22; shots.push({x:t.x,y:t.y-U,e:best,t,sp:420*K}); SFX.shoot(t.k); }
+    if(!best) continue; t.cd=TW[t.k].rate/(1+(t.buff||0)); t.fire=.22; shots.push({x:t.x,y:t.y-U,e:best,t,sp:420*K}); SFX.shoot(t.k); }
   for(const s of shots){ if(s.e.dead){ s.done=true; continue; } const p=posOn(s.e.ri,s.e.d), dx=p.x-s.x, dy=p.y-s.y, l=Math.hypot(dx,dy), mv=s.sp*dt;
     if(l<=mv){ s.done=true; hit(s.t,s.e,p); } else { s.x+=dx/l*mv; s.y+=dy/l*mv; } }
   shots=shots.filter(s=>!s.done); for(const b of booms) b.life-=dt; booms=booms.filter(b=>b.life>0); enemies=enemies.filter(e=>!e.dead);
@@ -1085,10 +1216,10 @@ function hit(t,e,p){
 function end(win){
   endWaves = win?WAVES:(waveOn?wave-1:wave);   // 最後までクリアできたウェーブの数
   over=true; waveOn=false; ui(); $('banner').hidden=true;
-  const star=lives>=20?3:lives>=14?2:1;
+  const star=hurtTotal===0?3:hurtTotal<=6?2:1;   // 回復しても★は上がらない（受けたダメージの合計で決める）
   $('stars').hidden=!win; $('stars').innerHTML=[0,1,2].map(i=>`<i class="${i<star?'on':''}" style="animation-delay:${.25+i*.3}s">★</i>`).join('');
   $('ovT').textContent=mode==='endless'?`エンドレス：ウェーブ${Math.max(0,endWaves)}までクリア！`:win?'おうちを守りきった！':'おうちまで来られてしまった…';
-  $('ovP').textContent=mode==='endless'?`ウェーブ${wave}で力つきました。倒した敵 ${towers.reduce((a,t)=>a+t.kills,0)+soldKills}体。`:win?`全${WAVES}ウェーブクリア！ 評価 ★${star}　おうちの体力 ${lives}、ユニット ${towers.length}体。`+(star<3?`（体力${star===1?'14以上で★2、':''}20のまま守りきると★3）`:''):`ウェーブ${wave}で力つきました。置き場所を変えてもう一度！`;
+  $('ovP').textContent=mode==='endless'?`ウェーブ${wave}で力つきました。倒した敵 ${towers.reduce((a,t)=>a+t.kills,0)+soldKills}体。`:win?`全${WAVES}ウェーブクリア！ 評価 ★${star}　おうちの体力 ${lives}、ユニット ${towers.length}体。`+`　受けたダメージ ${hurtTotal}${healed?`（回復 ${healed}）`:''}`+(star<3?`（${star===1?'ダメージ6以下で★2、':''}一度もダメージを受けずに守りきると★3）`:''):`ウェーブ${wave}で力つきました。置き場所を変えてもう一度！`;
   $('ov').hidden=false;
   $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
   // 市区町村名がまだ分からないときは、少しだけ待ってから記録する
@@ -1133,6 +1264,10 @@ function draw(t){
   else if(pv&&!over){ const T=TW[pick]; const ok=canPlace(pv)&&money>=T.cost; ring(pv.x,pv.y,T.r*K,ok?'#ff5a1f':'#888888'); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
   if(pending){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.setLineDash([4,4]); cx.beginPath(); cx.arc(pending.x,pending.y,3.4*U*SZ,0,7); cx.stroke(); cx.setLineDash([]); }
   if(tapFx){ const age=(performance.now()-tapFx.t)/1000; if(age>.6) tapFx=null; else { cx.globalAlpha=1-age/.6; cx.strokeStyle=tapFx.ok?'#3ccf5a':'#ff4a3a'; cx.lineWidth=3; cx.beginPath(); cx.arc(tapFx.x,tapFx.y,(2+age*6)*U,0,7); cx.stroke(); if(!tapFx.ok){ const k=1.2*U; cx.beginPath(); cx.moveTo(tapFx.x-k,tapFx.y-k); cx.lineTo(tapFx.x+k,tapFx.y+k); cx.moveTo(tapFx.x+k,tapFx.y-k); cx.lineTo(tapFx.x-k,tapFx.y+k); cx.stroke(); } cx.globalAlpha=1; } }
+  // モグラの柵
+  for(const t of towers) if(t.bars&&t!==moving) for(const b of t.bars){ const q=posOn(b.ri,b.dm); drawBar(q.x,q.y,t.lv); }
+  // くまの支援範囲（選んでいるとき）とバフ中のしるし
+  for(const t of towers) if(t.buff>0&&!TW[t.k].support){ cx.fillStyle='#ffd54f'; cx.font=`${Math.max(11,1.4*U)}px sans-serif`; cx.textAlign='center'; cx.fillText('♨',t.x+1.6*U*SZ,t.y-1.8*U*SZ); }
   drawHome();
   const items=[...towers.map(o=>({y:o.y,f:()=>{ if(o===moving) cx.globalAlpha=.35; drawUnit(cx,o.k,o.x,o.y-(o.fire>0?U*.25:0),2.4*U*SZ,t,{lv:o.lv,fire:o.fire>0}); for(let i=0;i<o.lv-1;i++){ cx.fillStyle='#f2b01e'; cx.strokeStyle='#fff'; cx.lineWidth=1.5; cx.beginPath(); cx.arc(o.x-(1.2*U-i*2.4*U)*SZ,o.y+2.9*U*SZ,.7*U*SZ,0,7); cx.fill(); cx.stroke(); } cx.globalAlpha=1; }})),
                ...enemies.map(e=>{ const p=posOn(e.ri,e.d), q=posOn(e.ri,e.d+4); if(Math.abs(q.x-p.x)>.5) e.face=q.x<p.x?-1:1; return {y:p.y,f:()=>drawEnemy(e,p,t)}; })];   // 進む向きに顔を向ける
