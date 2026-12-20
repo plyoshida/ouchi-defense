@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ov .box{background:var(--paper);border-radius:16px;padding:24px;max-width:480px;border-top:8px solid var(--gold)}
 .ov h2{margin:0 0 8px;font-size:26px}
 .ov p{margin:0 0 14px}
-#help{position:fixed;z-index:1000}
+#help,#rec{position:fixed;z-index:1000}
 .ov .box.help{max-width:600px;width:100%;max-height:90vh;max-height:90svh;overflow:auto;font-size:14px}
 .help h2{font-size:22px} .help h3{margin:14px 0 6px;font-size:16px;color:var(--acc)}
 .help p{margin:0 0 8px} .help ol,.help ul{margin:0 0 8px;padding-left:20px} .help li{margin:0 0 3px}
@@ -54,6 +54,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #tut .row button{min-height:38px;padding:6px 10px;font-size:13px}
 .tutOn{position:relative;z-index:1;animation:tutP 1.1s ease-in-out infinite;outline:4px solid var(--gold);outline-offset:3px;border-radius:12px}
 @keyframes tutP{50%{outline-color:#ff5a1f}}
+/* ===== 記録・レベル ===== */
+.plv{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 10px}
+.plv .bar{flex:1;height:10px;background:#eee6d3;border-radius:6px;overflow:hidden} .plv .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2b01e,#ff5a1f);border-radius:6px}
+.plv small{font-weight:500;color:#6b6457;white-space:nowrap}
+.tw button.lock{background:#f1ede4} .tw button.lock canvas{filter:grayscale(1) brightness(.75);opacity:.6}
+.tw button .lk{font-size:11px;color:#6b6457}
+#ovX{background:#fff4d6;border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px} #ovX p{margin:0 0 4px} #ovX .bar{height:12px;background:#eee6d3;border-radius:6px;overflow:hidden;margin:6px 0} #ovX .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2b01e,#ff5a1f);transition:width 1s ease-out}
+#ovX .new{color:var(--acc);font-weight:800}
+.rt{width:100%;border-collapse:collapse;font-size:13px;margin:0 0 8px} .rt th,.rt td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left} .rt th{color:#6b6457;font-weight:500;font-size:12px}
+.ul{display:grid;gap:6px;margin:0 0 8px}
 /* ===== 演出 ===== */
 #banner{position:absolute;left:50%;top:38%;z-index:700;transform:translate(-50%,-50%);pointer-events:none;text-align:center;background:linear-gradient(180deg,#fffdf6,#fff1c9);border:4px solid var(--gold);border-radius:18px;padding:14px 26px;box-shadow:0 8px 28px #0007;min-width:240px}
 #banner h3{margin:0;font-size:28px;color:var(--acc);font-weight:800;letter-spacing:.04em}
@@ -114,6 +124,7 @@ body{touch-action:manipulation}
     <button class="alt" id="demo">横浜駅で試す</button>
     <button class="acc" id="here" disabled>ここを守る！</button>
     <button class="alt" id="hp1">遊び方</button>
+    <button class="alt" id="mode">モード：ふつう</button>
   </div>
   <div id="banner" hidden></div>
   <div id="combo" hidden></div>
@@ -123,7 +134,15 @@ body{touch-action:manipulation}
       <div class="stars" id="stars" hidden></div>
       <h2 id="ovT"></h2>
       <p id="ovP"></p>
+      <div id="ovX" hidden></div>
       <div class="row"><button class="acc" id="again">同じ場所でもう一度</button><button class="alt" id="change">場所を選び直す</button></div>
+    </div>
+  </div>
+  <div class="ov" id="rec" hidden>
+    <div class="box help" role="dialog" aria-label="記録">
+      <h2>記録</h2>
+      <div id="recBody"></div>
+      <div class="row"><button class="acc" id="recX">閉じる</button><button class="alt" id="recDel">記録を消す</button></div>
     </div>
   </div>
   <div class="ov" id="help" hidden>
@@ -164,6 +183,15 @@ body{touch-action:manipulation}
       <h3>敵</h3>
       <div id="helpE"></div>
       <p>ウェーブが進むたびに、敵の体力がふえていきます。</p>
+      <h3>記録・レベル・エンドレス</h3>
+      <ul>
+        <li>ゲームが終わるたびに、結果を記録して<b>経験値</b>がもらえます。経験値がたまると<b>プレイヤーレベル</b>が上がります。</li>
+        <li>経験値：倒した敵1体で1、クリアしたウェーブ1つで8（エンドレスの11以降は12）、全10ウェーブクリアで60、★1つで20。</li>
+        <li>レベル2で<b>エンドレスモード</b>、レベル3で<b>いぬ郵便屋</b>、レベル6で<b>ふくろう測量士</b>が使えるようになります。</li>
+        <li><b>エンドレスモード</b>：最初の画面の「モード」ボタンで切り替えます。ウェーブ11からも敵がどんどん強くなり、おうちの体力が0になるまで続きます。何ウェーブまで行けたかを記録します。</li>
+        <li><b>地域別の記録</b>：遊んだ場所の市区町村ごとに、いちばん良い結果を記録します。「記録」ボタンで見られます。</li>
+        <li>記録はこのブラウザの中だけに保存されます。ほかのスマホやパソコンとは共有されません。</li>
+      </ul>
       <h3>ボーナスとコンボ</h3>
       <ul>
         <li>ウェーブをクリアすると、ボーナスのお金がもらえます。そのウェーブでおうちの体力が1も減らなければ、<b>無傷ボーナス +10</b>がもらえます。</li>
@@ -185,7 +213,8 @@ body{touch-action:manipulation}
 </div>
 <aside>
   <h1>おうちを守れ！<br><span>まちなか</span>タワーディフェンス<small>試作 第2版</small></h1>
-  <div class="row"><button class="alt helpBtn" id="hp2">遊び方・ユニットの説明</button><button class="alt helpBtn" id="tutGo">チュートリアル</button></div>
+  <div class="row"><button class="alt helpBtn" id="hp2">遊び方・ユニットの説明</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="recGo">記録</button></div>
+  <div class="plv" id="plv"></div>
   <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
   <div class="st">
     <div><small>お金</small><b id="money">-</b></div>
@@ -202,7 +231,8 @@ body{touch-action:manipulation}
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="sz">キャラ：中</button></div>
   <div class="row"><button class="alt" id="snd">音：ON</button><button class="alt" id="vib">振動：ON</button></div>
   <p class="note">敵の通り道（点線）と置けない場所（赤）は、ウェーブの前だけ表示し、ウェーブ中は消えます。</p>
-  <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。道路データは、まわりの範囲の地図データを国土地理院のサーバーから読み込みます（取れないときはOpenStreetMapのサーバーに周辺の範囲を送って取ります）。</p>
+  <p class="note">プレイの記録・レベル・地域別の記録は、このブラウザの中にだけ保存します。保存する場所の情報は市区町村名までで、選んだ地点の位置は保存しません。市区町村名を調べるため、選んだ位置を国土地理院のサーバーに送ります（取れないときはOpenStreetMapのサーバー）。</p>
+  <p class="note">選んだ地点の位置そのものは、このブラウザの中だけで使います。道路データは、まわりの範囲の地図データを国土地理院のサーバーから読み込みます（取れないときはOpenStreetMapのサーバーに周辺の範囲を送って取ります）。</p>
   <p class="note">場所の検索では、入力した言葉を国土地理院の住所検索とOpenStreetMapの検索（Nominatim）に送ります。</p>
   <p class="note">道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）｜航空写真・地図：国土地理院 地理院タイル｜場所の検索：国土地理院 地名・住所検索、OpenStreetMap Nominatim</p>
 </aside>
@@ -218,13 +248,22 @@ const BONUS = w => 17 + w*3;                    // ウェーブクリアのボ�
 // ウェーブごとの敵の数（イノシシを除く）と強さの倍率。2〜4はゆるやかに、5（中ボス）と10（最終決戦）は前と同じ強さ
 const WAVE_N = [0, 9, 10, 12, 15, 21, 24, 27, 30, 33, 36];
 const WAVE_M = [0, 1, 1.25, 1.55, 1.9, 2.68, 3.1, 3.52, 3.94, 4.36, 4.78];
+// ウェーブの中身。11以降（エンドレス）は、数が3体ずつ、強さが13%ずつふえ、イノシシも毎回出る
+function waveDef(w){
+  if(w<=WAVES) return {n:WAVE_N[w], mult:WAVE_M[w], boars: w%5===0?[1,1]:w>=6?[.7]:[]};
+  const x=w-WAVES, mult=WAVE_M[WAVES]*Math.pow(1.13,x);
+  return {n:WAVE_N[WAVES]+3*x, mult, boars: w%5===0?Array(2+Math.floor(x/5)).fill(1):[.8]};
+}
 const $ = id => document.getElementById(id);
 
 // ===== ユニットと敵（射程・速さ・距離はメートル、3D版と同じ数字） =====
 const TW = {
   cat:{n:'ねこ警備員', cost:50, r:170, dmg:12, rate:.55, d:'どんぐりを投げて1体ずつ攻撃', shot:'#8a5a2b'},
   kap:{n:'カッパ消防士', cost:70, r:145, dmg:4, rate:.4, slow:.5, d:'水をかけて敵をおそくする', shot:'#4aa8ff'},
-  han:{n:'花火職人', cost:100, r:210, dmg:24, rate:1.5, splash:80, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'}
+  han:{n:'花火職人', cost:100, r:210, dmg:24, rate:1.5, splash:80, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'},
+  // ↓プレイヤーレベルで解放されるユニット（unlock：必要なレベル）
+  dog:{n:'いぬ郵便屋', cost:80, r:150, dmg:6, rate:.8, mail:[15,25,40], unlock:3, d:'ウェーブクリアごとにお金を配達', shot:'#ffffff'},
+  owl:{n:'ふくろう測量士', cost:130, r:280, dmg:45, rate:2.2, strong:true, unlock:6, d:'遠くの強い敵をねらい撃ち', shot:'#ffd54f'}
 };
 const EN = {
   crow:{n:'カラス', hp:30, sp:70, rw:4, s:1.5},
@@ -393,7 +432,8 @@ let waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastT
 
 async function start(){
   if(!home) return;
-  phase='loading'; lockMap(true); $('here').disabled=true; $('demo').disabled=true;
+  phase='loading'; lockMap(true); $('here').disabled=true; $('demo').disabled=true; $('mode').disabled=true;
+  region=null; regionP=lookupRegion(home).then(r=>{ region=r; return r; });
   $('pickMsg').innerHTML='まわりの道路を読み込み中…<small>OpenStreetMapから道路データを取っています（10秒ほど）</small>';
   map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false});
   let data=await fetchRoads(home);
@@ -407,7 +447,7 @@ async function start(){
   reset(); layout(); ui();
   setTimeout(layout,300);
 }
-function reset(){ money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
+function reset(){ soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
 
 let zoneImg=null;
 function layout(){
@@ -532,6 +572,65 @@ function drawUnit(c,k,x,y,s,t,o={}){
     ell(c,0,-.65,.66,.1); F('#b52020');
     c.beginPath(); c.moveTo(-.15,-.98); c.lineTo(.15,-.98); c.lineTo(.12,-.74); c.lineTo(0,-.68); c.lineTo(-.12,-.74); c.closePath(); F(lv>=2?'#f2b01e':'#f4f1e8');
     ell(c,0,-.84,.05,.05); F('#d62b2b');
+  } else if(k==='dog'){
+    // 郵便かばん（うしろ）としっぽ
+    c.lineWidth=.12; c.strokeStyle=INK; c.beginPath(); c.arc(-.4,.1,.14,.3,Math.PI*1.7); c.stroke(); c.lineWidth=.07; c.strokeStyle='#e3a45c'; c.stroke(); c.lineWidth=.055; c.strokeStyle=INK;
+    rrect(c,-.56,.14,.3,.3,.06); F('#8a5a2b'); c.fillStyle='#d62b2b'; c.fillRect(-.5,.2,.18,.05);
+    // 足
+    rrect(c,-.27,.46,.22,.36,.08); F('#22325a'); rrect(c,.05,.46,.22,.36,.08); F('#22325a');
+    ell(c,-.17,.84,.17,.09); F('#5a3b1a'); ell(c,.17,.84,.17,.09); F('#5a3b1a');
+    rrect(c,-.5,.06,.17,.34,.08); F('#2b3f6b'); ell(c,-.42,.42,.1,.08); F('#f6e3c8');
+    // 上着とかばんのひも
+    rrect(c,-.38,.02,.76,.56,.18); F('#2b3f6b');
+    c.fillStyle='#d62b2b'; c.fillRect(-.37,.48,.74,.05);
+    c.lineWidth=.08; c.strokeStyle='#8a5a2b'; c.beginPath(); c.moveTo(.3,.04); c.lineTo(-.34,.44); c.stroke(); c.lineWidth=.055; c.strokeStyle=INK;
+    if(lv>=2){ rrect(c,.14,.12,.18,.1,.03); F(lv>=3?'#f2b01e':'#d62b2b'); }
+    if(lv>=3){ c.beginPath(); c.moveTo(-.2,.02); c.lineTo(.2,.02); c.lineTo(0,.2); c.closePath(); F('#d62b2b'); }
+    // 前の腕（手紙を投げる）
+    c.save(); c.translate(.33,.1); c.rotate(fire?-2.3:.2+sw*.05); rrect(c,-.08,0,.17,.34,.08); F('#2b3f6b'); ell(c,0,.38,.1,.08); F('#f6e3c8');
+    if(fire){ rrect(c,-.12,.42,.24,.16,.02); F('#fff'); c.beginPath(); c.moveTo(-.12,.42); c.lineTo(0,.52); c.lineTo(.12,.42); c.stroke(); } c.restore();
+    // 頭（柴犬ふう）
+    c.beginPath(); c.moveTo(-.44,-.48); c.lineTo(-.4,-.95); c.lineTo(-.12,-.74); c.closePath(); F('#e3a45c');
+    c.beginPath(); c.moveTo(.44,-.48); c.lineTo(.4,-.95); c.lineTo(.12,-.74); c.closePath(); F('#e3a45c');
+    ell(c,0,-.42,.5,.44); F('#e3a45c');
+    c.fillStyle='#fff6e8'; ell(c,0,-.24,.33,.2); c.fill(); ell(c,-.2,-.55,.07,.04); c.fill(); ell(c,.2,-.55,.07,.04); c.fill();
+    eye(c,-.19,-.44,.085); eye(c,.19,-.44,.085);
+    ell(c,0,-.3,.07,.05); F(INK);
+    c.beginPath(); c.moveTo(0,-.25); c.lineTo(0,-.2); c.arc(-.05,-.2,.05,0,Math.PI*.9); c.moveTo(0,-.2); c.arc(.05,-.2,.05,Math.PI,Math.PI*.1,true); c.stroke();
+    // 帽子（郵便マーク）
+    rrect(c,-.42,-.92,.84,.26,.1); F('#d62b2b'); rrect(c,-.44,-.7,.88,.08,.03); F('#22325a'); ell(c,.1,-.63,.42,.08); F('#14213d');
+    rrect(c,-.1,-.86,.2,.13,.02); F('#fff'); c.beginPath(); c.moveTo(-.1,-.86); c.lineTo(0,-.79); c.lineTo(.1,-.86); c.stroke();
+  } else if(k==='owl'){
+    // 測量の三脚と器械
+    c.lineWidth=.05; c.strokeStyle='#6b6457'; c.beginPath(); c.moveTo(.55,.05); c.lineTo(.4,.9); c.moveTo(.55,.05); c.lineTo(.72,.9); c.moveTo(.55,.05); c.lineTo(.56,.92); c.stroke(); c.strokeStyle=INK; c.lineWidth=.055;
+    rrect(c,.42,-.14,.28,.2,.04); F('#f2b01e'); ell(c,.72,-.05,.05,.06); F('#4aa8ff');
+    if(fire){ c.strokeStyle='#ff3d3d'; c.lineWidth=.04; c.beginPath(); c.moveTo(.76,-.05); c.lineTo(1.3,-.15); c.stroke(); c.strokeStyle=INK; c.lineWidth=.055; }
+    // 足
+    c.strokeStyle='#e0902a'; c.lineWidth=.07; c.beginPath(); c.moveTo(-.15,.72); c.lineTo(-.15,.86); c.moveTo(.13,.72); c.lineTo(.13,.86); c.stroke(); c.strokeStyle=INK; c.lineWidth=.055;
+    // からだ
+    ell(c,-.46,.18,.14,.32,.2); F('#7a5a3a');
+    ell(c,0,.2,.46,.58); F('#8a6a4a');
+    ell(c,0,.3,.3,.38); F('#e8d5b0');
+    c.strokeStyle='#8a6a4a'; for(const [xx,yy] of [[-.1,.2],[.1,.2],[0,.36],[-.12,.5],[.12,.5]]){ c.beginPath(); c.moveTo(xx-.05,yy); c.lineTo(xx,yy+.05); c.lineTo(xx+.05,yy); c.stroke(); } c.strokeStyle=INK;
+    // 反射ベスト
+    c.beginPath(); c.moveTo(-.42,.0); c.lineTo(-.18,.0); c.lineTo(-.12,.5); c.lineTo(-.4,.45); c.closePath(); F('#ff8a1f');
+    c.beginPath(); c.moveTo(.42,.0); c.lineTo(.18,.0); c.lineTo(.12,.5); c.lineTo(.4,.45); c.closePath(); F('#ff8a1f');
+    c.fillStyle=lv>=2?'#f2b01e':'#e9eef3'; c.fillRect(-.41,.26,.27,.05); c.fillRect(.14,.26,.27,.05);
+    // 前のつばさ（器械をのぞく）
+    c.save(); c.translate(.36,.05); c.rotate(fire?-1.2:-.4); ell(c,0,.18,.12,.26); F('#7a5a3a'); c.restore();
+    // 頭
+    c.beginPath(); c.moveTo(-.42,-.6); c.lineTo(-.48,-.92); c.lineTo(-.22,-.74); c.closePath(); F('#7a5a3a');
+    c.beginPath(); c.moveTo(.42,-.6); c.lineTo(.48,-.92); c.lineTo(.22,-.74); c.closePath(); F('#7a5a3a');
+    ell(c,0,-.42,.5,.42); F('#8a6a4a');
+    c.fillStyle='#e8d5b0'; ell(c,-.19,-.42,.19,.18); c.fill(); ell(c,.19,-.42,.19,.18); c.fill();
+    c.fillStyle='#f2b01e'; ell(c,-.19,-.42,.12,.12); c.fill(); ell(c,.19,-.42,.12,.12); c.fill();
+    eye(c,-.19,-.42,.07); eye(c,.19,-.42,.07);
+    c.beginPath(); c.moveTo(-.06,-.28); c.lineTo(.06,-.28); c.lineTo(0,-.16); c.closePath(); F('#e0902a');
+    // ヘルメット
+    c.beginPath(); c.moveTo(-.4,-.7); c.quadraticCurveTo(-.38,-1.06,0,-1.06); c.quadraticCurveTo(.38,-1.06,.4,-.7); c.closePath(); F('#fafafa');
+    ell(c,0,-.7,.5,.07); F('#e6e6e6');
+    if(lv>=3){ c.fillStyle='#f2b01e'; c.fillRect(-.36,-.86,.72,.06); }
+    c.fillStyle='#2b9d5a'; ell(c,0,-.92,.06,.06); c.fill();
   } else {
     const coat=lv>=3?'#c8323a':'#2b4a8a', trim=lv>=2?'#f2b01e':'#fff';
     // 足
@@ -652,16 +751,18 @@ function drawHome(){
 }
 
 // ===== 画面 =====
-$('tw').innerHTML=Object.entries(TW).map(([k,t])=>`<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}</small></span><b>${t.cost}</b></button>`).join('');
+$('tw').innerHTML=Object.entries(TW).map(([k,t])=>`<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}${t.unlock?`（プレイヤーLv${t.unlock}で解放）`:''}</small></span><b>${t.cost}</b></button>`).join('');
 for(const c of $('tw').querySelectorAll('canvas')){ const g=c.getContext('2d'); drawUnit(g,c.dataset.u,44,40,30,0); }
 $('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; sel=null; moving=null; pending=null; ui(); };
 
 function ui(){
   const play=phase==='play';
-  $('money').textContent=play?money:'-'; $('lives').textContent=play?lives:'-'; $('wave').textContent=play?`${wave}/${WAVES}`:'-';
-  for(const b of $('tw').children){ b.classList.toggle('on',b.dataset.k===pick&&!sel); b.disabled=!play||money<TW[b.dataset.k].cost; }
-  $('next').disabled=!play||waveOn||over||wave>=WAVES;
-  $('next').textContent=waveOn?'ウェーブ中…':wave>=WAVES?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
+  $('money').textContent=play?money:'-'; $('lives').textContent=play?lives:'-'; $('wave').textContent=play?(mode==='endless'?`${wave}/∞`:`${wave}/${WAVES}`):'-';
+  for(const b of $('tw').children){ const k=b.dataset.k, lk=!unlocked(k); b.classList.toggle('lock',lk); b.querySelector('b').textContent=lk?`🔒Lv${TW[k].unlock}`:TW[k].cost; b.classList.toggle('on',k===pick&&!sel); b.disabled=!play||lk||money<TW[k].cost; }
+  plvUI();
+  const fin=mode!=='endless'&&wave>=WAVES;
+  $('next').disabled=!play||waveOn||over||fin;
+  $('next').textContent=waveOn?'ウェーブ中…':fin?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
   if(sel){
     const t=sel, T=TW[t.k], up=Math.round(T.cost*.8*t.lv), free=wave===0, sell=free?t.spent:Math.round(t.spent*.6);
     $('sel').hidden=false;
@@ -672,7 +773,7 @@ function ui(){
       $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜射程 ${Math.round(t.r)}m｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button class="alt" id="mv" ${waveOn?'disabled':''}>${waveOn?'ウェーブ中は動かせません':'動かす'}</button><button id="sell">${free?'取り消し':'売る'} +${sell}</button></div>`;
       $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; ui(); };
       $('mv').onclick=()=>{ if(waveOn) return; moving=t; pending=null; $('msg').textContent=`${T.n}を動かします。新しい場所を選んでください。`; ui(); };
-      $('sell').onclick=()=>{ money+=sell; towers=towers.filter(x=>x!==t); sel=null; ui(); };
+      $('sell').onclick=()=>{ money+=sell; soldKills+=t.kills; towers=towers.filter(x=>x!==t); sel=null; ui(); };
     }
   } else $('sel').hidden=true;
 }
@@ -768,9 +869,81 @@ function confetti(){
     requestAnimationFrame(f); })(last);
 }
 
+// ===== 記録・プレイヤーレベル・地域 =====
+const SAVE_KEY='ouchi2d_save';
+let PL={xp:0,plays:[],regions:{},total:{plays:0,clears:0,kills:0,bestEndless:0}};
+try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d.xp==='number') PL=Object.assign(PL,d); }catch(e){}
+const plSave=()=>{ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(PL)); }catch(e){} };
+const needXP=l=>100+50*(l-1);                       // そのレベルから次へ必要な経験値
+function lvInfo(xp){ let l=1, r=xp; while(r>=needXP(l)){ r-=needXP(l); l++; } return {lv:l, cur:r, need:needXP(l)}; }
+const UNLOCK_MODE=2;                                // エンドレスが使えるレベル
+const unlocked=k=>!TW[k].unlock||lvInfo(PL.xp).lv>=TW[k].unlock;
+function plvUI(){ const L=lvInfo(PL.xp); $('plv').innerHTML=`プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small>`; }
+// モード（ふつう／エンドレス）
+let mode='normal';
+const modeUI=()=>{ const ok=lvInfo(PL.xp).lv>=UNLOCK_MODE; if(!ok) mode='normal'; $('mode').textContent= ok?`モード：${mode==='endless'?'エンドレス':'ふつう（10ウェーブ）'}`:`🔒エンドレスはLv${UNLOCK_MODE}から`; $('mode').disabled=!ok; };
+$('mode').onclick=()=>{ mode=mode==='endless'?'normal':'endless'; modeUI(); };
+// 市区町村名を調べる（国土地理院の逆ジオコーダー＋市区町村コード表。だめならOpenStreetMap）
+let muniP=null, region=null, regionP=null;
+function loadMuni(){ if(muniP) return muniP; muniP=new Promise(res=>{ window.GSI=window.GSI||{}; const sc=document.createElement('script'); sc.src='https://maps.gsi.go.jp/js/muni.js'; sc.onload=()=>res(window.GSI.MUNI_ARRAY||null); sc.onerror=()=>{ muniP=null; res(null); }; document.head.appendChild(sc); }); return muniP; }
+async function lookupRegion(ll){
+  try{ const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${ll.lat}&lon=${ll.lng}`); const j=await r.json(); const cd=j?.results?.muniCd;
+    if(cd){ const M=await loadMuni(), row=M&&(M[cd]||M[String(parseInt(cd,10))]); if(row){ const a=row.split(','); return {pref:a[1], name:a[3].replace(/[\s　]/g,'')}; } } }catch(e){}
+  try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=ja&lat=${ll.lat}&lon=${ll.lng}`); const j=await r.json(), a=j.address||{};
+    const city=(a.city||a.town||a.village||a.county||'')+(a.city_district||''); if(city) return {pref:a.province||a.state||'', name:city}; }catch(e){}
+  return null;
+}
+const regKey=r=>r?`${r.pref}${r.name}`:'地域不明';
+const regLabel=r=>r?`${r.name}${r.pref?`（${r.pref}）`:''}`:'地域不明';
+// ゲームの結果を記録し、経験値を足す
+function record(win,star){
+  const clearedWaves = Math.max(0,endWaves);
+  const kills=towers.reduce((a,t)=>a+t.kills,0)+soldKills;
+  let xp=kills+Math.min(clearedWaves,WAVES)*8+Math.max(0,clearedWaves-WAVES)*12+(win?60+star*20:0);
+  const before=lvInfo(PL.xp); PL.xp+=xp; const after=lvInfo(PL.xp);
+  const key=regKey(region), R0=PL.regions[key]||{label:regLabel(region),plays:0,clears:0,bestStar:0,bestWave:0,bestEndless:0};
+  const news=[];
+  R0.plays++; R0.last=Date.now();
+  if(mode==='endless'){ if(clearedWaves>R0.bestEndless){ if(R0.bestEndless) news.push(`${R0.label}のエンドレス新記録！`); R0.bestEndless=clearedWaves; } if(clearedWaves>PL.total.bestEndless){ PL.total.bestEndless=clearedWaves; } }
+  else { if(win){ R0.clears++; if(star>R0.bestStar){ if(R0.bestStar) news.push(`${R0.label}の評価が★${star}に！`); R0.bestStar=star; } } if(clearedWaves>R0.bestWave) R0.bestWave=clearedWaves; }
+  if(R0.plays===1) news.push(`${R0.label}を初めて守りました`);
+  PL.regions[key]=R0;
+  PL.total.plays++; if(win) PL.total.clears++; PL.total.kills+=kills;
+  PL.plays.unshift({at:Date.now(),mode,region:R0.label,win,star:win?star:0,waves:clearedWaves,kills,xp}); PL.plays=PL.plays.slice(0,30);
+  plSave();
+  // 結果画面
+  const unl=[]; for(let l=before.lv+1;l<=after.lv;l++){ if(l===UNLOCK_MODE) unl.push('エンドレスモード'); for(const [k,t] of Object.entries(TW)) if(t.unlock===l) unl.push(t.n); }
+  $('ovX').hidden=false;
+  $('ovX').innerHTML=`<p>経験値 <b>+${xp}</b>（倒した敵 ${kills}体・クリアしたウェーブ ${clearedWaves}）</p>`+
+    `<p>プレイヤー Lv${after.lv}${after.lv>before.lv?' <span class="new">レベルアップ！</span>':''}</p><div class="bar"><i style="width:${(after.lv>before.lv?0:before.cur/before.need*100)}%"></i></div>`+
+    (unl.length?`<p class="new">新しく使えるようになりました：${unl.join('、')}</p>`:'')+
+    news.map(t=>`<p class="new">${t}</p>`).join('')+`<p><small>地域：${R0.label}</small></p>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b=$('ovX').querySelector('.bar i'); if(b) b.style.width=(after.cur/after.need*100)+'%'; }));
+  if(after.lv>before.lv){ setTimeout(()=>{ SFX.combo(12); buzz([40,30,40]); },900); }
+  plvUI(); modeUI();
+}
+let soldKills=0, endWaves=0;
+// 記録の画面
+function openRec(){
+  const L=lvInfo(PL.xp), T=PL.total, d=t=>{ const x=new Date(t); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`; };
+  const regs=Object.values(PL.regions).sort((a,b)=>(b.last||0)-(a.last||0));
+  const ul=[[`エンドレスモード`,UNLOCK_MODE],...Object.values(TW).filter(t=>t.unlock).map(t=>[t.n,t.unlock])];
+  $('recBody').innerHTML=`<div class="plv" style="margin-bottom:10px">プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small></div>`+
+    `<p>遊んだ回数 ${T.plays}回｜全ウェーブクリア ${T.clears}回｜倒した敵 ${T.kills}体｜エンドレス最高 ウェーブ${T.bestEndless}</p>`+
+    `<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
+    `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>ふつう</th><th>エンドレス</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>')+
+    `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
+  $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
+}
+$('recGo').onclick=openRec; $('recX').onclick=()=>$('rec').hidden=true;
+$('rec').onclick=e=>{ if(e.target.id==='rec') $('rec').hidden=true; };
+$('recDel').onclick=()=>{ if($('recDel').textContent!=='本当に消す'){ $('recDel').textContent='本当に消す'; return; }
+  PL={xp:0,plays:[],regions:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; plSave(); plvUI(); modeUI(); ui(); openRec(); };
+plvUI(); modeUI();
+
 // ===== 遊び方 =====
 const ENd={crow:'数が多い。足が速いけれど、体力は少ない。',tanu:'ウェーブ2から登場。カラスより体力が多い。',boar:'ウェーブ5と10に2体ずつ、ウェーブ6からは毎回1体（少し弱め）。とても体力が多いけれど、足はおそい。'};
-$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}</small></div></div>`).join('');
+$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}${t.mail?`｜ウェーブクリアごとにお金 +${t.mail.join('／+')}（レベル1／2／3）`:''}${t.strong?'｜射程の中でいちばん体力の多い敵をねらう':''}${t.unlock?`｜<b>プレイヤーLv${t.unlock}で解放</b>`:''}</small></div></div>`).join('');
 for(const c of $('helpU').querySelectorAll('canvas')) drawUnit(c.getContext('2d'),c.dataset.u,44,40,30,0);
 $('helpE').innerHTML=Object.entries(EN).map(([k,e])=>`<div class="hl"><canvas width="88" height="66" data-e="${k}"></canvas><div><b>${e.n}</b><br>${ENd[k]}<small>体力 ${e.hp}（ウェーブ1のとき）｜速さ 秒速${e.sp}m｜倒すとお金 +${e.rw}</small></div></div>`).join('');
 for(const c of $('helpE').querySelectorAll('canvas')) drawEnemy({t:c.dataset.e},{x:{crow:40,tanu:46,boar:42}[c.dataset.e],y:{crow:38,tanu:42,boar:36}[c.dataset.e]},0,c.getContext('2d'),{crow:24,tanu:26,boar:21}[c.dataset.e]);
@@ -870,17 +1043,17 @@ $('wrap').addEventListener('click',e=>{
   money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`; ui();
 });
 $('next').onclick=()=>{
-  if(phase!=='play'||waveOn||over||wave>=WAVES) return;
+  if(phase!=='play'||waveOn||over||(mode!=='endless'&&wave>=WAVES)) return;
   if(moving){ moving=null; } pending=null;
   wave++; waveOn=true; queue=[];
-  const n=WAVE_N[wave], mult=WAVE_M[wave];
+  const {n,mult,boars}=waveDef(wave);
   for(let i=0;i<n;i++) queue.push({type:wave>=2&&i%3===2?'tanu':'crow',mult});
-  if(wave%5===0) queue.push({type:'boar',mult},{type:'boar',mult}); else if(wave>=6) queue.push({type:'boar',mult:mult*.7});
+  for(const bm of boars) queue.push({type:'boar',mult:mult*bm});
   spawnT=0; waveHurt=false; boarSaid=false; combo=0; $('msg').textContent=wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`; ui();
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
 $('again').onclick=()=>{ $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); };
-$('change').onclick=()=>{ $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
+$('change').onclick=()=>{ modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます</small>'; if(home) pickHome(home); reset(); ui(); };
 
 // ===== 1コマ =====
@@ -888,13 +1061,16 @@ function step(dt){
   if(waveOn){
     spawnT-=dt;
     if(queue.length&&spawnT<=0){ const q=queue.shift(), E=EN[q.type]; if(q.type==='boar'&&!boarSaid){ boarSaid=true; showCombo('イノシシが来た！'); SFX.boar(); buzz([80,60,80]); } enemies.push({t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri:Math.floor(Math.random()*R.length),d:0,slow:0}); spawnT=q.type==='boar'?1.6:.7; }
-    if(!queue.length&&!enemies.length){ waveOn=false; const bn=BONUS(wave), nh=waveHurt?0:NOHIT; money+=bn+nh; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}${nh?`、無傷ボーナス +${nh}`:''}（ユニットを動かせます）`; if(wave>=WAVES) return end(true);
-      banner(`ウェーブ${wave} クリア！`,[[`ボーナス +${bn}`],...(nh?[[`無傷ボーナス +${nh}`,'sub']]:[])]); SFX.clear(); buzz([30,40,30]); ui(); }
+    if(!queue.length&&!enemies.length){ waveOn=false; const bn=BONUS(wave), nh=waveHurt?0:NOHIT;
+      // いぬ郵便屋の配達
+      let ml=0; for(const t of towers) if(TW[t.k].mail){ const v=TW[t.k].mail[t.lv-1]; ml+=v; floatTxt(t.x,t.y-3*U,'+'+v,'#ffffff'); flyCoin(t.x,t.y); }
+      money+=bn+nh+ml; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}${nh?`、無傷ボーナス +${nh}`:''}${ml?`、配達 +${ml}`:''}（ユニットを動かせます）`; if(mode!=='endless'&&wave>=WAVES) return end(true);
+      banner(`ウェーブ${wave} クリア！`,[[`ボーナス +${bn}`],...(nh?[[`無傷ボーナス +${nh}`,'sub']]:[]),...(ml?[[`配達 +${ml}`,'sub']]:[])]); SFX.clear(); buzz([30,40,30]); ui(); }
   }
   for(const e of enemies){ e.slow-=dt; e.d+=e.sp*(e.slow>0?.5:1)*dt;
     if(e.d>=R[e.ri].lenM){ e.dead=true; lives--; waveHurt=true; hurtFx=.5; SFX.hurt(); buzz(70); floatTxt(homePx.x,homePx.y-5*U,'-1','#ff5a4a',Math.max(18,2.4*U)); ui(); if(lives<=0) return end(false); } }
   for(const t of towers){ t.cd-=dt; t.fire-=dt; if(t.cd>0) continue;
-    let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*K && e.d/R[e.ri].lenM>bd){ bd=e.d/R[e.ri].lenM; best=e; } }
+    const strong=TW[t.k].strong; let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*K){ const v=strong?e.hp:e.d/R[e.ri].lenM; if(v>bd){ bd=v; best=e; } } }   // ふくろうはいちばん体力の多い敵をねらう
     if(!best) continue; t.cd=TW[t.k].rate; t.fire=.22; shots.push({x:t.x,y:t.y-U,e:best,t,sp:420*K}); SFX.shoot(t.k); }
   for(const s of shots){ if(s.e.dead){ s.done=true; continue; } const p=posOn(s.e.ri,s.e.d), dx=p.x-s.x, dy=p.y-s.y, l=Math.hypot(dx,dy), mv=s.sp*dt;
     if(l<=mv){ s.done=true; hit(s.t,s.e,p); } else { s.x+=dx/l*mv; s.y+=dy/l*mv; } }
@@ -907,12 +1083,16 @@ function hit(t,e,p){
   if(nk>=2){ showCombo(`まとめて${nk}体撃破！`); SFX.combo(nk+3); floatTxt(p.x,p.y-3*U,`×${nk}`,'#ff8a5c',Math.max(20,2.6*U)); buzz([20,30,20]); }
 }
 function end(win){
+  endWaves = win?WAVES:(waveOn?wave-1:wave);   // 最後までクリアできたウェーブの数
   over=true; waveOn=false; ui(); $('banner').hidden=true;
   const star=lives>=20?3:lives>=14?2:1;
   $('stars').hidden=!win; $('stars').innerHTML=[0,1,2].map(i=>`<i class="${i<star?'on':''}" style="animation-delay:${.25+i*.3}s">★</i>`).join('');
-  $('ovT').textContent=win?'おうちを守りきった！':'おうちまで来られてしまった…';
-  $('ovP').textContent=win?`全${WAVES}ウェーブクリア！ 評価 ★${star}　おうちの体力 ${lives}、ユニット ${towers.length}体。`+(star<3?`（体力${star===1?'14以上で★2、':''}20のまま守りきると★3）`:''):`ウェーブ${wave}で力つきました。置き場所を変えてもう一度！`;
+  $('ovT').textContent=mode==='endless'?`エンドレス：ウェーブ${Math.max(0,endWaves)}までクリア！`:win?'おうちを守りきった！':'おうちまで来られてしまった…';
+  $('ovP').textContent=mode==='endless'?`ウェーブ${wave}で力つきました。倒した敵 ${towers.reduce((a,t)=>a+t.kills,0)+soldKills}体。`:win?`全${WAVES}ウェーブクリア！ 評価 ★${star}　おうちの体力 ${lives}、ユニット ${towers.length}体。`+(star<3?`（体力${star===1?'14以上で★2、':''}20のまま守りきると★3）`:''):`ウェーブ${wave}で力つきました。置き場所を変えてもう一度！`;
   $('ov').hidden=false;
+  $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
+  // 市区町村名がまだ分からないときは、少しだけ待ってから記録する
+  Promise.race([regionP||Promise.resolve(null),new Promise(r=>setTimeout(r,3000))]).then(()=>record(win,star));
   if(win){ confetti(); SFX.win(); buzz([60,40,60,40,120]); } else { confOn=false; SFX.lose(); buzz(300); }
 }
 
