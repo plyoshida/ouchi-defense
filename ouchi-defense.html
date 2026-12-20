@@ -47,15 +47,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ov .box{background:var(--paper);border-radius:16px;padding:24px;max-width:480px;border-top:8px solid var(--gold)}
 .ov h2{margin:0 0 8px;font-size:26px}
 .ov p{margin:0 0 14px}
-#help,#rec,#zk{position:fixed;z-index:1000} #sNew{position:fixed;z-index:1100}
+#help,#rec,#zk,#ms{position:fixed;z-index:1000} #sNew{position:fixed;z-index:1100}
 .ov .box.help{max-width:600px;width:100%;max-height:90vh;max-height:90svh;overflow:auto;font-size:14px}
 .help h2{font-size:22px} .help h3{margin:14px 0 6px;font-size:16px;color:var(--acc)}
 .help p{margin:0 0 8px} .help ol,.help ul{margin:0 0 8px;padding-left:20px} .help li{margin:0 0 3px}
 .hl{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 6px}
 .hl canvas{width:56px;height:auto} .hl small{display:block;color:#6b6457;font-size:12px}
 .helpBtn{min-height:44px;padding:4px 6px;font-size:13px;line-height:1.2}
-.hrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 /* ===== 名産品・おみやげ図鑑 ===== */
+.msRes{background:#fff;border:2px dashed #4aa8ff;border-radius:12px;padding:8px 10px;margin-top:8px} .msRes p{margin:2px 0}
+.msSec{margin:14px 0 2px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
+.msLeft{font-size:12px;color:#5b6170;font-weight:700}
+.msItem{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;background:#fff;border:2px solid #e2dccb;border-radius:12px;padding:8px 10px;margin:6px 0}
+.msItem.done{border-color:#6cc46a;background:#f0fbef} .msItem small{grid-column:1/-1;color:#5b6170} .msItem .zkBar{grid-column:1/-1;margin:2px 0 0}
+.msTest{background:#fff3b0;border:2px solid var(--gold);border-radius:10px;padding:6px 10px;margin:6px 0}
+.rwList{display:grid;gap:4px;margin:4px 0} .rwList div{background:#fff;border-radius:10px;padding:4px 8px}
 .gift{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-top:8px}
 .gift p{margin:0 0 3px} .giftMsg{font-weight:800;color:var(--acc);font-size:13px} .giftImg{flex:0 0 64px}
 .zkHead{position:sticky;top:-24px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;margin:-24px -24px 4px;padding:6px 10px 6px 24px;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 4px 8px -6px #0004}
@@ -109,6 +116,7 @@ i.conf{position:fixed;z-index:1200;width:8px;height:6px;pointer-events:none}
 @keyframes mPop{40%{transform:scale(1.35);color:#e09100}}
 #conf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ov .box{position:relative}
+#ov .box{max-height:calc(100% - 8px);overflow:auto}   /* 結果が長いときは枠の中でスクロール（縦画面で地図の外にはみ出さないように） */
 .stars{font-size:44px;letter-spacing:6px;margin:0 0 6px;color:#d9d2c0}
 .stars i{font-style:normal;display:inline-block}
 .stars i.on{color:var(--gold);text-shadow:0 2px 0 #b9790a;animation:stIn .5s cubic-bezier(.2,1.8,.4,1) both}
@@ -143,7 +151,7 @@ body{touch-action:manipulation}
  .note{font-size:10px}
  #tut{position:static;width:auto;box-shadow:none}
 }
-@media(max-width:420px){ .hrow{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:420px){ .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} }
 /* ===== スマホ横画面：左70％を地図、右30％を操作パネル（パネルだけスクロール） ===== */
 @media (orientation:landscape) and (max-height:540px){
  body{grid-template-columns:minmax(0,7fr) minmax(184px,3fr);grid-template-rows:none;height:100vh;height:100dvh;overflow:hidden}
@@ -219,7 +227,18 @@ body{touch-action:manipulation}
       <p><small>キャラを試すため、プレイヤーレベルをすぐに変えられます。プレイの記録はそのまま残ります。</small></p>
       <div class="row"><select id="devLv" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 8px"></select><button class="alt" id="devSet">このレベルにする</button><button class="alt" id="dev15">Lv15（全部解放）</button></div>
       <div class="row"><button class="alt" id="devMoney">お金 +1000（ゲーム中のみ）</button></div>
-      <p><small>お金をふやしたゲームは、記録・経験値・地域別の記録に入りません。</small></p>
+      <p><small>お金をふやしたゲームは、記録・経験値・地域別の記録に入りません。ゲーム中にレベル調整を使ったゲームは、任務・イベントに入りません。</small></p>
+      <h3>開発用：日時のテスト</h3>
+      <p><small>任務やイベントの切り替えを試すための日時です（日本時間）。端末の時計は変えません。再読み込みすると元の日時に戻ります。</small></p>
+      <div class="row"><input type="datetime-local" id="devClock" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 8px"><button class="alt" id="devClkSet">この日時にする</button><button class="alt" id="devClkOff">元に戻す</button></div>
+      <p id="devClkNow"></p>
+    </div>
+  </div>
+  <div class="ov" id="ms" hidden>
+    <div class="box help" role="dialog" aria-label="任務">
+      <div class="zkHead"><h2>任務</h2><button type="button" class="zkClose" id="msX2" aria-label="任務を閉じる">×</button></div>
+      <div id="msBody"></div>
+      <div class="row"><button class="acc" id="msX">閉じる</button></div>
     </div>
   </div>
   <div class="ov" id="zk" hidden>
@@ -232,7 +251,7 @@ body{touch-action:manipulation}
       <p class="jpLeg"><span class="jp got"></span>名産品あり <span class="jp win"></span>防衛成功 <span class="jp play"></span>挑戦済み <span class="jp none"></span>未挑戦　<small id="jpSum"></small></p>
       <div class="zkDet" id="zkDet"></div>
       <div class="zkGrid" id="zkGrid"></div>
-      <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。市区町村の名産品がある街では、そちらが先にもらえます。持っている名産品は「おうちに飾る」で、戦う画面のおうちの横に3つまで飾れます。</small></p>
+      <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。市区町村の名産品がある街では、そちらが先にもらえます。持っている名産品は「おうちに飾る」で、戦う画面のおうちの横に3つまで飾れます。季節イベントや任務でもらえる記念の品も、同じように飾れます（飾っても強さは変わりません）。全国コンプリートは47都道府県の名産品だけで数えます。</small></p>
       <div class="row"><button class="acc" id="zkX">閉じる</button></div>
     </div>
   </div>
@@ -310,6 +329,13 @@ body{touch-action:manipulation}
         <li><b>称号</b>：同じ都道府県の市区町村を1つ・3つ・5つ守りきると「○○の見張り番」「○○の守護者」「○○の英雄」になります。名産品を集めたり、地方の名産品をそろえたりしてももらえます。「記録」で確認でき、いちばん新しい称号がレベルの横に出ます。</li>
         <li><b>おうちの飾り</b>：図鑑で名産品を選んで「おうちに飾る」を押すと、戦う画面のおうちの横に3つまで飾れます（強さは変わりません）。</li>
       </ul>
+      <h3>任務・季節イベント</h3>
+      <ul>
+        <li>「任務」ボタンで、今日の任務・今週の任務・季節イベントの進み具合を見られます。日本時間の0時（週は月曜0時）に切り替わります。</li>
+        <li>任務を達成すると任務スタンプがもらえます。スタンプは使ってもへらず、累計5・15・30・50・100個で、飾りや称号が手に入ります。</li>
+        <li>季節イベントの開催中に、ふつうモードで3回勝つと限定装飾、5回勝つと限定称号がもらえます。終わったあとも使えます。</li>
+        <li>毎日遊ばなくても、損はしません。飾りや称号で強さは変わりません。</li>
+      </ul>
       <h3>ボーナスとコンボ</h3>
       <ul>
         <li>ウェーブをクリアすると、ボーナスのお金がもらえます。そのウェーブでおうちの体力が1も減らなければ、<b>無傷ボーナス +10</b>がもらえます。</li>
@@ -331,7 +357,7 @@ body{touch-action:manipulation}
 </div>
 <aside>
   <h1>おうちを守れ！<br><span>まちなか</span>タワーディフェンス<small>試作 第2版</small></h1>
-  <div class="hrow"><button class="alt helpBtn" id="hp2">遊び方</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="recGo">記録</button><button class="alt helpBtn" id="zkGo">図鑑</button></div>
+  <div class="hrow"><button class="alt helpBtn" id="hp2">遊び方</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="msGo">任務</button><button class="alt helpBtn" id="recGo">記録</button><button class="alt helpBtn" id="zkGo">図鑑</button></div>
   <div class="plv" id="plv"></div>
   <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
   <div id="hud">
@@ -571,7 +597,7 @@ async function start(){
   reset(); newGame(); layout(); ui();
   setTimeout(layout,300);
 }
-function reset(){ devPlay=false; healed=0; stopTotal=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
+function reset(){ devPlay=false; devLvUsed=false; healed=0; stopTotal=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
 
 let zoneImg=null;
 function layout(){
@@ -1110,6 +1136,9 @@ function supTxt(t){ const T=TW[t.k], i=t.lv-1;
 const SAVE_KEY='ouchi2d_save';
 let PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}};   // col：おみやげ図鑑（名産品のidごとに、もらった日と市区町村名だけ。位置は保存しない）
 try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d.xp==='number') PL=Object.assign(PL,d); }catch(e){}
+// 第5段階：任務の情報（ms）と、季節・任務の記念品（ext）を足す。古い記録はそのまま残して、足りないところだけ作る
+function msFix(){ PL.ms=Object.assign({stamps:0,day:null,week:null,ev:{},evT:{},seen:[]},PL.ms||{}); PL.ext=PL.ext||{}; }
+{ const old=!PL.ms; msFix(); if(old&&localStorage.getItem(SAVE_KEY)) try{ localStorage.setItem(SAVE_KEY,JSON.stringify(PL)); }catch(e){} }
 const plSave=()=>{ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(PL)); }catch(e){} };
 const needXP=l=>100+50*(l-1);                       // そのレベルから次へ必要な経験値
 function lvInfo(xp){ let l=1, r=xp; while(r>=needXP(l)){ r-=needXP(l); l++; } return {lv:l, cur:r, need:needXP(l)}; }
@@ -1127,7 +1156,7 @@ let muniP=null;
 //  game ：1回ごとのゲーム。固有のidと、どの place で遊んだかを持つ
 let place=null, game=null, gameSeq=0;
 function newPlace(ll){ const pl={ll:L.latLng(ll.lat,ll.lng),region:null,done:false}; pl.regionP=lookupRegion(pl.ll).then(r=>{ pl.region=r||null; pl.done=true; return pl.region; },()=>{ pl.done=true; return null; }); return pl; }
-function newGame(){ game={id:++gameSeq,place}; return game; }
+function newGame(){ game={id:++gameSeq,place,uid:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}; return game; }   // uid：再読み込みしても重ならない番号（二重集計の防止）
 function loadMuni(){ if(muniP) return muniP; muniP=new Promise(res=>{ window.GSI=window.GSI||{}; const sc=document.createElement('script'); sc.src='https://maps.gsi.go.jp/js/muni.js'; sc.onload=()=>res(window.GSI.MUNI_ARRAY||null); sc.onerror=()=>{ muniP=null; res(null); }; document.head.appendChild(sc); }); return muniP; }
 async function lookupRegion(ll){
   try{ const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${ll.lat}&lon=${ll.lng}`); const j=await r.json(); const cd=j?.results?.muniCd;
@@ -1143,6 +1172,8 @@ const regLabel=r=>r?`${r.name}${r.pref?`（${r.pref}）`:''}`:'地域不明';
 function record(S){
   const {win,star,mode,cleared:clearedWaves,kills}=S, region=S.region;
   if(S.dev){ $('ovX').hidden=false; $('ovX').innerHTML='<p><b>開発用のお金を使ったゲームなので、記録・経験値・名産品には入りません。</b></p>'; return; }
+  // 同じゲームを二度記録しない
+  msFix(); if(S.uid){ if(PL.ms.seen.includes(S.uid)) return; PL.ms.seen.unshift(S.uid); PL.ms.seen=PL.ms.seen.slice(0,50); }
   let xp=kills+Math.min(clearedWaves,WAVES)*8+Math.max(0,clearedWaves-WAVES)*12+(win?60+star*20:0);
   const before=lvInfo(PL.xp); PL.xp+=xp; const after=lvInfo(PL.xp);
   const key=regKey(region), R0=PL.regions[key]||{label:regLabel(region),plays:0,clears:0,bestStar:0,bestWave:0,bestEndless:0};
@@ -1166,15 +1197,17 @@ function record(S){
   if(after.lv>before.lv){ setTimeout(()=>{ SFX.combo(12); buzz([40,30,40]); },900); }
   plvUI(); modeUI();
   if(win&&mode!=='endless') giveSouvenir(region);   // 名産品は、ふつうモードで全10ウェーブクリアしたときだけ
+  msRecord(S);   // 任務・季節イベント
   const nt=checkTitles(); if(nt.length){ const p=document.createElement('p'); p.className='new'; p.textContent=`🏅 称号「${nt.join('」「')}」を手に入れました！`; $('ovX').appendChild(p); }
   plvUI();
 }
-let soldKills=0, endWaves=0, devPlay=false, recording=false;
+let soldKills=0, endWaves=0, devPlay=false, devLvUsed=false, recording=false;   // devLvUsed：ゲーム中に開発用のレベル調整を使った
 // 結果画面のボタンを、記録中は押せないようにする
 function lockOv(on){ for(const [id,t] of [['again','同じ場所でもう一度'],['change','場所を選び直す']]){ $(id).disabled=on; $(id).textContent=on?'記録中…':t; } }   // devPlay：開発用のお金を使ったゲーム
 // 記録の画面：称号（手に入れたもの・近いもの）
 function titleHTML(){ const T=PL.titles||{}, L=titleList(), got=L.filter(t=>T[t.id]), st=prefStats();
-  const near=L.filter(t=>!T[t.id]&&(t.kind!=='pref'||((st[t.pref]||{}).played>0&&t.need===[1,3,5].find(n=>n>((st[t.pref]||{}).cleared||0)))));
+  const evNow=eventsAt(nowMs()).map(x=>'ev_'+x.ev.id);
+  const near=L.filter(t=>!T[t.id]&&(t.kind!=='event'||evNow.includes(t.id))&&(t.kind!=='pref'||((st[t.pref]||{}).played>0&&t.need===[1,3,5].find(n=>n>((st[t.pref]||{}).cleared||0)))));
   return `<h3>称号（${got.length}）</h3>`+(got.length?`<div class="ul">${got.map(t=>`<div>🏅 ${esc(t.name)}</div>`).join('')}</div>`:'<p>まだありません。</p>')+
     `<p><small>次にねらえる称号</small></p><div class="ul">${near.slice(0,12).map(t=>`<div>🔒 ${esc(t.name)}：${esc(t.hint)}</div>`).join('')}</div>`; }
 // 記録の画面
@@ -1187,16 +1220,16 @@ function openRec(){
     titleHTML()+`<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
     `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>ふつう</th><th>エンドレス</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>')+
     `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
-  $('devLv').value=L.lv; $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
+  devClkUI(); $('devLv').value=L.lv; $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
 }
 $('recGo').onclick=openRec; $('recX').onclick=()=>$('rec').hidden=true;
 $('rec').onclick=e=>{ if(e.target.id==='rec') $('rec').hidden=true; };
 $('recDel').onclick=()=>{ if($('recDel').textContent!=='本当に消す'){ $('recDel').textContent='本当に消す'; return; }
-  PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; plSave(); plvUI(); modeUI(); ui(); openRec(); };
+  PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; msFix(); plSave(); plvUI(); modeUI(); ui(); openRec(); };
 // 開発用：レベルを直接変える（そのレベルの最初の経験値にする）
 const xpOf=l=>{ let x=0; for(let i=1;i<l;i++) x+=needXP(i); return x; };
 $('devLv').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">Lv${i+1}</option>`).join('');
-const devTo=l=>{ PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') ui(); openRec(); $('msg').textContent=`開発用：プレイヤーLv${l}にしました。`; };
+const devTo=l=>{ if(phase==='play'&&!over) devLvUsed=true; PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') ui(); openRec(); $('msg').textContent=`開発用：プレイヤーLv${l}にしました。`; };
 $('devSet').onclick=()=>devTo(+$('devLv').value); $('dev15').onclick=()=>devTo(15);
 $('devMoney').onclick=()=>{ if(phase!=='play'||over){ $('devMoney').textContent='ゲームを始めてから使えます'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1500); return; } money+=1000; devPlay=true; ui(); $('msg').textContent='開発用：お金を1000ふやしました。このゲームは記録と経験値に入りません。'; $('devMoney').textContent='+1000しました'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1200); };
 plvUI(); modeUI();
@@ -1268,6 +1301,38 @@ const SOUV=[
 const MUNIS=SOUV.filter(x=>x.muni);
 const prefShort=p=>p==='北海道'?'北海道':String(p).replace(/[都府県]$/,'');
 const PREFS=SOUV.filter(x=>!x.muni).map(x=>x.pref);
+// ===== 第5段階：季節限定・任務達成記念のコレクション（名産品とは別に数える。全国コンプリートには入らない） =====
+const EXTRA=[
+ {id:'e_newyear',cat:'season',ev:'newyear',name:'招福門松',kind:'季節限定',art:'kadomatsu',desc:'竹と松でつくる、お正月のおめでたい飾り。'},
+ {id:'e_sakura',cat:'season',ev:'sakura',name:'桜の木',kind:'季節限定',art:'sakura',desc:'春の街をピンクにそめる、満開の桜。'},
+ {id:'e_kodomo',cat:'season',ev:'kodomo',name:'こいのぼり',kind:'季節限定',art:'koinobori',desc:'子どもの元気な成長をねがって、空に泳がせる鯉。'},
+ {id:'e_natsu',cat:'season',ev:'natsu',name:'お祭りちょうちん',kind:'季節限定',art:'chochin',desc:'夏祭りの夜を明るくてらす、赤いちょうちん。'},
+ {id:'e_halloween',cat:'season',ev:'halloween',name:'かぼちゃランタン',kind:'季節限定',art:'pumpkin',desc:'ハロウィンの夜に、にっこり光るかぼちゃ。'},
+ {id:'e_harvest',cat:'season',ev:'harvest',name:'収穫かご',kind:'季節限定',art:'basket',desc:'秋の実りがいっぱいにつまった、手あみのかご。'},
+ {id:'e_winter',cat:'season',ev:'winter',name:'雪だるま',kind:'季節限定',art:'snowman',desc:'冬の街を守る、マフラーをまいた雪だるま。'},
+ {id:'s_flower',cat:'mission',need:5,name:'おうちの小さな花壇',kind:'任務達成記念',art:'flowerbed',desc:'任務スタンプ5個の記念。おうちの前を明るくする花壇。'},
+ {id:'s_flag',cat:'mission',need:15,name:'特製の防衛旗',kind:'任務達成記念',art:'dflag',desc:'任務スタンプ15個の記念。守り手だけがかかげられる旗。'},
+ {id:'s_statue',cat:'mission',need:30,name:'金色の守護像',kind:'任務達成記念',art:'statue',desc:'任務スタンプ30個の記念。ぴかぴか光る守り神の像。'},
+ {id:'s_gate',cat:'mission',need:100,name:'特別な門',kind:'任務達成記念',art:'gate',desc:'任務スタンプ100個の記念。みんなの守護神のための門。'}
+];
+const EXT_S=EXTRA.filter(x=>x.cat==='season'), EXT_M=EXTRA.filter(x=>x.cat==='mission');
+const itemById=id=>SOUV.find(x=>x.id===id)||EXTRA.find(x=>x.id===id);
+const owned=id=>!!((PL.col&&PL.col[id])||(PL.ext&&PL.ext[id]));
+// 季節イベント（日付は日本時間。終わりの日はその日の終わりまで。from より to が前の月なら、年をまたぐ）
+// 新しいイベントは、この一覧と EXTRA に足すだけで増やせる
+const EVENTS=[
+ {id:'newyear',name:'新春防衛祭',from:[1,16],to:[1,31],item:'e_newyear'},
+ {id:'sakura',name:'春の桜防衛祭',from:[3,20],to:[4,20],item:'e_sakura'},
+ {id:'kodomo',name:'こどもの日防衛祭',from:[4,25],to:[5,10],item:'e_kodomo'},
+ {id:'natsu',name:'夏祭り防衛戦',from:[7,20],to:[8,31],item:'e_natsu'},
+ {id:'halloween',name:'ハロウィン防衛祭',from:[10,1],to:[10,31],item:'e_halloween'},
+ {id:'harvest',name:'秋の収穫祭',from:[11,1],to:[11,30],item:'e_harvest'},
+ {id:'winter',name:'冬のまち防衛祭',from:[12,20],to:[1,15],item:'e_winter'}
+];
+const EV_ITEM_WINS=3, EV_TITLE_WINS=5;
+const evTitle=ev=>`${ev.name}の英雄`;
+// 任務スタンプの累計で解放されるごほうび（スタンプは使ってもへらない）
+const STAMP_RW=[{n:5,item:'s_flower'},{n:15,item:'s_flag'},{n:30,item:'s_statue'},{n:50,title:'まちの人気者'},{n:100,title:'みんなの守護神',item:'s_gate'}];
 // 地域から名産品の候補を選ぶ。都道府県が47のどれとも一致しないときは空（まちがった名産品はわたさない）
 // 市区町村の名産品があればそれを先に。それをもう持っていれば、都道府県の名産品にする
 function souvenirFor(r){
@@ -1346,6 +1411,50 @@ function drawSouv(c,art,x,y,s,locked){
    okonomi:()=>{ ell(c,0,.1,.85,.6); F('#c98a3a'); ell(c,0,.02,.78,.52); F('#6a3a1a'); c.strokeStyle='#fff6d0'; c.lineWidth=.05; c.beginPath(); for(let i=0;i<7;i++){ c.lineTo(-.6+i*.2,-.15+(i%2?.3:0)); } c.stroke(); c.strokeStyle=INK; c.lineWidth=.06; c.fillStyle='#4f9d2a'; for(const [a,b] of [[-.3,-.25],[.25,.25],[.45,-.1],[-.5,.15],[0,.35]]){ ell(c,a,b,.03,.03); c.fill(); } c.fillStyle='#f08a9a'; ell(c,.3,-.25,.08,.05); c.fill(); face(-.05,.08,.6); },
    chanpon:()=>{ ell(c,0,-.05,.85,.3); F('#e8d4a8'); c.beginPath(); c.moveTo(-.85,-.05); c.quadraticCurveTo(-.8,.75,0,.75); c.quadraticCurveTo(.8,.75,.85,-.05); F('#f4f1e8'); ell(c,0,-.05,.72,.22); F('#fbf6e8'); c.fillStyle='#4f9d2a'; ell(c,-.35,-.08,.14,.06,.3); c.fill(); c.fillStyle='#ff9a6a'; c.beginPath(); c.arc(.3,-.08,.1,Math.PI*.2,Math.PI*1.6); c.lineWidth=.06; c.strokeStyle='#ff7a4a'; c.stroke(); c.strokeStyle=INK; c.fillStyle='#f2a6c0'; ell(c,0,-.12,.09,.05); c.fill(); c.fillStyle='#c8323a'; c.fillRect(-.6,.25,1.2,.06); face(0,.42,.6); },
    gyutan:()=>{ ell(c,0,.25,.85,.32); F('#f4f1e8'); for(let i=0;i<3;i++){ c.save(); c.translate(-.4+i*.4,.05); c.rotate(-.25+i*.1); ell(c,0,0,.26,.18); F('#b06a4a'); c.strokeStyle='#6a3a24'; c.lineWidth=.04; c.beginPath(); c.moveTo(-.15,-.05); c.lineTo(.15,.05); c.moveTo(-.12,.06); c.lineTo(.1,-.06); c.stroke(); c.strokeStyle=INK; c.lineWidth=.06; c.restore(); } c.fillStyle='#4f9d2a'; ell(c,.55,.3,.05,.03); c.fill(); face(0,.28,.5); },
+
+   // ----- 第5段階：季節限定・任務達成記念 -----
+   flowerbed:()=>{ for(const [fx,col] of [[-.45,'#ff6b9a'],[0,'#ffd54f'],[.45,'#7aa8ff']]){ c.beginPath(); c.moveTo(fx,.1); c.lineTo(fx,-.35); c.stroke(); leaf(fx,-.08,-.5); for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; ell(c,fx+Math.cos(a)*.13,-.45+Math.sin(a)*.13,.1,.1); F(col); } ell(c,fx,-.45,.07,.07); F('#fff3b0'); }
+     rrect(c,-.8,.05,1.6,.6,.1); F('#b0743a'); c.fillStyle='#8a5426'; c.fillRect(-.76,.1,1.52,.08); face(0,.36,.6); },
+   dflag:()=>{ ell(c,-.45,.8,.3,.08); F('#8a8f99'); c.lineWidth=.1; c.beginPath(); c.moveTo(-.45,.8); c.lineTo(-.45,-.82); c.stroke(); c.lineWidth=.06; ell(c,-.45,-.86,.08,.08); F('#ffd54f');
+     c.beginPath(); c.moveTo(-.42,-.75); c.quadraticCurveTo(0,-.95,.25,-.7); c.quadraticCurveTo(.5,-.5,.82,-.65); c.lineTo(.82,.05); c.quadraticCurveTo(.5,.2,.25,0); c.quadraticCurveTo(0,-.2,-.42,-.05); c.closePath(); F('#ff5a1f');
+     c.beginPath(); c.moveTo(.05,-.58); c.lineTo(.45,-.58); c.lineTo(.45,-.33); c.quadraticCurveTo(.45,-.12,.25,-.04); c.quadraticCurveTo(.05,-.12,.05,-.33); c.closePath(); F('#fff3b0'); face(.25,-.36,.45); },
+   statue:()=>{ rrect(c,-.62,.48,1.24,.38,.06); F('#9aa0aa'); rrect(c,-.46,.32,.92,.2,.05); F('#b8bec8');
+     c.beginPath(); c.moveTo(-.38,-.38); c.lineTo(-.3,-.78); c.lineTo(-.08,-.52); c.lineTo(.08,-.52); c.lineTo(.3,-.78); c.lineTo(.38,-.38); c.closePath(); F('#f2b01e');
+     ell(c,0,.25,.36,.14); F('#e09a10'); ell(c,0,-.08,.5,.42); F('#f2b01e'); c.fillStyle='#ffffff99'; ell(c,-.22,-.25,.1,.06,-.5); c.fill();
+     c.fillStyle='#fff'; c.beginPath(); for(let i=0;i<5;i++){ const a=-Math.PI/2+i*Math.PI*2/5, b=a+Math.PI/5; c.lineTo(.6+Math.cos(a)*.15,-.62+Math.sin(a)*.15); c.lineTo(.6+Math.cos(b)*.06,-.62+Math.sin(b)*.06); } c.closePath(); c.fill(); c.stroke(); face(0,-.05,.8); },
+   gate:()=>{ for(const x of [-.62,.62]){ rrect(c,x-.13,-.35,.26,1.12,.05); F('#d8452e'); rrect(c,x-.18,.66,.36,.16,.04); F('#6a4a3a'); }
+     c.beginPath(); c.moveTo(-.9,-.42); c.quadraticCurveTo(0,-.98,.9,-.42); c.lineTo(.9,-.27); c.quadraticCurveTo(0,-.8,-.9,-.27); c.closePath(); F('#f2b01e');
+     rrect(c,-.62,-.3,1.24,.14,.04); F('#d8452e'); rrect(c,-.3,-.14,.6,.3,.06); F('#fff3b0'); face(0,-.03,.45);
+     for(const x of [-.62,.62]){ ell(c,x,-.42,.07,.07); F('#ffd54f'); } },
+   kadomatsu:()=>{ for(const [x,h] of [[-.25,-.5],[.25,-.58],[0,-.82]]){ c.beginPath(); c.moveTo(x-.13,.3); c.lineTo(x-.13,h+.1); c.lineTo(x+.13,h-.08); c.lineTo(x+.13,.3); c.closePath(); F('#5aa13a'); ell(c,x,h+.01,.13,.06,-.55); F('#d9f0a3'); }
+     for(let i=0;i<6;i++) leaf(i<3?-.42:.42,.12,(i<3?Math.PI:0)+(i%3-1)*.45,'#2e7d32');
+     c.beginPath(); c.moveTo(-.55,.2); c.lineTo(.55,.2); c.lineTo(.45,.85); c.lineTo(-.45,.85); c.closePath(); F('#e6c27a');
+     c.strokeStyle='#b0843a'; for(const y of [.62,.76]){ c.beginPath(); c.moveTo(-.47,y); c.lineTo(.47,y); c.stroke(); } c.strokeStyle=INK; c.fillStyle='#d8452e'; c.fillRect(-.52,.27,1.04,.07); face(0,.46,.55); },
+   sakura:()=>{ rrect(c,-.13,.0,.26,.85,.06); F('#8a5a3a');
+     for(const [x,y,r] of [[-.45,-.25,.32],[.45,-.25,.32],[0,-.52,.38],[-.22,-.02,.3],[.25,0,.3]]){ ell(c,x,y,r,r*.85); F('#ffc1d6'); }
+     c.fillStyle='#ff8fb6'; for(const [x,y] of [[-.55,-.32],[.42,-.38],[.1,-.72],[.3,.05],[-.3,.05],[.58,-.12],[-.12,-.42]]){ for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; ell(c,x+Math.cos(a)*.04,y+Math.sin(a)*.04,.035,.035); c.fill(); } }
+     face(0,-.28,.7); },
+   koinobori:()=>{ c.lineWidth=.08; c.beginPath(); c.moveTo(-.75,.9); c.lineTo(-.75,-.82); c.stroke(); c.lineWidth=.06; ell(c,-.75,-.86,.07,.07); F('#ffd54f');
+     const carp=(y,col,k)=>{ c.save(); c.translate(-.7,y); c.scale(k,k); c.beginPath(); c.moveTo(0,-.2); c.quadraticCurveTo(.7,-.32,1.25,-.08); c.lineTo(1.5,-.25); c.lineTo(1.42,0); c.lineTo(1.5,.25); c.lineTo(1.25,.08); c.quadraticCurveTo(.7,.32,0,.2); c.closePath(); F(col);
+       c.strokeStyle='#ffffffaa'; c.lineWidth=.04; for(const q of [.55,.8,1.05]){ c.beginPath(); c.arc(q,0,.12,-1,1); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; ell(c,.22,-.03,.1,.1); F('#fff'); c.fillStyle=INK; ell(c,.24,-.03,.045,.045); c.fill(); c.fillStyle='#ff8fab'; ell(c,.22,.11,.05,.03); c.fill(); c.restore(); };
+     carp(-.5,'#4a8ff0',1); carp(.15,'#ff5a5a',.88); },
+   chochin:()=>{ c.beginPath(); c.moveTo(0,-.95); c.lineTo(0,-.74); c.stroke(); rrect(c,-.25,-.8,.5,.12,.04); F('#2b2b2b'); ell(c,0,0,.55,.68); F('#e8333f');
+     c.strokeStyle='#a8202a'; c.lineWidth=.04; for(const y of [-.45,-.22,.22,.45]){ const w=.55*Math.sqrt(Math.max(0,1-(y/.68)**2)); c.beginPath(); c.moveTo(-w,y); c.lineTo(w,y); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; ell(c,0,0,.55,.68); c.stroke();
+     rrect(c,-.25,.64,.5,.12,.04); F('#2b2b2b'); c.fillStyle='#fff3b0'; ell(c,0,-.02,.28,.2); c.fill(); face(0,-.06,.55); },
+   pumpkin:()=>{ c.lineWidth=.1; c.strokeStyle='#4f7a2a'; c.beginPath(); c.moveTo(0,-.45); c.quadraticCurveTo(.05,-.7,.2,-.78); c.stroke(); c.lineWidth=.06; c.strokeStyle=INK; leaf(.05,-.55,-.4);
+     for(const [x,rx] of [[-.38,.38],[.38,.38],[0,.42]]){ ell(c,x,.12,rx,.58); F('#ff8a1f'); }
+     c.fillStyle='#ffe066'; for(const k of [-1,1]){ c.beginPath(); c.moveTo(k*.27,-.08); c.lineTo(k*.12,.1); c.lineTo(k*.42,.1); c.closePath(); c.fill(); c.stroke(); }
+     c.beginPath(); c.moveTo(-.32,.3); c.quadraticCurveTo(0,.6,.32,.3); c.quadraticCurveTo(0,.42,-.32,.3); c.closePath(); c.fill(); c.stroke();
+     c.fillStyle='#ff8fab'; ell(c,-.52,.28,.08,.05); c.fill(); ell(c,.52,.28,.08,.05); c.fill(); },
+   basket:()=>{ c.lineWidth=.08; c.beginPath(); c.arc(0,-.02,.62,Math.PI,0); c.stroke(); c.lineWidth=.06;
+     ell(c,-.35,-.05,.24,.24); F('#e0353b'); ell(c,.32,-.08,.24,.24); F('#ff9a1f'); for(const [x,y] of [[-.02,-.25],[.1,-.16],[-.1,-.12],[.04,-.04]]){ ell(c,x,y,.1,.1); F('#8a4fc0'); } leaf(-.35,-.28,-.8);
+     c.beginPath(); c.moveTo(-.8,0); c.lineTo(.8,0); c.lineTo(.6,.78); c.lineTo(-.6,.78); c.closePath(); F('#c98a3a');
+     c.strokeStyle='#8a5426'; c.lineWidth=.04; for(const y of [.2,.62]){ c.beginPath(); c.moveTo(-.75+y*.25,y); c.lineTo(.75-y*.25,y); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; face(0,.36,.55); },
+   snowman:()=>{ c.strokeStyle='#8a5a3a'; c.beginPath(); c.moveTo(-.48,.22); c.lineTo(-.85,-.02); c.moveTo(-.72,.06); c.lineTo(-.8,-.12); c.moveTo(.48,.22); c.lineTo(.85,-.02); c.moveTo(.72,.06); c.lineTo(.8,-.12); c.stroke(); c.strokeStyle=INK;
+     ell(c,0,.42,.55,.43); F('#ffffff'); ell(c,0,-.3,.38,.34); F('#ffffff');
+     c.beginPath(); c.moveTo(-.24,-.58); c.lineTo(-.17,-.88); c.lineTo(.17,-.88); c.lineTo(.24,-.58); c.closePath(); F('#4a8ff0');
+     rrect(c,-.38,-.04,.76,.14,.06); F('#e8333f'); rrect(c,.12,.02,.14,.34,.05); F('#e8333f');
+     c.fillStyle=INK; ell(c,0,.35,.05,.05); c.fill(); ell(c,0,.55,.05,.05); c.fill(); face(0,-.33,.75); },
    shisa:()=>{ c.fillStyle='#c26a2a'; for(let i=0;i<9;i++){ const a=Math.PI*.9+i*Math.PI*.15; ell(c,Math.cos(a)*.5,-.15+Math.sin(a)*.42,.14,.14); c.fill(); c.stroke(); } ell(c,0,.35,.5,.36); F('#e08a3a'); ell(c,0,-.15,.42,.36); F('#f0a04a'); c.fillStyle='#fff'; ell(c,-.16,-.22,.1,.1); c.fill(); c.stroke(); ell(c,.16,-.22,.1,.1); c.fill(); c.stroke(); c.fillStyle=INK; ell(c,-.16,-.22,.045,.045); c.fill(); ell(c,.16,-.22,.045,.045); c.fill(); rrect(c,-.22,0,.44,.14,.06); F('#fff'); c.beginPath(); c.moveTo(-.22,.07); c.lineTo(.22,.07); c.stroke(); for(const a of [-.3,.3]){ rrect(c,a-.1,.55,.2,.18,.05); F('#e08a3a'); } }
   };
   (A[art]||A.apple)();
@@ -1372,7 +1481,15 @@ function giveSouvenir(region){
   if(isNew) setTimeout(()=>newSouv(it),700);
 }
 // 初めてもらったときの特別な演出
+const sQ=[];
 function newSouv(it){
+  if(!$('sNew').hidden){ sQ.push(it); return; }
+  if(it.cat){ const L=it.cat==='season'?EXT_S:EXT_M, got=L.filter(x=>owned(x.id)).length;
+    const el=$('sNew'); el.querySelector('.sImg').innerHTML=''; el.querySelector('.sImg').appendChild(souvCanvas(it,150,false));
+    $('sName').textContent=it.name; $('sPref').textContent=`${itemWhere(it)}（${it.kind}）`; $('sDesc').textContent=it.desc+'　「おうちに飾る」で飾れます。';
+    $('sCount').textContent=`おみやげ図鑑（${it.cat==='season'?'季節限定':'任務達成記念'}） ${got}／${L.length}`; $('sBar').style.width='0%';
+    el.hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('sBar').style.width=(got/L.length*100)+'%'; }));
+    SFX.win(); buzz([40,30,40,30,80]); const cb=el.querySelector('.sBox').getBoundingClientRect(); burstDom(cb.left+cb.width/2,cb.top+cb.height*.3); return; }
   const muni=!!it.muni, all=muni?MUNIS.length:PREFS.length, got=(muni?MUNIS:SOUV.filter(x=>!x.muni)).filter(x=>PL.col[x.id]).length;
   const el=$('sNew'); el.querySelector('.sImg').innerHTML=''; el.querySelector('.sImg').appendChild(souvCanvas(it,150,false));
   $('sName').textContent=it.name; $('sPref').textContent=`${muni?`${it.pref} ${it.muni}`:it.pref}の名産品（${it.kind}）`; $('sDesc').textContent=it.desc;
@@ -1385,8 +1502,8 @@ function newSouv(it){
 function burstDom(x,y){ if(!Element.prototype.animate) return; for(let i=0;i<24;i++){ const d=document.createElement('i'); d.className='conf';
   d.style.left=x+'px'; d.style.top=y+'px'; d.style.background=['#ff3d6e','#ffd54f','#4aa8ff','#7cff6b','#ff5a1f'][i%5]; document.body.appendChild(d);
   const a=Math.random()*Math.PI*2, r=80+Math.random()*120; d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+120}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove(); } }
-$('sClose').onclick=()=>$('sNew').hidden=true;
-$('sOpen').onclick=()=>{ $('sNew').hidden=true; openZukan(); };
+$('sClose').onclick=()=>{ $('sNew').hidden=true; const n=sQ.shift(); if(n) setTimeout(()=>newSouv(n),250); };
+$('sOpen').onclick=()=>{ $('sNew').hidden=true; sQ.length=0; openZukan(); };
 
 // ===== 称号 =====
 // 地方（全国防衛マップや「地方の守り神」の称号に使う）
@@ -1410,6 +1527,10 @@ function titleList(){
   out.push({id:'call',name:'日本全国コンプリート',ok:nPref>=PREFS.length,hint:`47都道府県の名産品を全部集める（${nPref}／47）`,kind:'col'});
   const be=(PL.total||{}).bestEndless||0;
   for(const [k,nm] of [[15,'不屈の守り手'],[25,'伝説の守り手']]) out.push({id:'e'+k,name:nm,ok:be>=k,hint:`エンドレスでウェーブ${k}までクリア（最高${be}）`,kind:'endless'});
+  // 第5段階：任務スタンプと季節イベントの称号
+  const ms=PL.ms||{}, stp=ms.stamps||0;
+  for(const r of STAMP_RW) if(r.title) out.push({id:'st'+r.n,name:r.title,ok:stp>=r.n,hint:`任務スタンプを累計${r.n}個集める（${stp}／${r.n}）`,kind:'mission'});
+  for(const ev of EVENTS) out.push({id:'ev_'+ev.id,name:evTitle(ev),ok:!!(ms.evT||{})[ev.id],hint:`${ev.name}（${md(ev.from)}〜${md(ev.to)}）の開催中に、ふつうモードで${EV_TITLE_WINS}回勝つ`,kind:'event'});
   return out;
 }
 // 新しく手に入った称号を記録し、その名前を返す
@@ -1419,12 +1540,12 @@ function curTitle(){ const T=PL.titles||{}, L=titleList(); let best=null,bt=0; f
 
 // ===== 第4段階：おうちに名産品を飾る（3つまで） =====
 const DECO_MAX=3, decoImg=new Map();
-function decoToggle(id){ PL.deco=(PL.deco||[]).filter(x=>PL.col&&PL.col[x]); const i=PL.deco.indexOf(id);
+function decoToggle(id){ PL.deco=(PL.deco||[]).filter(x=>owned(x)); const i=PL.deco.indexOf(id);
   if(i>=0) PL.deco.splice(i,1); else { if(PL.deco.length>=DECO_MAX) return false; PL.deco.push(id); } plSave(); return true; }
 // おうちの横に小さく描く（絵は大きさごとに作っておいて使い回す）
-function drawDeco(){ const ids=(PL.deco||[]).filter(x=>PL.col&&PL.col[x]).slice(0,DECO_MAX); if(!ids.length||!homePx) return;
+function drawDeco(){ const ids=(PL.deco||[]).filter(x=>owned(x)).slice(0,DECO_MAX); if(!ids.length||!homePx) return;
   const px=Math.round(Math.max(26,3.4*U)), pos=[[-4.8,1.2],[4.8,1.2],[0,4.3]];
-  ids.forEach((id,i)=>{ const it=SOUV.find(x=>x.id===id); if(!it) return; const k=id+'_'+px; let im=decoImg.get(k); if(!im){ im=souvCanvas(it,px,false); decoImg.set(k,im); }
+  ids.forEach((id,i)=>{ const it=itemById(id); if(!it) return; const k=id+'_'+px; let im=decoImg.get(k); if(!im){ im=souvCanvas(it,px,false); decoImg.set(k,im); }
     const x=homePx.x+pos[i][0]*U, y=homePx.y+pos[i][1]*U; cx.fillStyle='#0004'; cx.beginPath(); cx.ellipse(x,y+px*.42,px*.4,px*.12,0,0,7); cx.fill(); cx.drawImage(im,x-px/2,y-px/2,px,px); }); }
 
 // ===== おみやげ図鑑 =====
@@ -1450,30 +1571,136 @@ function drawJpMap(){
 function openZukan(){
   PL.col=PL.col||{};
   const P=SOUV.filter(x=>!x.muni), got=P.filter(x=>PL.col[x.id]).length, gotM=MUNIS.filter(x=>PL.col[x.id]).length;
-  $('zkCount').textContent=`都道府県 ${got}／${P.length}（${Math.round(got/P.length*100)}％）・まち ${gotM}／${MUNIS.length}`; $('zkBar').style.width=(got/P.length*100)+'%';
+  const gotS=EXT_S.filter(x=>owned(x.id)).length, gotK=EXT_M.filter(x=>owned(x.id)).length;
+  $('zkCount').textContent=`都道府県 ${got}／${P.length}（${Math.round(got/P.length*100)}％）・まち ${gotM}／${MUNIS.length}・季節 ${gotS}／${EXT_S.length}・任務 ${gotK}／${EXT_M.length}`; $('zkBar').style.width=(got/P.length*100)+'%';
   drawJpMap();
   const g=$('zkGrid'); g.innerHTML='';
   const sec=(h,list)=>{ const t=document.createElement('p'); t.className='twh'; t.textContent=h; g.appendChild(t);
-    for(const it of list){ const has=!!PL.col[it.id]; const b=document.createElement('button'); b.type='button'; b.className='zkCard'+(has?'':' lock')+((PL.deco||[]).includes(it.id)?' deco':''); b.dataset.id=it.id;
-      b.appendChild(souvCanvas(it,56,!has)); const t2=document.createElement('span'); t2.innerHTML=`<b>${has?it.name:'？？？'}</b><small>${it.muni?it.muni:it.pref}</small>`; b.appendChild(t2); g.appendChild(b); } };
+    for(const it of list){ const has=owned(it.id); const b=document.createElement('button'); b.type='button'; b.className='zkCard'+(has?'':' lock')+((PL.deco||[]).includes(it.id)?' deco':''); b.dataset.id=it.id;
+      b.appendChild(souvCanvas(it,56,!has)); const t2=document.createElement('span'); t2.innerHTML=`<b>${has?it.name:'？？？'}</b><small>${itemWhere(it)}</small>`; b.appendChild(t2); g.appendChild(b); } };
   sec(`都道府県の名産品（${got}／${P.length}）`,P); sec(`まちの名産品（${gotM}／${MUNIS.length}）`,MUNIS);
+  sec(`季節限定コレクション（${gotS}／${EXT_S.length}・${Math.round(gotS/EXT_S.length*100)}％）`,EXT_S); sec(`任務達成記念コレクション（${gotK}／${EXT_M.length}・${Math.round(gotK/EXT_M.length*100)}％）`,EXT_M);
   zkShow(zkSel||SOUV.find(x=>PL.col[x.id])?.id||SOUV[0].id);
   $('zk').hidden=false; $('zk').querySelector('.box').scrollTop=0;
 }
 function zkShow(id){
-  zkSel=id; const it=SOUV.find(x=>x.id===id), has=PL.col&&PL.col[id];
+  zkSel=id; const it=itemById(id)||SOUV[0]; id=it.id; const has=(PL.col&&PL.col[id])||(PL.ext&&PL.ext[id]);
   for(const b of $('zkGrid').querySelectorAll('.zkCard')) b.classList.toggle('on',b.dataset.id===id);
   for(const b of $('jpMap').children) b.classList.toggle('on',b.dataset.id===id);
   const d=$('zkDet'); d.innerHTML=''; d.appendChild(souvCanvas(it,88,!has));
-  const t=document.createElement('div'), where=it.muni?`${it.pref} ${it.muni}`:it.pref;
+  const t=document.createElement('div'), where=it.cat?itemWhere(it):it.muni?`${it.pref} ${it.muni}`:it.pref;
   if(has){ const x=new Date(has.at), dc=(PL.deco||[]).includes(id);
-    t.innerHTML=`<p><b>${it.name}</b> <small>${where}・${it.kind}</small></p><p>${it.desc}</p><p><small>${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()} に${esc(has.region)}を守ってもらいました${has.times>1?`（${has.times}回）`:''}</small></p><div class="row"><button type="button" class="${dc?'alt':'acc'}" id="decoBtn">${dc?'おうちから外す':'おうちに飾る'}（${(PL.deco||[]).filter(z=>PL.col[z]).length}／${DECO_MAX}）</button></div>`; }
+    t.innerHTML=`<p><b>${it.name}</b> <small>${where}・${it.kind}</small></p><p>${it.desc}</p><p><small>${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()} に${it.cat?`${esc(has.how||'')}でもらいました`:`${esc(has.region)}を守ってもらいました`}${has.times>1?`（${has.times}回）`:''}</small></p><div class="row"><button type="button" class="${dc?'alt':'acc'}" id="decoBtn">${dc?'おうちから外す':'おうちに飾る'}（${(PL.deco||[]).filter(z=>owned(z)).length}／${DECO_MAX}）</button></div>`; }
+  else if(it.cat){ const ev=EVENTS.find(e=>e.id===it.ev); t.innerHTML=`<p><b>？？？</b> <small>${where}</small></p><p>${it.cat==='season'?`${ev.name}（${md(ev.from)}〜${md(ev.to)}）の開催中に、ふつうモードで${EV_ITEM_WINS}回勝つともらえます。`:`任務スタンプを累計${it.need}個集めるともらえます（いま ${PL.ms.stamps}個）。`}</p>`; }
   else t.innerHTML=`<p><b>？？？</b> <small>${where}</small></p><p>${it.muni?`${it.pref}${it.muni}の街`:`${it.pref}の街`}を、ふつうモードで全10ウェーブ守りきるともらえます。${it.muni?'':'（その市区町村の名産品があるときは、そちらが先です）'}</p>`;
   d.appendChild(t);
   const db=$('decoBtn'); if(db) db.onclick=()=>{ if(!decoToggle(id)){ db.textContent=`飾れるのは${DECO_MAX}つまでです`; setTimeout(()=>zkShow(id),1300); return; } SFX.place(); openZukanKeep(id); };
 }
 // 図鑑を開いたまま中身だけ描き直す（スクロール位置はそのまま）
 function openZukanKeep(id){ const bx=$('zk').querySelector('.box'), top=bx.scrollTop; openZukan(); zkShow(id); bx.scrollTop=top; }
+
+// ===== 第5段階：デイリー任務・ウィークリー任務・季節イベント =====
+// 日付は日本時間。テスト用の日時（devOff）は、この画面の中だけで使う（端末の時計は変えない・保存しない）
+const JST=9*3600e3, DAY=864e5;
+let devOff=0;
+function nowMs(){ return Date.now()+devOff; }
+const p2=n=>String(n).padStart(2,'0');
+const jd=ms=>new Date(ms+JST);                    // UTCの読み方で読むと日本時間になる
+const md=a=>`${a[0]}/${a[1]}`;
+const dayStart=ms=>{ const d=jd(ms); return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-JST; };
+const dayKey=ms=>{ const d=jd(ms); return `${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}`; };
+const weekStart=ms=>dayStart(ms)-((jd(ms).getUTCDay()+6)%7)*DAY;   // 月曜日の0時
+const weekKey=ms=>dayKey(weekStart(ms));
+const jstText=ms=>{ const d=jd(ms); return `${d.getUTCFullYear()}/${d.getUTCMonth()+1}/${d.getUTCDate()} ${d.getUTCHours()}:${p2(d.getUTCMinutes())}`; };
+const leftText=t=>{ t=Math.max(0,t); const d=Math.floor(t/DAY), h=Math.floor(t%DAY/3600e3), m=Math.floor(t%3600e3/60e3); return d?`${d}日${h}時間`:h?`${h}時間${m}分`:`${Math.max(1,m)}分`; };
+function itemWhere(it){ if(!it.cat) return it.muni?it.muni:it.pref; if(it.cat==='season'){ const ev=EVENTS.find(e=>e.id===it.ev); return ev?ev.name:'季節限定'; } return `任務スタンプ${it.need}個`; }
+
+// 任務の一覧。st：数える項目、need：目標、stamps：もらえるスタンプ
+// 日替わりにするときは dailyFor / weeklyFor で、その日（週）の一覧を返すように変える
+const DAILY=[
+ {id:'d_play',name:'今日も街を守ろう',hint:'ゲームを1回最後まで遊ぶ（負けても、最後まで遊べばOK）',st:'plays',need:1,stamps:1},
+ {id:'d_wave',name:'街の守り手',hint:'合計10ウェーブをクリア（何回かに分けてもOK）',st:'waves',need:10,stamps:1},
+ {id:'d_win',name:'完全防衛に挑戦！',hint:'ふつうモードで1回勝利',st:'wins',need:1,stamps:1}];
+const WEEKLY=[
+ {id:'w_days',name:'今週の守り手',hint:'週に3日以上、ゲームを最後まで遊ぶ',st:'days',need:3,stamps:3},
+ {id:'w_win',name:'頼れる英雄',hint:'ふつうモードで合計3回勝利',st:'wins',need:3,stamps:3},
+ {id:'w_muni',name:'まち巡りの旅',hint:'ちがう2つの市区町村で勝利（地図で場所を選ぶだけでOK）',st:'munis',need:2,stamps:3}];
+const dailyFor=key=>DAILY, weeklyFor=key=>WEEKLY;
+const msVal=(o,st)=>Array.isArray(o[st])?o[st].length:(o[st]||0);
+// 日・週が変わっていたら、その日（週）の進み具合を新しくする（スタンプとごほうびはそのまま）
+function msRoll(ms){ msFix(); const M=PL.ms, dk=dayKey(ms), wk=weekKey(ms);
+  if(!M.day||M.day.key!==dk) M.day={key:dk,plays:0,waves:0,wins:0,done:{}};
+  if(!M.week||M.week.key!==wk) M.week={key:wk,days:[],wins:0,munis:[],done:{}}; }
+// 開催中のイベント（年をまたぐイベントは、始まった年で区別する）
+function evRange(ev,y){ const s=Date.UTC(y,ev.from[0]-1,ev.from[1])-JST, ey=ev.to[0]<ev.from[0]?y+1:y, e=Date.UTC(ey,ev.to[0]-1,ev.to[1]+1)-JST; return [s,e]; }   // e：終わりの日の次の日の0時
+function eventsAt(ms){ const y=jd(ms).getUTCFullYear(), out=[]; for(const ev of EVENTS) for(const sy of [y-1,y]){ const [s,e]=evRange(ev,sy); if(ms>=s&&ms<e) out.push({ev,key:`${ev.id}-${sy}`,year:sy,start:s,end:e}); } return out; }
+function nextEvent(ms){ const y=jd(ms).getUTCFullYear(); let best=null; for(const ev of EVENTS) for(const sy of [y,y+1]){ const [s]=evRange(ev,sy); if(s>ms&&(!best||s<best.start)) best={ev,start:s}; } return best; }
+// スタンプの数で、まだもらっていない記念品をわたす（何度呼んでも二重にはならない）
+function stampItems(at){ const nw=[]; for(const r of STAMP_RW) if(r.item&&PL.ms.stamps>=r.n&&!PL.ext[r.item]){ PL.ext[r.item]={at,how:`任務スタンプ${r.n}個の達成`}; nw.push(itemById(r.item)); } return nw; }
+function nextReward(){ return STAMP_RW.find(r=>PL.ms.stamps<r.n); }
+const rwName=r=>[r.item?`「${itemById(r.item).name}」`:'',r.title?`称号「${r.title}」`:''].filter(Boolean).join('・');
+
+// ゲームが終わったときの任務の集計（record の中から1ゲームにつき1回だけ呼ばれる）
+function msRecord(S){
+  msFix(); const at=S.at||nowMs(), box=document.createElement('div'); box.className='msRes';
+  if(S.devLv){ box.innerHTML='<p><b>任務</b>：ゲーム中に開発用のレベル調整を使ったので、任務・イベントには入りません。</p>'; $('ovX').appendChild(box); return; }
+  msRoll(at); const M=PL.ms, D=M.day, W=M.week, normWin=S.win&&S.mode!=='endless';
+  const lists=[[dailyFor(D.key),D,'今日'],[weeklyFor(W.key),W,'今週']], before=lists.map(([L,o])=>L.map(m=>msVal(o,m.st)));
+  D.plays++; D.waves+=S.cleared; if(normWin) D.wins++;
+  if(!W.days.includes(D.key)) W.days.push(D.key);
+  if(normWin){ W.wins++; const rk=S.region&&S.region.name?regKey(S.region):null; if(rk&&!W.munis.includes(rk)) W.munis.push(rk); }
+  const lines=[], items=[]; let got=0;
+  lists.forEach(([L,o,lb],li)=>L.forEach((m,mi)=>{ if(o.done[m.id]) return; const v=msVal(o,m.st);
+    if(v>=m.need){ o.done[m.id]=at; M.stamps+=m.stamps; got+=m.stamps; lines.push(`<p class="new">✅ ${lb}の任務「${m.name}」達成！ スタンプ +${m.stamps}</p>`); }
+    else if(v>before[li][mi]) lines.push(`<p>▶ ${lb}の任務「${m.name}」 ${v}／${m.need}</p>`); }));
+  if(normWin&&!(S.region&&S.region.name)&&!W.done.w_muni) lines.push('<p><small>（市区町村が分からなかったので、「まち巡りの旅」には数えませんでした）</small></p>');
+  items.push(...stampItems(at));
+  // 季節イベント（ふつうモードで勝ったときだけ進む）
+  for(const E of eventsAt(at)){ const ev=E.ev;
+    if(!normWin){ lines.push(`<p><small>🎉 ${ev.name}開催中：ふつうモードで勝つと進みます</small></p>`); continue; }
+    const P=M.ev[E.key]=M.ev[E.key]||{wins:0}; P.wins++;
+    lines.push(`<p>🎉 ${ev.name}：勝利 ${P.wins}回${P.wins<EV_ITEM_WINS?`（あと${EV_ITEM_WINS-P.wins}回で限定装飾）`:P.wins<EV_TITLE_WINS?`（あと${EV_TITLE_WINS-P.wins}回で限定称号）`:''}</p>`);
+    if(P.wins>=EV_ITEM_WINS){ if(!PL.ext[ev.item]){ PL.ext[ev.item]={at,how:`${ev.name}（${E.year}年）`}; items.push(itemById(ev.item)); } else if(P.wins===EV_ITEM_WINS) lines.push(`<p><small>限定装飾「${itemById(ev.item).name}」はもう持っています（二重には登録しません）</small></p>`); }
+    if(P.wins>=EV_TITLE_WINS&&!M.evT[ev.id]) M.evT[ev.id]=at; }
+  plSave();
+  const nx=nextReward();
+  box.innerHTML=`<p><b>任務</b>　スタンプ累計 <b>${M.stamps}個</b>${got?` <span class="new">+${got}</span>`:''}</p>`+lines.join('')+
+    items.map(it=>`<p class="new">🎁 ${esc(it.name)}を手に入れました！（${it.cat==='season'?'季節限定':'任務達成記念'}）</p>`).join('')+
+    (nx?`<p><small>次のごほうび：スタンプ${nx.n}個で${rwName(nx)}（あと${nx.n-M.stamps}個）</small></p>`:'<p><small>累計スタンプのごほうびは全部そろいました！</small></p>');
+  $('ovX').appendChild(box);
+  items.forEach((it,i)=>setTimeout(()=>newSouv(it),900+i*50));
+}
+
+// 任務の画面
+let msTimer=0;
+function msItemHTML(m,o){ const v=Math.min(msVal(o,m.st),m.need), dn=!!o.done[m.id];
+  return `<div class="msItem${dn?' done':''}"><b>${dn?'✅':'🔸'} ${m.name}</b><span>${dn?'達成':`${v}／${m.need}`}　<small style="display:inline">スタンプ${m.stamps}</small></span><small>${m.hint}</small><div class="zkBar"><i style="width:${v/m.need*100}%"></i></div></div>`; }
+function msRender(){
+  const now=nowMs(); msRoll(now); const M=PL.ms, D=M.day, W=M.week, nx=nextReward(), prev=[...STAMP_RW].reverse().find(r=>M.stamps>=r.n);
+  const evs=eventsAt(now), ne=nextEvent(now);
+  $('msBody').innerHTML=(devOff?`<p class="msTest">🧪 テスト用の日時：${jstText(now)}（日本時間）</p>`:'')+
+    `<p>毎日遊ばなくても大丈夫です。スタンプとごほうびは、ずっと消えません。</p>`+
+    `<div class="msSec"><span>任務スタンプ 累計 ${M.stamps}個</span></div>`+
+    (nx?`<p>次のごほうび：スタンプ${nx.n}個で${rwName(nx)}（あと${nx.n-M.stamps}個）</p><div class="zkBar"><i style="width:${(M.stamps-(prev?prev.n:0))/(nx.n-(prev?prev.n:0))*100}%"></i></div>`:'<p>累計スタンプのごほうびは全部そろいました！</p>')+
+    `<div class="rwList">${STAMP_RW.map(r=>`<div>${M.stamps>=r.n?'✅':'🔒'} ${r.n}個：${rwName(r)}</div>`).join('')}</div>`+
+    `<div class="msSec"><span>今日の任務</span><span class="msLeft">切り替えまで あと${leftText(dayStart(now)+DAY-now)}</span></div>`+dailyFor(D.key).map(m=>msItemHTML(m,D)).join('')+
+    `<div class="msSec"><span>今週の任務</span><span class="msLeft">月曜0時に切り替え・あと${leftText(weekStart(now)+7*DAY-now)}</span></div>`+weeklyFor(W.key).map(m=>msItemHTML(m,W)).join('')+
+    `<div class="msSec"><span>季節イベント</span></div>`+
+    (evs.length?evs.map(E=>{ const P=M.ev[E.key]||{wins:0}, it=itemById(E.ev.item), hasI=owned(it.id), hasT=!!M.evT[E.ev.id];
+      return `<div class="msItem${hasI&&hasT?' done':''}"><b>🎉 ${E.ev.name}</b><span class="msLeft">終了まで あと${leftText(E.end-now)}</span><small>期間：${md(E.ev.from)}〜${md(E.ev.to)}（日本時間）。ふつうモードで勝つと進みます。</small>`+
+        `<small>勝利 ${P.wins}回　${hasI?'✅':'🔒'} ${EV_ITEM_WINS}回：限定装飾「${it.name}」　${hasT?'✅':'🔒'} ${EV_TITLE_WINS}回：称号「${evTitle(E.ev)}」</small><div class="zkBar"><i style="width:${Math.min(1,P.wins/EV_TITLE_WINS)*100}%"></i></div></div>`; }).join('')
+      :`<p>いま開催中のイベントはありません。${ne?`次は「${ne.ev.name}」（${md(ne.ev.from)}から・あと${leftText(ne.start-now)}）です。`:''}</p>`)+
+    `<p><small>任務・イベントは、ゲームが最後まで終わった時刻（日本時間）で数えます。ゲームの途中で再読み込み・中断したときは数えません。開発用のお金やレベル調整を使ったゲームも数えません。</small></p>`;
+}
+function openMs(){ msRender(); $('ms').hidden=false; $('ms').querySelector('.box').scrollTop=0; clearInterval(msTimer); msTimer=setInterval(()=>{ if($('ms').hidden) return clearInterval(msTimer); msRender(); },30000); }
+const closeMs=()=>{ $('ms').hidden=true; clearInterval(msTimer); };
+$('msGo').onclick=openMs; $('msX').onclick=$('msX2').onclick=closeMs;
+$('ms').onclick=e=>{ if(e.target.id==='ms') closeMs(); };
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('ms').hidden) closeMs(); });
+// 開発用：日時のテスト
+const devClkUI=()=>{ const d=jd(nowMs()); $('devClock').value=`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}T${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; $('devClkNow').innerHTML=`<small>いまの判定用の日時：${jstText(nowMs())}（日本時間）${devOff?'　🧪テスト中':''}</small>`; };
+$('devClkSet').onclick=()=>{ const m=String($('devClock').value).match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if(!m) return; devOff=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-JST-Date.now(); devClkUI(); $('msg').textContent=`開発用：任務・イベントの日時を ${jstText(nowMs())} にしました（再読み込みで元に戻ります）。`; };
+$('devClkOff').onclick=()=>{ devOff=0; devClkUI(); $('msg').textContent='開発用：任務・イベントの日時を元に戻しました。'; };
 // 起動時：古い記録でも条件を満たしている称号を付ける（すでに持っている称号と、その日付はそのまま）
 { const nt=checkTitles(); plvUI(); if(nt.length) $('msg').textContent=`これまでの記録から、称号「${nt.join('」「')}」を手に入れました。`; }
 $('jpMap').onclick=e=>{ const b=e.target.closest('.jp'); if(b&&b.dataset.id) zkShow(b.dataset.id); };
@@ -1649,7 +1876,7 @@ function end(win){
   $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
   // 終わった時点の結果を確定（地域・倒した数・開発用フラグなど）。このあと何をしても変わらない
   const g=game, pl=g&&g.place;
-  const S={gameId:g?g.id:0,win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,region:null};
+  const S={gameId:g?g.id:0,uid:g?g.uid:null,at:nowMs(),win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,devLv:devLvUsed,region:null};   // at：ゲームが終わった時刻（任務・イベントはこの時刻で数える）
   // このゲームの場所の地域判定だけを待つ。失敗・時間切れなら地域は「なし」（ほかのゲームの地域は使わない）
   const rp=pl?pl.regionP.then(r=>({ok:true,r})):Promise.resolve({ok:true,r:null});
   // 記録が終わるまで「もう一度」「場所を選び直す」は押せない
@@ -1714,7 +1941,7 @@ function draw(t){
 function line(r,c=cx){ c.beginPath(); r.pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)); }
 
 let last=performance.now();
-function loop(now){ tutTick(); const raw=Math.min(.05,(now-last)/1000), dt=raw*speed; last=now; if(phase==='play'&&!over&&$('help').hidden) step(dt); draw(now/1000); if(phase==='play'){ fxStep(raw); fxDraw(); } requestAnimationFrame(loop); }
+function loop(now){ tutTick(); const raw=Math.min(.05,(now-last)/1000), dt=raw*speed; last=now; if(phase==='play'&&!over&&$('help').hidden&&$('ms').hidden) step(dt); draw(now/1000); if(phase==='play'){ fxStep(raw); fxDraw(); } requestAnimationFrame(loop); }
 // 横画面のときは、強化などのパネル（#sel）を右側のパネルへ移す。縦にもどしたら地図の上へもどす
 const LAND=matchMedia('(orientation: landscape) and (max-height: 540px)');
 function placeSel(){ const el=$('sel'); if(LAND.matches){ if(el.parentNode!==$('hud').parentNode) $('hud').after(el); } else if(el.parentNode!==$('wrap')) $('banner').before(el); }
