@@ -21,6 +21,9 @@ h1 small{display:block;font-size:12px;color:#6b6457;font-weight:500}
 .st div{background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px}
 .st small{display:block;font-size:11px;color:#6b6457}
 .st b{font-size:20px}
+/* お金・体力・ウェーブ・開始ボタンは、スクロールしても上に残す */
+#hud{position:sticky;top:0;z-index:20;background:var(--paper);margin:0 -14px;padding:8px 14px 10px;display:grid;gap:8px;border-bottom:2px solid var(--line);box-shadow:0 6px 10px -8px #0004}
+.twh{grid-column:1/-1;font-size:12px;font-weight:800;color:#6b6457;margin:4px 0 -2px;border-left:4px solid var(--gold);padding-left:6px}
 .tw{display:grid;gap:8px}
 .tw button{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);padding:6px 10px}
 .tw button.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff5a1f44}
@@ -99,7 +102,8 @@ body{touch-action:manipulation}
 @media(max-width:820px){
  body{grid-template-columns:1fr;grid-template-rows:auto;height:auto;overflow:auto}
  #wrap{height:60vh;height:60svh}
- aside{height:auto;border-left:0;border-top:5px solid var(--gold);padding:10px;gap:8px}
+ aside{height:auto;overflow:visible;border-left:0;border-top:5px solid var(--gold);padding:10px;gap:8px}
+ #hud{top:0;margin:0 -10px;padding:8px 10px;gap:6px} #hud .st b{font-size:17px} #hud button{min-height:40px;padding:6px 10px}
  h1{font-size:15px} h1 br{display:none} h1 small{display:inline;margin-left:6px}
  .st b{font-size:17px}
  .tw{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -146,6 +150,7 @@ body{touch-action:manipulation}
       <h3>開発用：レベル調整</h3>
       <p><small>キャラを試すため、プレイヤーレベルをすぐに変えられます。プレイの記録はそのまま残ります。</small></p>
       <div class="row"><select id="devLv" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 8px"></select><button class="alt" id="devSet">このレベルにする</button><button class="alt" id="dev15">Lv15（全部解放）</button></div>
+      <div class="row"><button class="alt" id="devMoney">お金 +1000（ゲーム中のみ）</button></div>
     </div>
   </div>
   <div class="ov" id="help" hidden>
@@ -191,6 +196,8 @@ body{touch-action:manipulation}
         <li>ゲームが終わるたびに、結果を記録して<b>経験値</b>がもらえます。経験値がたまると<b>プレイヤーレベル</b>が上がります。</li>
         <li>経験値：倒した敵1体で1、クリアしたウェーブ1つで8（エンドレスの11以降は12）、全10ウェーブクリアで60、★1つで20。</li>
         <li>レベル2で<b>エンドレスモード</b>、レベル3で<b>いぬ郵便屋</b>、レベル6で<b>ふくろう測量士</b>、レベル9で<b>うさぎ看護師</b>、レベル12で<b>くま料理人</b>、レベル15で<b>モグラ工事士</b>が使えるようになります。</li>
+        <li>ユニットの一覧は「攻撃」「支援」「資金」に分かれています。支援ユニットは攻撃しませんが、下に回復の回数（❤）、足止めした数（🚧）、支援している味方の数（🍳）が出ます。</li>
+        <li>モグラ工事士を置く前は、柵ができる場所が半透明で見えます。</li>
         <li><b>組み合わせの例</b>：くま料理人のそばに花火職人を集めると、まとめ撃ちが速くなります。モグラ工事士の柵の前に花火職人やカッパ消防士の射程を重ねると、止まった敵にまとめて当たります。うさぎ看護師はエンドレスで長く守るのに向いています。</li>
         <li><b>エンドレスモード</b>：最初の画面の「モード」ボタンで切り替えます。ウェーブ11からも敵がどんどん強くなり、おうちの体力が0になるまで続きます。何ウェーブまで行けたかを記録します。</li>
         <li><b>地域別の記録</b>：遊んだ場所の市区町村ごとに、いちばん良い結果を記録します。「記録」ボタンで見られます。</li>
@@ -220,16 +227,18 @@ body{touch-action:manipulation}
   <div class="row"><button class="alt helpBtn" id="hp2">遊び方・ユニットの説明</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="recGo">記録</button></div>
   <div class="plv" id="plv"></div>
   <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
-  <div class="st">
-    <div><small>お金</small><b id="money">-</b></div>
-    <div><small>おうちの体力</small><b id="lives">-</b></div>
-    <div><small>ウェーブ</small><b id="wave">-</b></div>
+  <div id="hud">
+    <div class="st">
+      <div><small>お金</small><b id="money">-</b></div>
+      <div><small>おうちの体力</small><b id="lives">-</b></div>
+      <div><small>ウェーブ</small><b id="wave">-</b></div>
+    </div>
+    <div class="row">
+      <button class="acc" id="next" disabled>ウェーブ開始</button>
+      <button id="spd">速さ ×1</button>
+    </div>
   </div>
   <div class="tw" id="tw"></div>
-  <div class="row">
-    <button class="acc" id="next" disabled>ウェーブ開始</button>
-    <button id="spd">速さ ×1</button>
-  </div>
   <div id="sel" hidden></div>
   <p id="msg">まず地図で守る場所を選んでください。</p>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="sz">キャラ：中</button></div>
@@ -436,7 +445,7 @@ function buildRoutes(data, ll){
 const cv=$('cv'), cx=cv.getContext('2d');
 let SZ=1, szI=1; const SZS=[[1.3,'大'],[1,'中'],[.65,'小']];   // キャラの大きさ
 let W=0,H=0,U=1,K=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
-let healed=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
+let healed=0, stopTotal=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
 
 async function start(){
   if(!home) return;
@@ -455,7 +464,7 @@ async function start(){
   reset(); layout(); ui();
   setTimeout(layout,300);
 }
-function reset(){ healed=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
+function reset(){ healed=0; stopTotal=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
 
 let zoneImg=null;
 function layout(){
@@ -836,14 +845,16 @@ function drawHome(){
 }
 
 // ===== 画面 =====
-$('tw').innerHTML=Object.entries(TW).map(([k,t])=>`<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}${t.unlock?`（プレイヤーLv${t.unlock}で解放）`:''}</small></span><b>${t.cost}</b></button>`).join('');
+// ユニット一覧は「攻撃・支援・資金」に分けて並べる
+const CATS=[['攻撃','cat kap han owl'],['支援','rab bea mol'],['資金','dog']];
+$('tw').innerHTML=CATS.map(([h,ks])=>`<div class="twh">${h}</div>`+ks.split(' ').map(k=>{ const t=TW[k]; return `<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}${t.unlock?`（プレイヤーLv${t.unlock}で解放）`:''}</small></span><b>${t.cost}</b></button>`; }).join('')).join('');
 for(const c of $('tw').querySelectorAll('canvas')){ const g=c.getContext('2d'); drawUnit(g,c.dataset.u,44,40,30,0); }
 $('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; sel=null; moving=null; pending=null; ui(); };
 
 function ui(){
   const play=phase==='play';
   $('money').textContent=play?money:'-'; $('lives').textContent=play?lives:'-'; $('wave').textContent=play?(mode==='endless'?`${wave}/∞`:`${wave}/${WAVES}`):'-';
-  for(const b of $('tw').children){ const k=b.dataset.k, lk=!unlocked(k); b.classList.toggle('lock',lk); b.querySelector('b').textContent=lk?`🔒Lv${TW[k].unlock}`:TW[k].cost; b.classList.toggle('on',k===pick&&!sel); b.disabled=!play||lk||money<TW[k].cost; }
+  for(const b of $('tw').querySelectorAll('button')){ const k=b.dataset.k, lk=!unlocked(k); b.classList.toggle('lock',lk); b.querySelector('b').textContent=lk?`🔒Lv${TW[k].unlock}`:TW[k].cost; b.classList.toggle('on',k===pick&&!sel); b.disabled=!play||lk||money<TW[k].cost; }
   plvUI();
   const fin=mode!=='endless'&&wave>=WAVES;
   $('next').disabled=!play||waveOn||over||fin;
@@ -956,17 +967,23 @@ function confetti(){
 }
 
 // ===== モグラ工事士の柵：届く範囲の道で、いちばん近い所に置く（道ごとに1つ） =====
-function placeBars(t){
-  if(t.k!=='mol'){ t.bars=null; return; }
-  t.bars=[];
+function placeBars(t){ t.bars = t.k==='mol' ? barsAt(t.x,t.y,t.r) : null; }
+// (x,y) にモグラを置いたとき、柵ができる場所の一覧
+function barsAt(x0,y0,reach){
+  const t={x:x0,y:y0,r:reach}, out=[];
   R.forEach((r,ri)=>{ let best=Infinity, bd=0, bp=null;
     // おうちの手前70mより先（おうちのすぐそば）には置かない
     const lim=(r.lenM-70)*K;
     for(let i=1;i<r.pts.length;i++){ const a=r.pts[i-1], b=r.pts[i], dx=b.x-a.x, dy=b.y-a.y, l=dx*dx+dy*dy, sl=Math.sqrt(l); if(r.cum[i-1]>=lim) break;
       let f=l?((t.x-a.x)*dx+(t.y-a.y)*dy)/l:0; f=Math.max(0,Math.min(1,f,sl?(lim-r.cum[i-1])/sl:1));
       const x=a.x+dx*f, y=a.y+dy*f, d=Math.hypot(t.x-x,t.y-y); if(d<best){ best=d; bd=(r.cum[i-1]+Math.sqrt(l)*f)/K; } }
-    if(best<=t.r*K) t.bars.push({ri,dm:bd}); });
+    if(best<=t.r*K) out.push({ri,dm:bd}); });
+  return out;
 }
+// 置く前の柵の見本（半透明の柵と、モグラから柵への点線）
+function barPreview(x,y,reach,lv){ const bs=barsAt(x,y,reach);
+  cx.save(); cx.globalAlpha=.7; for(const b of bs){ const q=posOn(b.ri,b.dm); cx.setLineDash([4,4]); cx.strokeStyle='#ffd23f'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(x,y); cx.lineTo(q.x,q.y); cx.stroke(); cx.setLineDash([]); drawBar(q.x,q.y,lv); } cx.restore();
+  if(!bs.length){ cx.font=`800 ${Math.max(12,1.5*U)}px "M PLUS Rounded 1c",sans-serif`; cx.textAlign='center'; cx.lineWidth=3; cx.strokeStyle='#fff'; cx.strokeText('ここでは柵を置ける道がありません',x,y-3.6*U); cx.fillStyle='#d62b2b'; cx.fillText('ここでは柵を置ける道がありません',x,y-3.6*U); } }
 // 柵の絵（しま模様のバーとコーン）
 function drawBar(x,y,lv){ const s=1.7*U*SZ; cx.save(); cx.translate(x,y); cx.lineWidth=1.5; cx.strokeStyle=INK;
   cx.fillStyle='#ff8a1f'; cx.beginPath(); cx.moveTo(-s*1.3,s*.6); cx.lineTo(-s*1.05,-s*.4); cx.lineTo(-s*.8,s*.6); cx.closePath(); cx.fill(); cx.stroke();
@@ -977,9 +994,9 @@ function drawBar(x,y,lv){ const s=1.7*U*SZ; cx.save(); cx.translate(x,y); cx.lin
 
 // 選んだユニットの能力の説明
 function supTxt(t){ const T=TW[t.k], i=t.lv-1;
-  if(T.heal) return `ウェーブ中、${T.heal[i]}秒ごとにおうちの体力を1回復（次のレベル：${T.heal[i+1]??'－'}秒）`;
-  if(T.buff) return `まわり${Math.round(t.r)}mの味方の攻撃の速さ +${T.buff[i]*100}%（次：${T.buff[i+1]!=null?'+'+T.buff[i+1]*100+'%':'－'}）`;
-  if(T.stop) return `柵で敵を${T.stop[i]}秒止める（イノシシは半分）・柵 ${t.bars?.length||0}か所`;
+  if(T.heal) return `<b>回復 ${t.healN||0}回</b>｜ウェーブ中、${T.heal[i]}秒ごとにおうちの体力を1回復（次のレベル：${T.heal[i+1]??'－'}秒）`;
+  if(T.buff) return `<b>支援中 ${t.tgt||0}体</b>｜まわり${Math.round(t.r)}mの味方の攻撃の速さ +${T.buff[i]*100}%（次：${T.buff[i+1]!=null?'+'+T.buff[i+1]*100+'%':'－'}）`;
+  if(T.stop) return `<b>足止め ${t.stopN||0}体</b>｜柵 ${t.bars?.length||0}か所で敵を${T.stop[i]}秒止める（イノシシは半分）`;
   return `攻撃力 ${Math.round(t.dmg)}｜射程 ${Math.round(t.r)}m｜倒した数 ${t.kills}${t.buff?`｜くまの料理で速さ+${t.buff*100}%`:''}`; }
 
 // ===== 記録・プレイヤーレベル・地域 =====
@@ -1019,7 +1036,7 @@ function record(win,star){
   R0.plays++; R0.last=Date.now();
   if(mode==='endless'){ if(clearedWaves>R0.bestEndless){ if(R0.bestEndless) news.push(`${R0.label}のエンドレス新記録！`); R0.bestEndless=clearedWaves; } if(clearedWaves>PL.total.bestEndless){ PL.total.bestEndless=clearedWaves; } }
   else { if(win){ R0.clears++; if(star>R0.bestStar){ if(R0.bestStar) news.push(`${R0.label}の評価が★${star}に！`); R0.bestStar=star; } } if(clearedWaves>R0.bestWave) R0.bestWave=clearedWaves; }
-  if(R0.plays===1) news.push(`${R0.label}を初めて守りました`);
+  if(R0.plays===1) news.push(win?`${R0.label}を初めて守りきりました`:`${R0.label}に初めて挑戦しました`);
   PL.regions[key]=R0;
   PL.total.plays++; if(win) PL.total.clears++; PL.total.kills+=kills;
   PL.plays.unshift({at:Date.now(),mode,region:R0.label,win,star:win?star:0,waves:clearedWaves,kills,xp}); PL.plays=PL.plays.slice(0,30);
@@ -1057,11 +1074,12 @@ const xpOf=l=>{ let x=0; for(let i=1;i<l;i++) x+=needXP(i); return x; };
 $('devLv').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">Lv${i+1}</option>`).join('');
 const devTo=l=>{ PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') ui(); openRec(); $('msg').textContent=`開発用：プレイヤーLv${l}にしました。`; };
 $('devSet').onclick=()=>devTo(+$('devLv').value); $('dev15').onclick=()=>devTo(15);
+$('devMoney').onclick=()=>{ if(phase!=='play'||over){ $('devMoney').textContent='ゲームを始めてから使えます'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1500); return; } money+=1000; ui(); $('msg').textContent='開発用：お金を1000ふやしました。'; $('devMoney').textContent='+1000しました'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1200); };
 plvUI(); modeUI();
 
 // ===== 遊び方 =====
 const ENd={crow:'数が多い。足が速いけれど、体力は少ない。',tanu:'ウェーブ2から登場。カラスより体力が多い。',boar:'ウェーブ5と10に2体ずつ、ウェーブ6からは毎回1体（少し弱め）。とても体力が多いけれど、足はおそい。'};
-$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>${t.support?'支援ユニット（攻撃しない）':`射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃`}${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}${t.mail?`｜ウェーブクリアごとにお金 +${t.mail.join('／+')}（レベル1／2／3）`:''}${t.strong?'｜射程の中でいちばん体力の多い敵をねらう':''}${t.heal?`｜ウェーブ中、${t.heal.join('／')}秒ごとにおうちの体力を1回復（最大20、★の評価は上がらない）`:''}${t.buff?`｜まわり${t.r}mの味方の攻撃の速さ +${t.buff.map(v=>v*100+'%').join('／')}（くま同士は重ならず、いちばん高い効果だけ）`:''}${t.stop?`｜${t.r}m以内の道に工事の柵を置き、通る敵を${t.stop.join('／')}秒止める（1体につき1回、イノシシは半分）`:''}${t.unlock?`｜<b>プレイヤーLv${t.unlock}で解放</b>`:''}</small></div></div>`).join('');
+$('helpU').innerHTML=CATS.map(([h,ks])=>`<p class="twh">${h}</p>`+ks.split(' ').map(k=>[k,TW[k]]).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>${t.support?'支援ユニット（攻撃しない）':`射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃`}${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}${t.mail?`｜ウェーブクリアごとにお金 +${t.mail.join('／+')}（レベル1／2／3）`:''}${t.strong?'｜射程の中でいちばん体力の多い敵をねらう':''}${t.heal?`｜ウェーブ中、${t.heal.join('／')}秒ごとにおうちの体力を1回復（最大20、★の評価は上がらない）`:''}${t.buff?`｜まわり${t.r}mの味方の攻撃の速さ +${t.buff.map(v=>v*100+'%').join('／')}（くま同士は重ならず、いちばん高い効果だけ）`:''}${t.stop?`｜${t.r}m以内の道に工事の柵を置き、通る敵を${t.stop.join('／')}秒止める（1体につき1回、イノシシは半分）`:''}${t.unlock?`｜<b>プレイヤーLv${t.unlock}で解放</b>`:''}</small></div></div>`).join('')).join('');
 for(const c of $('helpU').querySelectorAll('canvas')) drawUnit(c.getContext('2d'),c.dataset.u,44,40,30,0);
 $('helpE').innerHTML=Object.entries(EN).map(([k,e])=>`<div class="hl"><canvas width="88" height="66" data-e="${k}"></canvas><div><b>${e.n}</b><br>${ENd[k]}<small>体力 ${e.hp}（ウェーブ1のとき）｜速さ 秒速${e.sp}m｜倒すとお金 +${e.rw}</small></div></div>`).join('');
 for(const c of $('helpE').querySelectorAll('canvas')) drawEnemy({t:c.dataset.e},{x:{crow:40,tanu:46,boar:42}[c.dataset.e],y:{crow:38,tanu:42,boar:36}[c.dataset.e]},0,c.getContext('2d'),{crow:24,tanu:26,boar:21}[c.dataset.e]);
@@ -1189,16 +1207,16 @@ function step(dt){
   // モグラの柵：柵のところを通る敵を一度だけ止める（イノシシは半分の時間）
   for(const t of towers){ if(!t.bars) continue; const dur=TW.mol.stop[t.lv-1];
     for(const b of t.bars) for(const e of enemies){ if(e.ri!==b.ri||e.dead||Math.abs(e.d-b.dm)>12) continue; e.barSeen=e.barSeen||new Set(); if(e.barSeen.has(t)) continue;
-      e.barSeen.add(t); e.stop=Math.max(e.stop||0,dur*(e.t==='boar'?.5:1)); t.fire=.3; const q=posOn(e.ri,e.d); burst(q.x,q.y,6,['#ff8a1f','#fff','#ffd23f'],U*5,.35,U*.3); if(e.t==='boar') floatTxt(q.x,q.y-3*U,'通行止め！','#ffd23f'); } }
+      e.barSeen.add(t); t.stopN=(t.stopN||0)+1; stopTotal++; e.stop=Math.max(e.stop||0,dur*(e.t==='boar'?.5:1)); t.fire=.3; const q=posOn(e.ri,e.d); burst(q.x,q.y,6,['#ff8a1f','#fff','#ffd23f'],U*5,.35,U*.3); if(e.t==='boar') floatTxt(q.x,q.y-3*U,'通行止め！','#ffd23f'); } }
   // うさぎ看護師：ウェーブ中、決まった秒数ごとに体力を1回復（20まで）
   if(waveOn) for(const t of towers){ if(t.k!=='rab') continue; t.hc=(t.hc??TW.rab.heal[t.lv-1])-dt; if(t.hc>0) continue; t.hc=TW.rab.heal[t.lv-1];
-    if(lives<20){ lives++; healed++; t.fire=.5; burst(homePx.x,homePx.y-2*U,8,['#ff4d6d','#ff8fab','#fff'],U*5,.6,U*.35,-U*3); floatTxt(homePx.x,homePx.y-5*U,'+1 ❤','#ff8fab'); floatTxt(t.x,t.y-3.4*U,'❤','#ff4d6d'); SFX.heal(); ui(); } }
+    if(lives<20){ lives++; healed++; t.healN=(t.healN||0)+1; t.fire=.5; burst(homePx.x,homePx.y-2*U,8,['#ff4d6d','#ff8fab','#fff'],U*5,.6,U*.35,-U*3); floatTxt(homePx.x,homePx.y-5*U,'+1 ❤','#ff8fab'); floatTxt(t.x,t.y-3.4*U,'❤','#ff4d6d'); SFX.heal(); ui(); } }
   for(const e of enemies){ e.slow-=dt; if(e.stop>0){ e.stop-=dt; continue; } e.d+=e.sp*(e.slow>0?.5:1)*dt;
     if(e.d>=R[e.ri].lenM){ e.dead=true; lives--; hurtTotal++; waveHurt=true; hurtFx=.5; SFX.hurt(); buzz(70); floatTxt(homePx.x,homePx.y-5*U,'-1','#ff5a4a',Math.max(18,2.4*U)); ui(); if(lives<=0) return end(false); } }
   // くま料理人：まわりの味方の攻撃を速くする（くまが何頭いても、いちばん高い効果だけ）
   for(const t of towers) t.buff=0;
-  for(const b of towers){ if(b.k!=='bea') continue; const v=TW.bea.buff[b.lv-1];
-    for(const t of towers){ if(TW[t.k].support) continue; if(Math.hypot(t.x-b.x,t.y-b.y)<=b.r*K&&v>t.buff) t.buff=v; }
+  for(const b of towers){ if(b.k!=='bea') continue; const v=TW.bea.buff[b.lv-1]; b.tgt=0;
+    for(const t of towers){ if(TW[t.k].support) continue; if(Math.hypot(t.x-b.x,t.y-b.y)<=b.r*K){ b.tgt++; if(v>t.buff) t.buff=v; } }
     b.nt=(b.nt??0)-dt; if(waveOn&&b.nt<=0){ b.nt=1.8; b.fire=.35; let n=0; for(const t of towers) if(!TW[t.k].support&&Math.hypot(t.x-b.x,t.y-b.y)<=b.r*K&&n++<4) floatTxt(t.x+(Math.random()-.5)*2*U,t.y-3.2*U,['♪','🍙','♪','🍳'][n%4],'#fff',Math.max(13,1.6*U)); } }
   for(const t of towers){ t.cd-=dt; t.fire-=dt; if(TW[t.k].support||t.cd>0) continue;
     const strong=TW[t.k].strong; let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*K){ const v=strong?e.hp:e.d/R[e.ri].lenM; if(v>bd){ bd=v; best=e; } } }   // ふくろうはいちばん体力の多い敵をねらう
@@ -1221,6 +1239,8 @@ function end(win){
   $('ovT').textContent=mode==='endless'?`エンドレス：ウェーブ${Math.max(0,endWaves)}までクリア！`:win?'おうちを守りきった！':'おうちまで来られてしまった…';
   $('ovP').textContent=mode==='endless'?`ウェーブ${wave}で力つきました。倒した敵 ${towers.reduce((a,t)=>a+t.kills,0)+soldKills}体。`:win?`全${WAVES}ウェーブクリア！ 評価 ★${star}　おうちの体力 ${lives}、ユニット ${towers.length}体。`+`　受けたダメージ ${hurtTotal}${healed?`（回復 ${healed}）`:''}`+(star<3?`（${star===1?'ダメージ6以下で★2、':''}一度もダメージを受けずに守りきると★3）`:''):`ウェーブ${wave}で力つきました。置き場所を変えてもう一度！`;
   $('ov').hidden=false;
+  { const bt=towers.filter(t=>t.k==='bea').reduce((a,t)=>a+(t.tgt||0),0), sup=[healed?`看護師の回復 ${healed}回`:'',stopTotal?`モグラの足止め ${stopTotal}体`:'',bt?`くまの支援 ${bt}体`:''].filter(Boolean);
+    if(sup.length) $('ovP').textContent+=`　［支援：${sup.join('、')}］`; }
   $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
   // 市区町村名がまだ分からないときは、少しだけ待ってから記録する
   Promise.race([regionP||Promise.resolve(null),new Promise(r=>setTimeout(r,3000))]).then(()=>record(win,star));
@@ -1257,13 +1277,17 @@ function draw(t){
   // 置く前の見本（パソコンはマウスの位置、スマホは1回目にタップした位置）
   const pv=pending||mouse;
   if(moving){
-    if(pv){ const ok=canPlace(pv,moving); ring(pv.x,pv.y,moving.r*K,ok?'#ff5a1f':'#888888'); if(ok){ cx.globalAlpha=.55; drawUnit(cx,moving.k,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
+    if(pv){ const ok=canPlace(pv,moving); ring(pv.x,pv.y,moving.r*K,ok?'#ff5a1f':'#888888'); if(ok&&moving.k==='mol') barPreview(pv.x,pv.y,moving.r,moving.lv); if(ok){ cx.globalAlpha=.55; drawUnit(cx,moving.k,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
     else ring(moving.x,moving.y,moving.r*K,'#ff5a1f');
   }
   else if(sel) ring(sel.x,sel.y,sel.r*K,'#ff5a1f');
-  else if(pv&&!over){ const T=TW[pick]; const ok=canPlace(pv)&&money>=T.cost; ring(pv.x,pv.y,T.r*K,ok?'#ff5a1f':'#888888'); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
+  else if(pv&&!over){ const T=TW[pick]; const ok=canPlace(pv)&&money>=T.cost; ring(pv.x,pv.y,T.r*K,ok?'#ff5a1f':'#888888'); if(ok&&pick==='mol') barPreview(pv.x,pv.y,T.r,1); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
   if(pending){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.setLineDash([4,4]); cx.beginPath(); cx.arc(pending.x,pending.y,3.4*U*SZ,0,7); cx.stroke(); cx.setLineDash([]); }
   if(tapFx){ const age=(performance.now()-tapFx.t)/1000; if(age>.6) tapFx=null; else { cx.globalAlpha=1-age/.6; cx.strokeStyle=tapFx.ok?'#3ccf5a':'#ff4a3a'; cx.lineWidth=3; cx.beginPath(); cx.arc(tapFx.x,tapFx.y,(2+age*6)*U,0,7); cx.stroke(); if(!tapFx.ok){ const k=1.2*U; cx.beginPath(); cx.moveTo(tapFx.x-k,tapFx.y-k); cx.lineTo(tapFx.x+k,tapFx.y+k); cx.moveTo(tapFx.x+k,tapFx.y-k); cx.lineTo(tapFx.x-k,tapFx.y+k); cx.stroke(); } cx.globalAlpha=1; } }
+  // 支援ユニットの実績（ユニットの下に小さく出す）
+  cx.font=`800 ${Math.max(10,1.25*U)}px "M PLUS Rounded 1c",sans-serif`; cx.textAlign='center'; cx.textBaseline='middle';
+  for(const t of towers){ const T=TW[t.k]; if(!T.support||t===moving) continue; const txt=T.heal?`❤${t.healN||0}`:T.buff?`🍳${t.tgt||0}`:`🚧${t.stopN||0}`;
+    const w=cx.measureText(txt).width+8, y=t.y+3.6*U*SZ; cx.fillStyle='#14213dcc'; cx.beginPath(); cx.roundRect(t.x-w/2,y-1.25*U*.7-2,w,1.25*U*1.4+4,5); cx.fill(); cx.fillStyle='#fff'; cx.fillText(txt,t.x,y+1); }
   // モグラの柵
   for(const t of towers) if(t.bars&&t!==moving) for(const b of t.bars){ const q=posOn(b.ri,b.dm); drawBar(q.x,q.y,t.lv); }
   // くまの支援範囲（選んでいるとき）とバフ中のしるし
