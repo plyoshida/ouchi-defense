@@ -58,8 +58,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* ===== 名産品・おみやげ図鑑 ===== */
 .gift{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-top:8px}
 .gift p{margin:0 0 3px} .giftMsg{font-weight:800;color:var(--acc);font-size:13px} .giftImg{flex:0 0 64px}
+.zkHead{position:sticky;top:-24px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;height:56px;margin:-24px -24px 4px;padding:6px 10px 6px 24px;background:var(--paper);border-radius:16px 16px 0 0;box-shadow:0 4px 8px -6px #0004}
+.zkHead h2{margin:0} .zkClose{flex:0 0 auto;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:26px;line-height:1;background:var(--ink);color:#fff}
 .zkTop{margin:0 0 4px} .zkBar{height:12px;background:#eee6d3;border-radius:6px;overflow:hidden;margin:0 0 10px} .zkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b01e,#ff5a1f);transition:width 1s ease-out}
-.zkDet{position:sticky;top:0;z-index:2;box-shadow:0 4px 10px -6px #0005;display:flex;gap:10px;align-items:center;background:#fff4d6;border-radius:12px;padding:8px 10px;margin:0 0 10px;min-height:104px} .zkDet p{margin:0 0 4px;font-size:13px} .zkDet canvas{flex:0 0 auto}
+.zkDet{position:sticky;top:32px;z-index:2;box-shadow:0 4px 10px -6px #0005;display:flex;gap:10px;align-items:center;background:#fff4d6;border-radius:12px;padding:8px 10px;margin:0 0 10px;min-height:104px} .zkDet p{margin:0 0 4px;font-size:13px} .zkDet canvas{flex:0 0 auto}
 .zkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:0 0 10px}
 .zkCard{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:4px 2px;min-height:44px;font-weight:500;font-size:11px;line-height:1.2}
 .zkCard b{font-size:12px} .zkCard small{display:block;color:#6b6457;font-size:10px} .zkCard.lock{background:#f1ede4} .zkCard.lock b{color:#8f96a3}
@@ -146,7 +148,7 @@ body{touch-action:manipulation}
  h1{font-size:12px;line-height:1.3} h1 br,h1 small{display:none}
  .helpBtn{min-height:44px;font-size:11px;padding:2px 4px}
  .hrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
- .zkDet{min-height:80px} .sBox h2{font-size:18px} .sImg canvas{width:110px!important;height:110px!important}
+ .zkDet{min-height:80px;top:38px} .zkHead{top:-12px;height:50px;margin:-12px -14px 4px;padding:3px 6px 3px 14px} .zkHead h2{font-size:18px} .sBox h2{font-size:18px} .sImg canvas{width:110px!important;height:110px!important}
  .plv{font-size:11px;padding:3px 6px;gap:5px} .plv small{font-size:10px}
  .tw{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .tw button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:2px;gap:0;font-size:11px;min-height:44px;line-height:1.25}
@@ -213,7 +215,7 @@ body{touch-action:manipulation}
   </div>
   <div class="ov" id="zk" hidden>
     <div class="box help" role="dialog" aria-label="おみやげ図鑑">
-      <h2>おみやげ図鑑</h2>
+      <div class="zkHead"><h2>おみやげ図鑑</h2><button type="button" class="zkClose" id="zkX2" aria-label="図鑑を閉じる">×</button></div>
       <p class="zkTop">集めた名産品 <b id="zkCount"></b></p>
       <div class="zkBar"><i id="zkBar"></i></div>
       <div class="zkDet" id="zkDet"></div>
@@ -1115,10 +1117,10 @@ async function lookupRegion(ll){
 const regKey=r=>r?`${r.pref}${r.name}`:'地域不明';
 const regLabel=r=>r?`${r.name}${r.pref?`（${r.pref}）`:''}`:'地域不明';
 // ゲームの結果を記録し、経験値を足す
-function record(win,star){
-  const clearedWaves = Math.max(0,endWaves);
-  if(devPlay){ $('ovX').hidden=false; $('ovX').innerHTML='<p><b>開発用のお金を使ったゲームなので、記録と経験値には入りません。</b></p>'; return; }
-  const kills=towers.reduce((a,t)=>a+t.kills,0)+soldKills;
+// S：ゲームが終わった時点で確定した結果（次のゲームの状態には左右されない）
+function record(S){
+  const {win,star,mode,cleared:clearedWaves,kills}=S, region=S.region;
+  if(S.dev){ $('ovX').hidden=false; $('ovX').innerHTML='<p><b>開発用のお金を使ったゲームなので、記録・経験値・名産品には入りません。</b></p>'; return; }
   let xp=kills+Math.min(clearedWaves,WAVES)*8+Math.max(0,clearedWaves-WAVES)*12+(win?60+star*20:0);
   const before=lvInfo(PL.xp); PL.xp+=xp; const after=lvInfo(PL.xp);
   const key=regKey(region), R0=PL.regions[key]||{label:regLabel(region),plays:0,clears:0,bestStar:0,bestWave:0,bestEndless:0};
@@ -1141,9 +1143,11 @@ function record(win,star){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b=$('ovX').querySelector('.bar i'); if(b) b.style.width=(after.cur/after.need*100)+'%'; }));
   if(after.lv>before.lv){ setTimeout(()=>{ SFX.combo(12); buzz([40,30,40]); },900); }
   plvUI(); modeUI();
-  if(win&&mode!=='endless') giveSouvenir();   // 名産品は、ふつうモードで全10ウェーブクリアしたときだけ
+  if(win&&mode!=='endless') giveSouvenir(region);   // 名産品は、ふつうモードで全10ウェーブクリアしたときだけ
 }
-let soldKills=0, endWaves=0, devPlay=false;   // devPlay：開発用のお金を使ったゲーム
+let soldKills=0, endWaves=0, devPlay=false, recording=false;
+// 結果画面のボタンを、記録中は押せないようにする
+function lockOv(on){ for(const [id,t] of [['again','同じ場所でもう一度'],['change','場所を選び直す']]){ $(id).disabled=on; $(id).textContent=on?'記録中…':t; } }   // devPlay：開発用のお金を使ったゲーム
 // 記録の画面
 function openRec(){
   const L=lvInfo(PL.xp), T=PL.total, d=t=>{ const x=new Date(t); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`; };
@@ -1296,7 +1300,7 @@ function drawSouv(c,art,x,y,s,locked){
 function souvCanvas(it,px,locked){ const cv2=document.createElement('canvas'), d=devicePixelRatio||1; cv2.width=cv2.height=px*d; cv2.style.width=cv2.style.height=px+'px'; const g=cv2.getContext('2d'); g.scale(d,d); drawSouv(g,it.art,px/2,px/2,px*.4,locked); return cv2; }
 
 // 名産品をもらう（記録のあと、通常モードで全10ウェーブクリアしたときだけ）
-function giveSouvenir(){
+function giveSouvenir(region){
   const box=document.createElement('div'); box.className='gift';
   const it=souvenirFor(region);
   if(!it){ box.innerHTML='<p><b>名産品</b>：守った場所の都道府県が分からなかったため、今回は名産品をもらえませんでした。</p>'; $('ovX').appendChild(box); return; }
@@ -1349,7 +1353,8 @@ function zkShow(id){
   d.appendChild(t);
 }
 $('zkGrid').onclick=e=>{ const b=e.target.closest('.zkCard'); if(b) zkShow(b.dataset.id); };
-$('zkGo').onclick=openZukan; $('zkX').onclick=()=>$('zk').hidden=true;
+$('zkGo').onclick=openZukan; $('zkX').onclick=$('zkX2').onclick=()=>$('zk').hidden=true;
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('zk').hidden=true; });
 $('zk').onclick=e=>{ if(e.target.id==='zk') $('zk').hidden=true; };
 
 // ===== 遊び方 =====
@@ -1464,8 +1469,8 @@ $('next').onclick=()=>{
   spawnT=0; waveHurt=false; boarSaid=false; combo=0; $('msg').textContent=wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`; ui();
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
-$('again').onclick=()=>{ $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); };
-$('change').onclick=()=>{ modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
+$('again').onclick=()=>{ if(recording) return; $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); };
+$('change').onclick=()=>{ if(recording) return; modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます</small>'; if(home) pickHome(home); reset(); ui(); };
 
 // ===== 1コマ =====
@@ -1517,8 +1522,14 @@ function end(win){
   { const bt=towers.filter(t=>t.k==='bea').reduce((a,t)=>a+(t.tgt||0),0), sup=[healed?`看護師の回復 ${healed}回`:'',stopTotal?`モグラの足止め ${stopTotal}体`:'',bt?`くまの支援 ${bt}体`:''].filter(Boolean);
     if(sup.length) $('ovP').textContent+=`　［支援：${sup.join('、')}］`; }
   $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
+  // 終わった時点の結果を確定（地域・倒した数・開発用フラグなど）。このあと何をしても変わらない
+  const S={win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,region:region};
+  const rp=regionP||Promise.resolve(region);
+  rp.then(r=>{ if(r) S.region=r; });
+  // 記録が終わるまで「もう一度」「場所を選び直す」は押せない
+  recording=true; lockOv(true);
   // 市区町村名がまだ分からないときは、少しだけ待ってから記録する
-  Promise.race([regionP||Promise.resolve(null),new Promise(r=>setTimeout(r,3000))]).then(()=>record(win,star));
+  Promise.race([rp,new Promise(r=>setTimeout(r,3000))]).then(()=>{ try{ record(S); }catch(e){ console.warn(e); $('ovX').innerHTML='<p>記録できませんでした。</p>'; } finally{ recording=false; lockOv(false); } });
   if(win){ confetti(); SFX.win(); buzz([60,40,60,40,120]); } else { confOn=false; SFX.lose(); buzz(300); }
 }
 
