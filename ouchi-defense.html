@@ -513,35 +513,47 @@ $('help').onclick=e=>{ if(e.target.id==='help') $('help').hidden=true; };
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('help').hidden=true; });
 
 // ===== チュートリアル =====
-// done() が true になると次へ進む。next:true のときは「次へ」ボタンでも進める
+// done() が true になると次へ進む。next:true のときは「次へ」ボタンでも進める。skip() が true の手順は飛ばす
+const upCost=t=>Math.round(TW[t.k].cost*.8*t.lv);
 const TUT=[
-  {el:'#srch', t:'まず、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押すか、地図をタップしてください。迷ったら「横浜駅で試す」でOKです。', done:()=>!!home},
-  {el:'#here', t:'おうちが置かれました。オレンジの丸の中で戦います。よければ「ここを守る！」を押してください。まわりの道から、敵の通り道が決まります（10秒ほど）。', done:()=>phase==='play'},
-  {el:null, t:'黄色い点線が敵の通り道、赤い「！」が敵の出てくる入口です。赤くぬられた場所にはユニットを置けません。', next:true},
-  {el:'#tw', t:'ユニットを置きましょう。いまは「ねこ警備員」が選ばれています。赤くない場所の、道の近くを選んでください。スマホは同じ場所を2回タップ、パソコンはクリックで置けます。', done:()=>towers.length>=1},
-  {el:null, t:'置けました！ お金が残っているので、もう1体置いてみましょう。入口とおうちの間の、道の曲がり角の近くがおすすめです。', done:()=>towers.length>=2, next:true},
-  {el:null, t:'置いたユニットをタップ（クリック）してみましょう。射程の円が出て、強化・動かす・取り消しができます。いまはお金が全額もどる「取り消し」になっています。', done:()=>!!sel, next:true},
-  {el:'#next', t:'準備ができたら「ウェーブ1開始」を押しましょう。ウェーブ中は、点線と赤い色が消えます。', done:()=>waveOn},
-  {el:'#spd', t:'敵が来ました！ ユニットが自動で攻撃します。敵を倒すとお金がふえます。「速さ ×2」で早送りもできます。', done:()=>!waveOn&&wave>=1},
-  {el:null, t:'ウェーブ1クリア！ ウェーブの間は、ユニットを増やしたり、強化したり、動かしたりできます。全10ウェーブ守りきれば勝ちです。くわしい説明は「遊び方」にあります。', last:true}
+  {id:'place', el:'#srch', t:'まず、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押すか、地図をタップしてください。迷ったら「横浜駅で試す」でOKです。', done:()=>!!home},
+  {id:'start', el:'#here', t:'おうちが置かれました。オレンジの丸の中で戦います。よければ「ここを守る！」を押してください。まわりの道から、敵の通り道が決まります（10秒ほど）。', done:()=>phase==='play'},
+  {id:'map', el:null, t:()=>`黄色い点線が敵の通り道、赤い「！」が敵の出てくる入口です。今回は入口が${R.length}つあります。赤くぬられた場所にはユニットを置けません。`, next:true},
+  {id:'u1', el:'#tw', t:'ユニットを置きましょう。いまは「ねこ警備員」が選ばれています。赤くない場所の、道の近くを選んでください。スマホは同じ場所を2回タップ、パソコンはクリックで置けます。', done:()=>towers.length>=1},
+  {id:'u2', el:null, t:()=>`置けました！ 敵は${R.length}つの入口から来ます。ほかの入口からの道のそばにも、もう1体置いてみましょう。道の曲がり角の近くがおすすめです。`, done:()=>towers.length>=2, next:true},
+  {id:'u3', el:null, t:'入口が3つあるので、3体目も置きましょう。まだユニットがいない入口からの道のそばに置くと、守りのすきまがなくなります。ねこ警備員なら、ちょうどお金が足ります。', done:()=>towers.length>=3, next:true, skip:()=>R.length<3||towers.length>=3},
+  {id:'tap', el:null, t:'置いたユニットをタップ（クリック）してみましょう。射程の円が出て、強化・動かす・取り消しができます。いまはお金が全額もどる「取り消し」になっています。', done:()=>!!sel, next:true},
+  {id:'wave', el:'#next', t:'準備ができたら「ウェーブ1開始」を押しましょう。ウェーブ中は、点線と赤い色が消えます。', done:()=>waveOn},
+  {id:'fight', el:'#spd', t:'敵が来ました！ ユニットが自動で攻撃します。敵を倒すとお金がふえます。「速さ ×2」で早送りもできます。', done:()=>!waveOn&&wave>=1},
+  {id:'up', el:'#up', t:()=>{ const c=Math.min(...towers.map(upCost)), n=Math.min(...Object.values(TW).map(t=>t.cost));
+      return `ウェーブ1クリア！ いまのお金は${money}です。`+(money>=c?`${money<n?'新しいユニットは買えませんが、':''}強化なら${c}でできます。置いたユニットをタップして「強化」を押してみましょう。`:`強化には${c}必要です。次のウェーブで敵を倒してお金がたまったら、ユニットをタップして「強化」を押しましょう。`); },
+    done:()=>towers.some(t=>t.lv>=2), next:true},
+  {id:'end', el:null, t:()=>(towers.some(t=>t.lv>=2)?'強化できました！ 強化すると攻撃力が1.5倍、射程も少し広がります（ユニットの下の黄色い丸が強化の回数）。':'')+'ウェーブの間は、ユニットを増やしたり、強化したり、動かしたりできます。全10ウェーブ守りきれば勝ちです。くわしい説明は「遊び方」にあります。', last:true}
 ];
 let tutI=-1;
 const tutKey='ouchi2d_tutorial_done';
 const tutSeen=()=>{ try{ return localStorage.getItem(tutKey)==='1'; }catch(e){ return false; } };
 const tutMark=()=>{ try{ localStorage.setItem(tutKey,'1'); }catch(e){} };
+const tutAt=id=>TUT.findIndex(x=>x.id===id);
 function tutShow(){
   document.querySelectorAll('.tutOn').forEach(x=>x.classList.remove('tutOn'));
+  while(tutI>=0&&tutI<TUT.length-1&&TUT[tutI].skip&&TUT[tutI].skip()) tutI++;
   if(tutI<0){ $('tut').hidden=true; return; }
   const st=TUT[tutI]; $('tut').hidden=false;
-  $('tutN').textContent=`チュートリアル ${tutI+1}/${TUT.length}`; $('tutT').textContent=st.t;
+  $('tutN').textContent=`チュートリアル ${tutI+1}/${TUT.length}`; $('tutT').textContent=typeof st.t==='function'?st.t():st.t;
   $('tutNext').hidden=!(st.next||st.last); $('tutNext').textContent=st.last?'おわる':'次へ';
   $('tutEnd').hidden=!!st.last;
-  if(st.el){ const el=document.querySelector(st.el); if(el&&!el.closest('[hidden]')){ el.classList.add('tutOn'); if(st.el==='#next'||st.el==='#spd') el.scrollIntoView({block:'nearest',behavior:'smooth'}); } }
+  tutHL(true);
+}
+// 押してほしいボタンを点滅させる（あとから出てくるボタンにも付ける）
+function tutHL(scroll){
+  const st=TUT[tutI]; if(!st||!st.el) return; const el=document.querySelector(st.el);
+  if(el&&!el.closest('[hidden]')&&!el.classList.contains('tutOn')){ el.classList.add('tutOn'); if(scroll&&(st.el==='#next'||st.el==='#spd')) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
 }
 function tutStart(){
   $('help').hidden=true;
   // いまの状態に合わせて、途中から始める
-  tutI = phase==='select' ? (home?1:0) : phase==='loading' ? 1 : waveOn ? 7 : towers.length>=1 ? 5 : 2;
+  tutI = tutAt(phase==='select' ? (home?'start':'place') : phase==='loading' ? 'start' : waveOn ? 'fight' : wave>=1 ? 'up' : towers.length>=1 ? 'tap' : 'map');
   tutShow();
 }
 const tutStop=()=>{ tutI=-1; tutMark(); tutShow(); };
@@ -549,7 +561,10 @@ $('tutGo').onclick=tutStart; $('tutGo2').onclick=tutStart;
 $('tutEnd').onclick=tutStop;
 $('tutNext').onclick=()=>{ if(TUT[tutI].last) return tutStop(); tutI++; tutShow(); };
 // 毎コマ、いまの手順が終わったかを見る
-function tutTick(){ if(tutI<0) return; const st=TUT[tutI]; if(st.done&&st.done()){ tutI++; tutShow(); } }
+let tutTxtT=0;
+function tutTick(){ if(tutI<0) return; const st=TUT[tutI]; if(st.done&&st.done()){ tutI++; tutShow(); return; } tutHL(false);
+  // お金などで文が変わる手順は、ときどき書き直す
+  const now=performance.now(); if(typeof st.t==='function'&&now-tutTxtT>500){ tutTxtT=now; $('tutT').textContent=st.t(); } }
 // はじめての人には自動で始める
 if(!tutSeen()) setTimeout(tutStart,600);
 
