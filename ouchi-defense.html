@@ -66,6 +66,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .zkCard{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:4px 2px;min-height:44px;font-weight:500;font-size:11px;line-height:1.2}
 .zkCard b{font-size:12px} .zkCard small{display:block;color:#6b6457;font-size:10px} .zkCard.lock{background:#f1ede4} .zkCard.lock b{color:#8f96a3}
 .zkCard.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff5a1f44}
+.zkCard.deco{background:#fff4d6} .zkCard.deco::after{content:'🏠';font-size:11px}
+.zkGrid .twh{grid-column:1/-1;margin:6px 0 0}
+/* 全国防衛マップ（1マスが1つの都道府県） */
+.jpMap{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(13,auto);gap:2px;margin:4px 0 4px;aspect-ratio:14/13;max-width:420px;margin-left:auto;margin-right:auto}
+.jp{min-height:0;padding:0;border-radius:4px;font-size:9px;font-weight:800;line-height:1;color:#fff;border:1px solid #0002;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jp.got{background:#f2b01e;color:var(--ink)} .jp.play{background:#ffc9a8;color:#8a3a12} .jp.none{background:#d9d5cc;color:#7a756a}
+.jp.on{outline:3px solid var(--acc);outline-offset:1px;z-index:1}
+.jpLeg{font-size:11px;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px} .jpLeg .jp{display:inline-block;width:12px;height:12px}
+.ttl{background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 .sBox{text-align:center;max-width:380px;width:100%;max-height:92vh;max-height:92svh;overflow:auto;background:radial-gradient(circle at 50% 30%,#fff6d0,#fffdf6 60%)!important}
 .sHead{font-weight:800;color:var(--acc);margin:0 0 4px!important} .sImg{display:flex;justify-content:center;animation:sPop .7s cubic-bezier(.2,1.6,.4,1) both} .sImg canvas{filter:drop-shadow(0 6px 10px #0003)}
 .sDesc{font-size:13px} .sCount{font-weight:800;margin:0 0 4px!important}
@@ -148,7 +157,7 @@ body{touch-action:manipulation}
  h1{font-size:12px;line-height:1.3} h1 br,h1 small{display:none}
  .helpBtn{min-height:44px;font-size:11px;padding:2px 4px}
  .hrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
- .zkDet{min-height:80px;top:38px} .zkHead{top:-12px;height:50px;margin:-12px -14px 4px;padding:3px 6px 3px 14px} .zkHead h2{font-size:18px} .sBox h2{font-size:18px} .sImg canvas{width:110px!important;height:110px!important}
+ .zkDet{min-height:80px;top:38px} .jpMap{max-width:300px} .zkHead{top:-12px;height:50px;margin:-12px -14px 4px;padding:3px 6px 3px 14px} .zkHead h2{font-size:18px} .sBox h2{font-size:18px} .sImg canvas{width:110px!important;height:110px!important}
  .plv{font-size:11px;padding:3px 6px;gap:5px} .plv small{font-size:10px}
  .tw{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .tw button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:2px;gap:0;font-size:11px;min-height:44px;line-height:1.25}
@@ -216,11 +225,14 @@ body{touch-action:manipulation}
   <div class="ov" id="zk" hidden>
     <div class="box help" role="dialog" aria-label="おみやげ図鑑">
       <div class="zkHead"><h2>おみやげ図鑑</h2><button type="button" class="zkClose" id="zkX2" aria-label="図鑑を閉じる">×</button></div>
-      <p class="zkTop">集めた名産品 <b id="zkCount"></b></p>
+      <p class="zkTop">集めた名産品　<b id="zkCount"></b></p>
       <div class="zkBar"><i id="zkBar"></i></div>
+      <p class="twh">全国防衛マップ</p>
+      <div class="jpMap" id="jpMap" role="group" aria-label="全国防衛マップ"></div>
+      <p class="jpLeg"><span class="jp got"></span>名産品あり <span class="jp play"></span>挑戦した <span class="jp none"></span>まだ　<small id="jpSum"></small></p>
       <div class="zkDet" id="zkDet"></div>
       <div class="zkGrid" id="zkGrid"></div>
-      <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。</small></p>
+      <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。市区町村の名産品がある街では、そちらが先にもらえます。持っている名産品は「おうちに飾る」で、戦う画面のおうちの横に3つまで飾れます。</small></p>
       <div class="row"><button class="acc" id="zkX">閉じる</button></div>
     </div>
   </div>
@@ -293,6 +305,10 @@ body{touch-action:manipulation}
         <li>同じ名産品をもう一度もらっても、図鑑の数はふえません。負けたとき、エンドレスモード、開発用のお金を使ったゲームではもらえません。</li>
         <li>守った場所の都道府県が分からないときは、まちがった名産品をわたさないよう、もらえません。</li>
         <li>名産品はゲームの中だけのアイテムです。強さは変わりません。</li>
+        <li><b>まちの名産品</b>：横浜市・鎌倉市・小田原市・函館市など、いくつかの市区町村には、その街だけの名産品があります。その街では、まちの名産品を先にもらえ、持っているときは都道府県の名産品がもらえます。</li>
+        <li><b>全国防衛マップ</b>：図鑑の上の地図で、名産品をもらった都道府県が金色、挑戦したけれどまだの都道府県がうすいオレンジになります。マスを押すと、その名産品の説明が出ます。</li>
+        <li><b>称号</b>：同じ都道府県の市区町村を1つ・3つ・5つ守りきると「○○の見張り番」「○○の守護者」「○○の英雄」になります。名産品を集めたり、地方の名産品をそろえたりしてももらえます。「記録」で確認でき、いちばん新しい称号がレベルの横に出ます。</li>
+        <li><b>おうちの飾り</b>：図鑑で名産品を選んで「おうちに飾る」を押すと、戦う画面のおうちの横に3つまで飾れます（強さは変わりません）。</li>
       </ul>
       <h3>ボーナスとコンボ</h3>
       <ul>
@@ -1099,7 +1115,7 @@ const needXP=l=>100+50*(l-1);                       // そのレベルから次�
 function lvInfo(xp){ let l=1, r=xp; while(r>=needXP(l)){ r-=needXP(l); l++; } return {lv:l, cur:r, need:needXP(l)}; }
 const UNLOCK_MODE=2;                                // エンドレスが使えるレベル
 const unlocked=k=>!TW[k].unlock||lvInfo(PL.xp).lv>=TW[k].unlock;
-function plvUI(){ const L=lvInfo(PL.xp); $('plv').innerHTML=`プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small>`; }
+function plvUI(){ const L=lvInfo(PL.xp), tt=(()=>{ try{ return curTitle(); }catch(e){ return null; } })(); $('plv').innerHTML=`${tt?`<span class="ttl">🏅${esc(tt)}</span>`:''}プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small>`; }
 // モード（ふつう／エンドレス）
 let mode='normal';
 const modeUI=()=>{ const ok=lvInfo(PL.xp).lv>=UNLOCK_MODE; if(!ok) mode='normal'; $('mode').textContent= ok?`モード：${mode==='endless'?'エンドレス':'ふつう（10ウェーブ）'}`:`🔒エンドレスはLv${UNLOCK_MODE}から`; $('mode').disabled=!ok; };
@@ -1131,7 +1147,7 @@ function record(S){
   const before=lvInfo(PL.xp); PL.xp+=xp; const after=lvInfo(PL.xp);
   const key=regKey(region), R0=PL.regions[key]||{label:regLabel(region),plays:0,clears:0,bestStar:0,bestWave:0,bestEndless:0};
   const news=[];
-  R0.plays++; R0.last=Date.now();
+  R0.plays++; R0.last=Date.now(); if(region&&region.pref) R0.pref=region.pref;
   if(mode==='endless'){ if(clearedWaves>R0.bestEndless){ if(R0.bestEndless) news.push(`${R0.label}のエンドレス新記録！`); R0.bestEndless=clearedWaves; } if(clearedWaves>PL.total.bestEndless){ PL.total.bestEndless=clearedWaves; } }
   else { if(win){ R0.clears++; if(star>R0.bestStar){ if(R0.bestStar) news.push(`${R0.label}の評価が★${star}に！`); R0.bestStar=star; } } if(clearedWaves>R0.bestWave) R0.bestWave=clearedWaves; }
   if(R0.plays===1) news.push(win?`${R0.label}を初めて守りきりました`:`${R0.label}に初めて挑戦しました`);
@@ -1150,10 +1166,17 @@ function record(S){
   if(after.lv>before.lv){ setTimeout(()=>{ SFX.combo(12); buzz([40,30,40]); },900); }
   plvUI(); modeUI();
   if(win&&mode!=='endless') giveSouvenir(region);   // 名産品は、ふつうモードで全10ウェーブクリアしたときだけ
+  const nt=checkTitles(); if(nt.length){ const p=document.createElement('p'); p.className='new'; p.textContent=`🏅 称号「${nt.join('」「')}」を手に入れました！`; $('ovX').appendChild(p); }
+  plvUI();
 }
 let soldKills=0, endWaves=0, devPlay=false, recording=false;
 // 結果画面のボタンを、記録中は押せないようにする
 function lockOv(on){ for(const [id,t] of [['again','同じ場所でもう一度'],['change','場所を選び直す']]){ $(id).disabled=on; $(id).textContent=on?'記録中…':t; } }   // devPlay：開発用のお金を使ったゲーム
+// 記録の画面：称号（手に入れたもの・近いもの）
+function titleHTML(){ const T=PL.titles||{}, L=titleList(), got=L.filter(t=>T[t.id]), st=prefStats();
+  const near=L.filter(t=>!T[t.id]&&(t.kind!=='pref'||((st[t.pref]||{}).played>0&&t.need===[1,3,5].find(n=>n>((st[t.pref]||{}).cleared||0)))));
+  return `<h3>称号（${got.length}）</h3>`+(got.length?`<div class="ul">${got.map(t=>`<div>🏅 ${esc(t.name)}</div>`).join('')}</div>`:'<p>まだありません。</p>')+
+    `<p><small>次にねらえる称号</small></p><div class="ul">${near.slice(0,12).map(t=>`<div>🔒 ${esc(t.name)}：${esc(t.hint)}</div>`).join('')}</div>`; }
 // 記録の画面
 function openRec(){
   const L=lvInfo(PL.xp), T=PL.total, d=t=>{ const x=new Date(t); return `${x.getMonth()+1}/${x.getDate()} ${x.getHours()}:${String(x.getMinutes()).padStart(2,'0')}`; };
@@ -1161,7 +1184,7 @@ function openRec(){
   const ul=[[`エンドレスモード`,UNLOCK_MODE],...Object.values(TW).filter(t=>t.unlock).map(t=>[t.n,t.unlock])];
   $('recBody').innerHTML=`<div class="plv" style="margin-bottom:10px">プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small></div>`+
     `<p>遊んだ回数 ${T.plays}回｜全ウェーブクリア ${T.clears}回｜倒した敵 ${T.kills}体｜エンドレス最高 ウェーブ${T.bestEndless}</p>`+
-    `<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
+    titleHTML()+`<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
     `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>ふつう</th><th>エンドレス</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>')+
     `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
   $('devLv').value=L.lv; $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
@@ -1229,14 +1252,31 @@ const SOUV=[
  {id:'p44',pref:'大分県',name:'かぼす',kind:'くだもの',art:'kabosu',desc:'大分県が生産のほとんどをしめる、さわやかなかんきつ。'},
  {id:'p45',pref:'宮崎県',name:'マンゴー',kind:'くだもの',art:'mango',desc:'完熟して自然に落ちるまで育てる、宮崎の赤いマンゴー。'},
  {id:'p46',pref:'鹿児島県',name:'桜島大根',kind:'食べ物',art:'daikon',desc:'桜島で作られる、世界一大きいといわれる丸い大根。'},
- {id:'p47',pref:'沖縄県',name:'シーサー',kind:'工芸',art:'shisa',desc:'屋根や門に置かれる、沖縄の魔よけの獅子。'}
+ {id:'p47',pref:'沖縄県',name:'シーサー',kind:'工芸',art:'shisa',desc:'屋根や門に置かれる、沖縄の魔よけの獅子。'},
+ // ↓市区町村の名産品（第6段階）。muni は市区町村名の頭の部分（「横浜市」なら横浜市の全部の区が対象）
+ {id:'m01',pref:'北海道',muni:'函館市',name:'いか',kind:'食べ物',art:'ika',desc:'函館の夏から秋の味覚。いか漁の漁火（いさりび）も有名。'},
+ {id:'m02',pref:'宮城県',muni:'仙台市',name:'牛たん焼き',kind:'食べ物',art:'gyutan',desc:'厚切りの牛たんを焼いた、仙台の名物料理。'},
+ {id:'m03',pref:'栃木県',muni:'宇都宮市',name:'餃子',kind:'食べ物',art:'gyoza',desc:'「餃子のまち」として知られる、宇都宮の名物。'},
+ {id:'m04',pref:'神奈川県',muni:'横浜市',name:'焼売（しゅうまい）',kind:'食べ物',art:'shumai',desc:'横浜の中華街や駅弁でおなじみの、ひと口サイズの点心。'},
+ {id:'m05',pref:'神奈川県',muni:'鎌倉市',name:'鎌倉彫',kind:'工芸',art:'kamakurabori',desc:'木に模様を彫り、漆をぬって仕上げる鎌倉の工芸品。'},
+ {id:'m06',pref:'神奈川県',muni:'小田原市',name:'小田原かまぼこ',kind:'食べ物',art:'kamaboko',desc:'板にのせて蒸し上げる、小田原名物のかまぼこ。'},
+ {id:'m07',pref:'静岡県',muni:'浜松市',name:'うなぎ',kind:'食べ物',art:'unagi',desc:'浜名湖の養殖で知られる、浜松名物のうなぎ。'},
+ {id:'m08',pref:'京都府',muni:'宇治市',name:'宇治抹茶',kind:'飲み物',art:'matcha',desc:'宇治は古くからのお茶の名産地。抹茶のお菓子も人気。'},
+ {id:'m09',pref:'広島県',muni:'広島市',name:'お好み焼き',kind:'食べ物',art:'okonomi',desc:'生地・キャベツ・そばなどを重ねて焼く、広島のお好み焼き。'},
+ {id:'m10',pref:'長崎県',muni:'長崎市',name:'ちゃんぽん',kind:'食べ物',art:'chanpon',desc:'野菜や魚介がたっぷり入った、長崎生まれのめん料理。'}
 ];
+const MUNIS=SOUV.filter(x=>x.muni);
+const prefShort=p=>p==='北海道'?'北海道':String(p).replace(/[都府県]$/,'');
 const PREFS=SOUV.filter(x=>!x.muni).map(x=>x.pref);
-// 地域から名産品を選ぶ。都道府県が47のどれとも一致しないときは null（まちがった名産品はわたさない）
+// 地域から名産品の候補を選ぶ。都道府県が47のどれとも一致しないときは空（まちがった名産品はわたさない）
+// 市区町村の名産品があればそれを先に。それをもう持っていれば、都道府県の名産品にする
 function souvenirFor(r){
   if(!r||!r.pref) return null;
   const pref=String(r.pref).trim(); if(!PREFS.includes(pref)) return null;
-  return SOUV.find(x=>x.pref===pref&&x.muni&&x.muni===r.name) || SOUV.find(x=>x.pref===pref&&!x.muni) || null;
+  const nm=String(r.name||'');
+  const list=[SOUV.find(x=>x.pref===pref&&x.muni&&nm.startsWith(x.muni)), SOUV.find(x=>x.pref===pref&&!x.muni)].filter(Boolean);
+  const col=PL.col||{};
+  return list.find(x=>!col[x.id]) || list[0] || null;
 }
 
 // ----- 名産品のイラスト（キャラクターと同じ、ふちどり＋かわいい顔のタッチ） -----
@@ -1296,6 +1336,16 @@ function drawSouv(c,art,x,y,s,locked){
    sarubobo:()=>{ for(const s of [-1,1]){ ell(c,s*.42,.1,.16,.3,s*.4); F('#d62b2b'); ell(c,s*.22,.6,.14,.2,s*.2); F('#d62b2b'); } ell(c,0,.25,.32,.38); F('#d62b2b'); c.beginPath(); c.moveTo(-.4,-.15); c.quadraticCurveTo(0,-1.0,.4,-.15); c.lineTo(.45,.0); c.lineTo(-.45,.0); c.closePath(); F('#2b2b2b'); ell(c,0,-.2,.32,.3); F('#d62b2b'); c.fillStyle='#ff8fab'; ell(c,-.16,-.12,.06,.04); c.fill(); ell(c,.16,-.12,.06,.04); c.fill(); },
    maneki:()=>{ ell(c,0,.3,.5,.42); F('#fbfbfb'); c.save(); c.translate(.38,-.25); c.rotate(-.2); rrect(c,-.11,-.35,.22,.45,.1); F('#fbfbfb'); c.restore(); ell(c,0,-.22,.45,.38); F('#fbfbfb'); c.beginPath(); c.moveTo(-.38,-.4); c.lineTo(-.32,-.7); c.lineTo(-.12,-.52); c.closePath(); F('#fbfbfb'); c.beginPath(); c.moveTo(.38,-.4); c.lineTo(.32,-.7); c.lineTo(.12,-.52); c.closePath(); F('#fbfbfb'); c.fillStyle='#f39a3c'; ell(c,-.22,-.35,.1,.08); c.fill(); rrect(c,-.35,.02,.7,.08,.04); F('#d62b2b'); ell(c,0,.14,.08,.08); F('#f2b01e'); rrect(c,-.2,.35,.4,.25,.1); F('#f2b01e'); face(0,-.2,.8); },
    shigaraki:()=>{ ell(c,0,.25,.52,.5); F('#8a6a4a'); ell(c,0,.3,.3,.32); F('#f1dfbf'); ell(c,0,-.35,.36,.32); F('#8a6a4a'); c.beginPath(); c.ellipse(0,-.62,.5,.14,0,0,7); F('#c9a06a'); c.beginPath(); c.moveTo(-.25,-.66); c.quadraticCurveTo(0,-.95,.25,-.66); F('#c9a06a'); c.save(); c.translate(-.55,.15); rrect(c,-.13,-.2,.26,.4,.1); F('#e8e2d0'); c.fillStyle=INK; c.font='bold .18px sans-serif'; c.restore(); face(0,-.32,.7); },
+   shumai:()=>{ for(const [a,b] of [[-.42,.18],[.42,.18],[0,-.15]]){ c.save(); c.translate(a,b); c.beginPath(); c.moveTo(-.28,-.1); c.lineTo(-.24,.32); c.quadraticCurveTo(0,.4,.24,.32); c.lineTo(.28,-.1); c.closePath(); F('#f6e3a8'); ell(c,0,-.1,.28,.1); F('#e8a0a0'); ell(c,0,-.14,.06,.05); F('#5aa13a'); c.restore(); } face(.42,.28,.45); },
+   kamakurabori:()=>{ ell(c,0,.05,.8,.62); F('#7a1f1a'); ell(c,0,.05,.62,.46); F('#9a2a22'); c.strokeStyle='#5a1410'; c.lineWidth=.04; for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; c.beginPath(); c.ellipse(Math.cos(a)*.18,.05+Math.sin(a)*.14,.15,.08,a,0,7); c.stroke(); } ell(c,0,.05,.07,.06); c.stroke(); c.strokeStyle=INK; c.lineWidth=.06; face(.0,-.32,.45); },
+   kamaboko:()=>{ rrect(c,-.85,.15,1.7,.3,.04); F('#d9b27a'); c.beginPath(); c.moveTo(-.7,.15); c.quadraticCurveTo(-.7,-.6,0,-.6); c.quadraticCurveTo(.7,-.6,.7,.15); c.closePath(); F('#ffffff'); c.save(); c.clip(); c.fillStyle='#f28ba0'; c.beginPath(); c.moveTo(-.7,.15); c.quadraticCurveTo(-.7,-.6,0,-.6); c.quadraticCurveTo(.7,-.6,.7,.15); c.lineTo(.55,.15); c.quadraticCurveTo(.55,-.45,0,-.45); c.quadraticCurveTo(-.55,-.45,-.55,.15); c.closePath(); c.fill(); c.restore(); face(0,-.08,.65); },
+   matcha:()=>{ c.beginPath(); c.moveTo(-.75,-.25); c.quadraticCurveTo(-.7,.6,0,.6); c.quadraticCurveTo(.7,.6,.75,-.25); c.closePath(); F('#4a3a2e'); ell(c,0,-.25,.75,.2); F('#6aa84f'); c.fillStyle='#a8d88a'; for(const [a,b] of [[-.3,-.28],[.1,-.22],[.35,-.3],[-.05,-.32]]){ ell(c,a,b,.08,.035); c.fill(); } face(0,.2,.6); },
+   unagi:()=>{ rrect(c,-.8,-.3,1.6,.95,.08); F('#1f1f24'); rrect(c,-.7,-.22,1.4,.76,.05); F('#fbf3e0'); for(const k of [0,1]){ rrect(c,-.62+k*.64,-.12,.6,.5,.08); F('#a8642a'); c.strokeStyle='#6a3a14'; c.lineWidth=.03; for(let i=0;i<3;i++){ c.beginPath(); c.moveTo(-.55+k*.64+i*.18,-.08); c.lineTo(-.5+k*.64+i*.18,.32); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; } c.fillStyle='#c8323a'; c.fillRect(-.8,-.3,1.6,.08); face(0,.12,.6); },
+   ika:()=>{ for(let i=0;i<6;i++){ c.beginPath(); c.moveTo(-.25+i*.1,.35); c.quadraticCurveTo(-.35+i*.14,.7,-.3+i*.12+Math.sin(i)*.08,.9); c.lineWidth=.07; c.strokeStyle=INK; c.stroke(); c.lineWidth=.04; c.strokeStyle='#f4f1e8'; c.stroke(); } c.lineWidth=.06; c.strokeStyle=INK; c.beginPath(); c.moveTo(0,-.9); c.lineTo(-.55,-.45); c.lineTo(.55,-.45); c.closePath(); F('#f4f1e8'); ell(c,0,-.05,.38,.48); F('#f4f1e8'); c.fillStyle='#e9a6b0'; ell(c,0,-.25,.18,.12); c.fill(); face(0,.12,.6); },
+   gyoza:()=>{ for(const [a,b] of [[-.45,.15],[0,0],[.45,.15]]){ c.save(); c.translate(a,b); c.beginPath(); c.moveTo(-.32,.18); c.quadraticCurveTo(0,-.5,.32,.18); c.closePath(); F('#f6e8c8'); c.fillStyle='#c98a3a'; c.fillRect(-.3,.1,.6,.09); c.strokeStyle='#d9c49a'; c.lineWidth=.03; for(const k of [-.15,0,.15]){ c.beginPath(); c.moveTo(k,-.18); c.lineTo(k+.04,-.02); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; c.restore(); } face(0,.0,.45); },
+   okonomi:()=>{ ell(c,0,.1,.85,.6); F('#c98a3a'); ell(c,0,.02,.78,.52); F('#6a3a1a'); c.strokeStyle='#fff6d0'; c.lineWidth=.05; c.beginPath(); for(let i=0;i<7;i++){ c.lineTo(-.6+i*.2,-.15+(i%2?.3:0)); } c.stroke(); c.strokeStyle=INK; c.lineWidth=.06; c.fillStyle='#4f9d2a'; for(const [a,b] of [[-.3,-.25],[.25,.25],[.45,-.1],[-.5,.15],[0,.35]]){ ell(c,a,b,.03,.03); c.fill(); } c.fillStyle='#f08a9a'; ell(c,.3,-.25,.08,.05); c.fill(); face(-.05,.08,.6); },
+   chanpon:()=>{ ell(c,0,-.05,.85,.3); F('#e8d4a8'); c.beginPath(); c.moveTo(-.85,-.05); c.quadraticCurveTo(-.8,.75,0,.75); c.quadraticCurveTo(.8,.75,.85,-.05); F('#f4f1e8'); ell(c,0,-.05,.72,.22); F('#fbf6e8'); c.fillStyle='#4f9d2a'; ell(c,-.35,-.08,.14,.06,.3); c.fill(); c.fillStyle='#ff9a6a'; c.beginPath(); c.arc(.3,-.08,.1,Math.PI*.2,Math.PI*1.6); c.lineWidth=.06; c.strokeStyle='#ff7a4a'; c.stroke(); c.strokeStyle=INK; c.fillStyle='#f2a6c0'; ell(c,0,-.12,.09,.05); c.fill(); c.fillStyle='#c8323a'; c.fillRect(-.6,.25,1.2,.06); face(0,.42,.6); },
+   gyutan:()=>{ ell(c,0,.25,.85,.32); F('#f4f1e8'); for(let i=0;i<3;i++){ c.save(); c.translate(-.4+i*.4,.05); c.rotate(-.25+i*.1); ell(c,0,0,.26,.18); F('#b06a4a'); c.strokeStyle='#6a3a24'; c.lineWidth=.04; c.beginPath(); c.moveTo(-.15,-.05); c.lineTo(.15,.05); c.moveTo(-.12,.06); c.lineTo(.1,-.06); c.stroke(); c.strokeStyle=INK; c.lineWidth=.06; c.restore(); } c.fillStyle='#4f9d2a'; ell(c,.55,.3,.05,.03); c.fill(); face(0,.28,.5); },
    shisa:()=>{ c.fillStyle='#c26a2a'; for(let i=0;i<9;i++){ const a=Math.PI*.9+i*Math.PI*.15; ell(c,Math.cos(a)*.5,-.15+Math.sin(a)*.42,.14,.14); c.fill(); c.stroke(); } ell(c,0,.35,.5,.36); F('#e08a3a'); ell(c,0,-.15,.42,.36); F('#f0a04a'); c.fillStyle='#fff'; ell(c,-.16,-.22,.1,.1); c.fill(); c.stroke(); ell(c,.16,-.22,.1,.1); c.fill(); c.stroke(); c.fillStyle=INK; ell(c,-.16,-.22,.045,.045); c.fill(); ell(c,.16,-.22,.045,.045); c.fill(); rrect(c,-.22,0,.44,.14,.06); F('#fff'); c.beginPath(); c.moveTo(-.22,.07); c.lineTo(.22,.07); c.stroke(); for(const a of [-.3,.3]){ rrect(c,a-.1,.55,.2,.18,.05); F('#e08a3a'); } }
   };
   (A[art]||A.apple)();
@@ -1315,18 +1365,19 @@ function giveSouvenir(region){
   if(isNew) PL.col[it.id]={at:Date.now(),region:regLabel(region),times:1}; else PL.col[it.id].times=(PL.col[it.id].times||1)+1;
   if(PL.plays[0]) PL.plays[0].gift=it.id;
   plSave();
-  const got=Object.keys(PL.col).length;
-  box.innerHTML=`<div class="giftImg"></div><div><p class="giftMsg">「街を守ってくれてありがとう！ お礼に名産品をプレゼントします！」</p><p><b>${it.name}</b>（${it.pref}・${esc(regLabel(region).replace(/（.*）/,''))}）${isNew?' <span class="new">NEW！</span>':'<small>（図鑑に登録ずみ）</small>'}</p><p><small>おみやげ図鑑 ${got}／${PREFS.length}</small></p></div>`;
+  const got=SOUV.filter(x=>!x.muni&&PL.col[x.id]).length, gotM=MUNIS.filter(x=>PL.col[x.id]).length;
+  box.innerHTML=`<div class="giftImg"></div><div><p class="giftMsg">「街を守ってくれてありがとう！ お礼に名産品をプレゼントします！」</p><p><b>${it.name}</b>（${it.muni?`${it.muni}の名産品`:it.pref}・${esc(regLabel(region).replace(/（.*）/,''))}）${isNew?' <span class="new">NEW！</span>':'<small>（図鑑に登録ずみ）</small>'}</p><p><small>おみやげ図鑑　都道府県 ${got}／${PREFS.length}・まち ${gotM}／${MUNIS.length}</small></p></div>`;
   box.querySelector('.giftImg').appendChild(souvCanvas(it,64,false));
   $('ovX').appendChild(box);
-  if(isNew) setTimeout(()=>newSouv(it,got),700);
+  if(isNew) setTimeout(()=>newSouv(it),700);
 }
 // 初めてもらったときの特別な演出
-function newSouv(it,got){
+function newSouv(it){
+  const muni=!!it.muni, all=muni?MUNIS.length:PREFS.length, got=(muni?MUNIS:SOUV.filter(x=>!x.muni)).filter(x=>PL.col[x.id]).length;
   const el=$('sNew'); el.querySelector('.sImg').innerHTML=''; el.querySelector('.sImg').appendChild(souvCanvas(it,150,false));
-  $('sName').textContent=it.name; $('sPref').textContent=`${it.pref}の名産品（${it.kind}）`; $('sDesc').textContent=it.desc;
-  $('sCount').textContent=`おみやげ図鑑 ${got}／${PREFS.length}`; $('sBar').style.width='0%';
-  el.hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('sBar').style.width=(got/PREFS.length*100)+'%'; }));
+  $('sName').textContent=it.name; $('sPref').textContent=`${muni?`${it.pref} ${it.muni}`:it.pref}の名産品（${it.kind}）`; $('sDesc').textContent=it.desc;
+  $('sCount').textContent=`おみやげ図鑑（${muni?'まちの名産品':'都道府県'}） ${got}／${all}`; $('sBar').style.width='0%';
+  el.hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('sBar').style.width=(got/all*100)+'%'; }));
   SFX.win(); buzz([40,30,40,30,80]);
   const cb=el.querySelector('.sBox').getBoundingClientRect(); burstDom(cb.left+cb.width/2,cb.top+cb.height*.3);
 }
@@ -1337,27 +1388,91 @@ function burstDom(x,y){ if(!Element.prototype.animate) return; for(let i=0;i<24;
 $('sClose').onclick=()=>$('sNew').hidden=true;
 $('sOpen').onclick=()=>{ $('sNew').hidden=true; openZukan(); };
 
+// ===== 称号 =====
+// 地方（全国防衛マップや「地方の守り神」の称号に使う）
+const AREAS=[['北海道・東北','北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県'],['関東','茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県'],['中部','新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県'],['近畿','三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県'],['中国・四国','鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県'],['九州・沖縄','福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県']].map(([n,l])=>[n,l.split(' ')]);
+// 地域の記録から、都道府県ごとの「守りきった市区町村の数」「遊んだ回数」を数える（古い記録は名前の（○○県）から読む）
+function prefStats(){
+  const st={}; for(const r of Object.values(PL.regions||{})){ const pf=r.pref||((String(r.label||'').match(/（(.+?)）$/)||[])[1]); if(!pf||!PREFS.includes(pf)) continue;
+    const o=st[pf]=st[pf]||{played:0,cleared:0}; o.played+=r.plays||0; if((r.clears||0)>0) o.cleared++; }
+  return st;
+}
+// 称号の一覧（条件を満たしたものが手に入る）
+function titleList(){
+  const out=[], st=prefStats(), col=PL.col||{}, nCol=Object.keys(col).length, nPref=SOUV.filter(x=>!x.muni&&col[x.id]).length;
+  for(const pf of PREFS){ const c=(st[pf]||{}).cleared||0, S=prefShort(pf);
+    out.push({id:'r1_'+pf,name:`${S}の見張り番`,ok:c>=1,hint:`${pf}で1つの市区町村を守りきる`,kind:'pref',pref:pf,need:1,have:c});
+    out.push({id:'r3_'+pf,name:`${S}の守護者`,ok:c>=3,hint:`${pf}で3つの市区町村を守りきる`,kind:'pref',pref:pf,need:3,have:c});
+    out.push({id:'r5_'+pf,name:`${S}の英雄`,ok:c>=5,hint:`${pf}で5つの市区町村を守りきる`,kind:'pref',pref:pf,need:5,have:c}); }
+  for(const [n,l] of AREAS){ const h=l.filter(pf=>{ const it=SOUV.find(x=>x.pref===pf&&!x.muni); return it&&col[it.id]; }).length;
+    out.push({id:'a_'+n,name:`${n}の守り神`,ok:h===l.length,hint:`${n}の都道府県の名産品を全部集める（${h}／${l.length}）`,kind:'area'}); }
+  for(const [k,nm] of [[5,'おみやげ集め見習い'],[15,'名産品ハンター'],[30,'名産品マスター']]) out.push({id:'c'+k,name:nm,ok:nCol>=k,hint:`名産品を${k}個集める（${nCol}／${k}）`,kind:'col'});
+  out.push({id:'call',name:'日本全国コンプリート',ok:nPref>=PREFS.length,hint:`47都道府県の名産品を全部集める（${nPref}／47）`,kind:'col'});
+  const be=(PL.total||{}).bestEndless||0;
+  for(const [k,nm] of [[15,'不屈の守り手'],[25,'伝説の守り手']]) out.push({id:'e'+k,name:nm,ok:be>=k,hint:`エンドレスでウェーブ${k}までクリア（最高${be}）`,kind:'endless'});
+  return out;
+}
+// 新しく手に入った称号を記録し、その名前を返す
+function checkTitles(){ PL.titles=PL.titles||{}; const nw=[]; for(const t of titleList()) if(t.ok&&!PL.titles[t.id]){ PL.titles[t.id]=Date.now(); nw.push(t.name); } if(nw.length) plSave(); return nw; }
+// いちばん新しい称号
+function curTitle(){ const T=PL.titles||{}, L=titleList(); let best=null,bt=0; for(const t of L) if(T[t.id]&&T[t.id]>=bt){ bt=T[t.id]; best=t.name; } return best; }
+
+// ===== 第4段階：おうちに名産品を飾る（3つまで） =====
+const DECO_MAX=3, decoImg=new Map();
+function decoToggle(id){ PL.deco=(PL.deco||[]).filter(x=>PL.col&&PL.col[x]); const i=PL.deco.indexOf(id);
+  if(i>=0) PL.deco.splice(i,1); else { if(PL.deco.length>=DECO_MAX) return false; PL.deco.push(id); } plSave(); return true; }
+// おうちの横に小さく描く（絵は大きさごとに作っておいて使い回す）
+function drawDeco(){ const ids=(PL.deco||[]).filter(x=>PL.col&&PL.col[x]).slice(0,DECO_MAX); if(!ids.length||!homePx) return;
+  const px=Math.round(Math.max(26,3.4*U)), pos=[[-4.8,1.2],[4.8,1.2],[0,4.3]];
+  ids.forEach((id,i)=>{ const it=SOUV.find(x=>x.id===id); if(!it) return; const k=id+'_'+px; let im=decoImg.get(k); if(!im){ im=souvCanvas(it,px,false); decoImg.set(k,im); }
+    const x=homePx.x+pos[i][0]*U, y=homePx.y+pos[i][1]*U; cx.fillStyle='#0004'; cx.beginPath(); cx.ellipse(x,y+px*.42,px*.4,px*.12,0,0,7); cx.fill(); cx.drawImage(im,x-px/2,y-px/2,px,px); }); }
+
 // ===== おみやげ図鑑 =====
 let zkSel=null;
+// 第2段階：全国防衛マップ（都道府県をマスで並べた、かんたんな日本地図）。[列, 行, 横の数, たての数]
+const JP={'北海道':[12,0,2,2],'青森県':[12,2],'秋田県':[11,3],'岩手県':[12,3],'山形県':[11,4],'宮城県':[12,4],'石川県':[8,5],'富山県':[9,5],'新潟県':[10,5],'福島県':[11,5],
+ '島根県':[3,6],'鳥取県':[4,6],'福井県':[7,6],'岐阜県':[8,6],'長野県':[9,6],'群馬県':[10,6],'栃木県':[11,6],'茨城県':[12,6],
+ '山口県':[2,7],'広島県':[3,7],'岡山県':[4,7],'兵庫県':[5,7],'京都府':[6,7],'滋賀県':[7,7],'愛知県':[8,7],'山梨県':[9,7],'埼玉県':[10,7],'東京都':[11,7],'千葉県':[12,7],
+ '佐賀県':[0,8],'福岡県':[1,8],'大分県':[2,8],'大阪府':[6,8],'奈良県':[7,8],'三重県':[8,8],'静岡県':[9,8],'神奈川県':[10,8],
+ '長崎県':[0,9],'熊本県':[1,9],'宮崎県':[2,9],'愛媛県':[3,9],'香川県':[4,9],'和歌山県':[6,9],'鹿児島県':[1,10],'高知県':[3,10],'徳島県':[4,10],'沖縄県':[0,12]};
+function drawJpMap(){
+  const st=prefStats(), col=PL.col||{}, m=$('jpMap'); m.innerHTML='';
+  let nGot=0,nPlay=0;
+  for(const [pf,[x,y,w=1,h=1]] of Object.entries(JP)){ const it=SOUV.find(z=>z.pref===pf&&!z.muni), got=it&&col[it.id], pl=(st[pf]||{}).played>0;
+    if(got) nGot++; else if(pl) nPlay++;
+    const b=document.createElement('button'); b.type='button'; b.className='jp '+(got?'got':pl?'play':'none'); b.dataset.id=it?it.id:'';
+    b.style.gridColumn=`${x+1} / span ${w}`; b.style.gridRow=`${y+1} / span ${h}`; b.title=pf; b.setAttribute('aria-label',`${pf}：${got?'名産品あり':pl?'挑戦した':'まだ'}`);
+    b.textContent=pf==='北海道'?'北海道':prefShort(pf).slice(0,2); m.appendChild(b); }
+  $('jpSum').textContent=`守りきった都道府県 ${nGot}／47・挑戦中 ${nPlay}・まだ ${47-nGot-nPlay}`;
+}
 function openZukan(){
   PL.col=PL.col||{};
-  const got=SOUV.filter(x=>PL.col[x.id]).length, all=SOUV.length;
-  $('zkCount').textContent=`${got}／${all}（${Math.round(got/all*100)}％）`; $('zkBar').style.width=(got/all*100)+'%';
+  const P=SOUV.filter(x=>!x.muni), got=P.filter(x=>PL.col[x.id]).length, gotM=MUNIS.filter(x=>PL.col[x.id]).length;
+  $('zkCount').textContent=`都道府県 ${got}／${P.length}（${Math.round(got/P.length*100)}％）・まち ${gotM}／${MUNIS.length}`; $('zkBar').style.width=(got/P.length*100)+'%';
+  drawJpMap();
   const g=$('zkGrid'); g.innerHTML='';
-  for(const it of SOUV){ const has=!!PL.col[it.id]; const b=document.createElement('button'); b.type='button'; b.className='zkCard'+(has?'':' lock'); b.dataset.id=it.id;
-    b.appendChild(souvCanvas(it,56,!has)); const t=document.createElement('span'); t.innerHTML=`<b>${has?it.name:'？？？'}</b><small>${it.pref}</small>`; b.appendChild(t); g.appendChild(b); }
+  const sec=(h,list)=>{ const t=document.createElement('p'); t.className='twh'; t.textContent=h; g.appendChild(t);
+    for(const it of list){ const has=!!PL.col[it.id]; const b=document.createElement('button'); b.type='button'; b.className='zkCard'+(has?'':' lock')+((PL.deco||[]).includes(it.id)?' deco':''); b.dataset.id=it.id;
+      b.appendChild(souvCanvas(it,56,!has)); const t2=document.createElement('span'); t2.innerHTML=`<b>${has?it.name:'？？？'}</b><small>${it.muni?it.muni:it.pref}</small>`; b.appendChild(t2); g.appendChild(b); } };
+  sec(`都道府県の名産品（${got}／${P.length}）`,P); sec(`まちの名産品（${gotM}／${MUNIS.length}）`,MUNIS);
   zkShow(zkSel||SOUV.find(x=>PL.col[x.id])?.id||SOUV[0].id);
   $('zk').hidden=false; $('zk').querySelector('.box').scrollTop=0;
 }
 function zkShow(id){
   zkSel=id; const it=SOUV.find(x=>x.id===id), has=PL.col&&PL.col[id];
-  for(const b of $('zkGrid').children) b.classList.toggle('on',b.dataset.id===id);
+  for(const b of $('zkGrid').querySelectorAll('.zkCard')) b.classList.toggle('on',b.dataset.id===id);
+  for(const b of $('jpMap').children) b.classList.toggle('on',b.dataset.id===id);
   const d=$('zkDet'); d.innerHTML=''; d.appendChild(souvCanvas(it,88,!has));
-  const t=document.createElement('div');
-  if(has){ const x=new Date(has.at); t.innerHTML=`<p><b>${it.name}</b> <small>${it.pref}・${it.kind}</small></p><p>${it.desc}</p><p><small>${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()} に${esc(has.region)}を守ってもらいました${has.times>1?`（${has.times}回）`:''}</small></p>`; }
-  else t.innerHTML=`<p><b>？？？</b> <small>${it.pref}</small></p><p>${it.pref}の街を、ふつうモードで全10ウェーブ守りきるともらえます。</p>`;
+  const t=document.createElement('div'), where=it.muni?`${it.pref} ${it.muni}`:it.pref;
+  if(has){ const x=new Date(has.at), dc=(PL.deco||[]).includes(id);
+    t.innerHTML=`<p><b>${it.name}</b> <small>${where}・${it.kind}</small></p><p>${it.desc}</p><p><small>${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()} に${esc(has.region)}を守ってもらいました${has.times>1?`（${has.times}回）`:''}</small></p><div class="row"><button type="button" class="${dc?'alt':'acc'}" id="decoBtn">${dc?'おうちから外す':'おうちに飾る'}（${(PL.deco||[]).filter(z=>PL.col[z]).length}／${DECO_MAX}）</button></div>`; }
+  else t.innerHTML=`<p><b>？？？</b> <small>${where}</small></p><p>${it.muni?`${it.pref}${it.muni}の街`:`${it.pref}の街`}を、ふつうモードで全10ウェーブ守りきるともらえます。${it.muni?'':'（その市区町村の名産品があるときは、そちらが先です）'}</p>`;
   d.appendChild(t);
+  const db=$('decoBtn'); if(db) db.onclick=()=>{ if(!decoToggle(id)){ db.textContent=`飾れるのは${DECO_MAX}つまでです`; setTimeout(()=>zkShow(id),1300); return; } SFX.place(); openZukanKeep(id); };
 }
+// 図鑑を開いたまま中身だけ描き直す（スクロール位置はそのまま）
+function openZukanKeep(id){ const bx=$('zk').querySelector('.box'), top=bx.scrollTop; openZukan(); zkShow(id); bx.scrollTop=top; }
+$('jpMap').onclick=e=>{ const b=e.target.closest('.jp'); if(b&&b.dataset.id) zkShow(b.dataset.id); };
 $('zkGrid').onclick=e=>{ const b=e.target.closest('.zkCard'); if(b) zkShow(b.dataset.id); };
 $('zkGo').onclick=openZukan; $('zkX').onclick=$('zkX2').onclick=()=>$('zk').hidden=true;
 addEventListener('keydown',e=>{ if(e.key==='Escape') $('zk').hidden=true; });
@@ -1585,7 +1700,7 @@ function draw(t){
   for(const t of towers) if(t.bars&&t!==moving) for(const b of t.bars){ const q=posOn(b.ri,b.dm); drawBar(q.x,q.y,t.lv); }
   // くまの支援範囲（選んでいるとき）とバフ中のしるし
   for(const t of towers) if(t.buff>0&&!TW[t.k].support){ cx.fillStyle='#ffd54f'; cx.font=`${Math.max(11,1.4*U)}px sans-serif`; cx.textAlign='center'; cx.fillText('♨',t.x+1.6*U*SZ,t.y-1.8*U*SZ); }
-  drawHome();
+  drawHome(); drawDeco();
   const items=[...towers.map(o=>({y:o.y,f:()=>{ if(o===moving) cx.globalAlpha=.35; drawUnit(cx,o.k,o.x,o.y-(o.fire>0?U*.25:0),2.4*U*SZ,t,{lv:o.lv,fire:o.fire>0}); for(let i=0;i<o.lv-1;i++){ cx.fillStyle='#f2b01e'; cx.strokeStyle='#fff'; cx.lineWidth=1.5; cx.beginPath(); cx.arc(o.x-(1.2*U-i*2.4*U)*SZ,o.y+2.9*U*SZ,.7*U*SZ,0,7); cx.fill(); cx.stroke(); } cx.globalAlpha=1; }})),
                ...enemies.map(e=>{ const p=posOn(e.ri,e.d), q=posOn(e.ri,e.d+4); if(Math.abs(q.x-p.x)>.5) e.face=q.x<p.x?-1:1; return {y:p.y,f:()=>drawEnemy(e,p,t)}; })];   // 進む向きに顔を向ける
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
