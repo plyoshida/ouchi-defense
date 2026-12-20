@@ -56,6 +56,16 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .helpBtn{min-height:44px;padding:4px 6px;font-size:13px;line-height:1.2}
 .hrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 /* ===== 名産品・おみやげ図鑑 ===== */
+.devBar{background:#fff3b0;border:2px solid var(--gold);border-radius:10px;padding:6px 10px;font-weight:800;font-size:13px}
+.devNote{background:#fff3b0;border-radius:8px;padding:4px 8px;font-weight:800}
+#chips{position:absolute;left:8px;top:8px;z-index:760;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none;max-width:60%}
+#chips span{font-size:11px;font-weight:800;line-height:1.3;padding:2px 8px;border-radius:999px;background:#fffdf6ee;border:2px solid var(--gold);box-shadow:0 2px 6px #0003;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#chips #devChip{background:#ffe066ee;border-color:#c98a00}
+#msGo small{display:block;font-size:11px;line-height:1.1;font-weight:700}
+.evCard{display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#fffdf6,#fff1c9);border:3px solid var(--gold);border-radius:14px;padding:8px 10px;margin:6px 0}
+.evTx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.evCard .evImg{flex:0 0 72px;width:72px;height:72px;display:grid;place-items:center;background:#fff;border-radius:12px}
+.evCard b.evName{font-size:16px} .evLeft{font-size:13px;margin:0} .evLeft b{font-size:22px;color:#d8452e} .evCard small{color:#5b6170} .evCard .zkBar{margin-top:2px}
 .msRes{background:#fff;border:2px dashed #4aa8ff;border-radius:12px;padding:8px 10px;margin-top:8px} .msRes p{margin:2px 0}
 .msSec{margin:14px 0 2px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
 .msLeft{font-size:12px;color:#5b6170;font-weight:700}
@@ -205,6 +215,7 @@ body{touch-action:manipulation}
     <button class="alt" id="hp1">遊び方</button>
     <button class="alt" id="mode">モード：ふつう</button>
   </div>
+  <div id="chips" aria-live="polite"><span id="devChip" hidden>🧪 開発モード</span><span id="evChip" hidden></span></div>
   <div id="sel" hidden></div>
   <div id="banner" hidden></div>
   <div id="combo" hidden></div>
@@ -223,15 +234,22 @@ body{touch-action:manipulation}
       <h2>記録</h2>
       <div id="recBody"></div>
       <div class="row"><button class="acc" id="recX">閉じる</button><button class="alt" id="recDel">記録を消す</button></div>
+      <h3>開発モード</h3>
+      <p id="devModeTxt"></p>
+      <div class="row"><button class="alt" id="devModeBtn">開発モードにする</button></div>
+      <div id="devBox" hidden>
       <h3>開発用：レベル調整</h3>
-      <p><small>キャラを試すため、プレイヤーレベルをすぐに変えられます。プレイの記録はそのまま残ります。</small></p>
+      <p><small>キャラを試すため、プレイヤーレベルをすぐに変えられます。</small></p>
       <div class="row"><select id="devLv" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 8px"></select><button class="alt" id="devSet">このレベルにする</button><button class="alt" id="dev15">Lv15（全部解放）</button></div>
       <div class="row"><button class="alt" id="devMoney">お金 +1000（ゲーム中のみ）</button></div>
-      <p><small>お金をふやしたゲームは、記録・経験値・地域別の記録に入りません。ゲーム中にレベル調整を使ったゲームは、任務・イベントに入りません。</small></p>
+      <p><small>開発モードでは、お金を足したゲームもそのまま開発用の記録に入ります。</small></p>
       <h3>開発用：日時のテスト</h3>
-      <p><small>任務やイベントの切り替えを試すための日時です（日本時間）。端末の時計は変えません。再読み込みすると元の日時に戻ります。</small></p>
+      <p><small>任務やイベントの切り替えを試すための日時です（日本時間）。端末の時計は変えません。再読み込みすると元の日時に戻ります。日時を戻して同じ日・週にしても、達成ずみの任務の報酬は二度もらえません。</small></p>
       <div class="row"><input type="datetime-local" id="devClock" style="flex:1;font:inherit;font-size:16px;min-height:44px;border:2px solid var(--ink);border-radius:10px;padding:0 8px"><button class="alt" id="devClkSet">この日時にする</button><button class="alt" id="devClkOff">元に戻す</button></div>
       <p id="devClkNow"></p>
+      <h3>開発用：報酬のテスト</h3>
+      <div class="row"><button class="alt" id="devStamp">任務スタンプ +10</button><button class="alt" id="devEvWin">開催中イベントの勝利 +1</button><button class="alt" id="devPop">演出を3つ続けて見る</button></div>
+      </div>
     </div>
   </div>
   <div class="ov" id="ms" hidden>
@@ -358,6 +376,7 @@ body{touch-action:manipulation}
 <aside>
   <h1>おうちを守れ！<br><span>まちなか</span>タワーディフェンス<small>試作 第2版</small></h1>
   <div class="hrow"><button class="alt helpBtn" id="hp2">遊び方</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="msGo">任務</button><button class="alt helpBtn" id="recGo">記録</button><button class="alt helpBtn" id="zkGo">図鑑</button></div>
+  <div class="devBar" id="devBar" hidden>🧪 開発モード中：ここでの記録は、通常の記録とは別に保存されます</div>
   <div class="plv" id="plv"></div>
   <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
   <div id="hud">
@@ -1133,11 +1152,14 @@ function supTxt(t){ const T=TW[t.k], i=t.lv-1;
   return `攻撃力 ${Math.round(t.dmg)}｜射程 ${Math.round(t.r)}m｜倒した数 ${t.kills}${t.buff?`｜くまの料理で速さ+${t.buff*100}%`:''}`; }
 
 // ===== 記録・プレイヤーレベル・地域 =====
-const SAVE_KEY='ouchi2d_save';
+// 開発モード：保存場所を通常とは別にする（通常の記録には一切書かない）。切り替えは記録画面から（再読み込みで切り替わる）
+const DEV_FLAG='ouchi2d_devmode';
+const DEVMODE=(()=>{ try{ return localStorage.getItem(DEV_FLAG)==='1'; }catch(e){ return false; } })();
+const SAVE_KEY=DEVMODE?'ouchi2d_dev_save':'ouchi2d_save';
 let PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}};   // col：おみやげ図鑑（名産品のidごとに、もらった日と市区町村名だけ。位置は保存しない）
 try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d.xp==='number') PL=Object.assign(PL,d); }catch(e){}
 // 第5段階：任務の情報（ms）と、季節・任務の記念品（ext）を足す。古い記録はそのまま残して、足りないところだけ作る
-function msFix(){ PL.ms=Object.assign({stamps:0,day:null,week:null,ev:{},evT:{},seen:[]},PL.ms||{}); PL.ext=PL.ext||{}; }
+function msFix(){ PL.ms=Object.assign({stamps:0,day:null,week:null,ev:{},evT:{},seen:[]},PL.ms||{}); PL.ms.hist=PL.ms.hist||{d:{},w:{}}; PL.ms.claimed=PL.ms.claimed||{}; PL.ext=PL.ext||{}; }
 { const old=!PL.ms; msFix(); if(old&&localStorage.getItem(SAVE_KEY)) try{ localStorage.setItem(SAVE_KEY,JSON.stringify(PL)); }catch(e){} }
 const plSave=()=>{ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(PL)); }catch(e){} };
 const needXP=l=>100+50*(l-1);                       // そのレベルから次へ必要な経験値
@@ -1160,7 +1182,7 @@ function newGame(){ game={id:++gameSeq,place,uid:Date.now().toString(36)+'-'+Mat
 function loadMuni(){ if(muniP) return muniP; muniP=new Promise(res=>{ window.GSI=window.GSI||{}; const sc=document.createElement('script'); sc.src='https://maps.gsi.go.jp/js/muni.js'; sc.onload=()=>res(window.GSI.MUNI_ARRAY||null); sc.onerror=()=>{ muniP=null; res(null); }; document.head.appendChild(sc); }); return muniP; }
 async function lookupRegion(ll){
   try{ const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${ll.lat}&lon=${ll.lng}`); const j=await r.json(); const cd=j?.results?.muniCd;
-    if(cd){ const M=await loadMuni(), row=M&&(M[cd]||M[String(parseInt(cd,10))]); if(row){ const a=row.split(','); return {pref:a[1], name:a[3].replace(/[\s　]/g,'')}; } } }catch(e){}
+    if(cd){ const M=await loadMuni(), row=M&&(M[cd]||M[String(parseInt(cd,10))]); if(row){ const a=row.split(','); return {pref:a[1], name:a[3].replace(/[\s　]/g,''), code:String(a[2]).trim()}; } /* code：国土地理院の市区町村コード（まち巡りはこれで数える） */ } }catch(e){}
   try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=12&accept-language=ja&lat=${ll.lat}&lon=${ll.lng}`); const j=await r.json(), a=j.address||{};
     const city=(a.city||a.town||a.village||a.county||'')+(a.city_district||''); if(city) return {pref:a.province||a.state||'', name:city}; }catch(e){}
   return null;
@@ -1192,7 +1214,7 @@ function record(S){
   $('ovX').innerHTML=`<p>経験値 <b>+${xp}</b>（倒した敵 ${kills}体・クリアしたウェーブ ${clearedWaves}）</p>`+
     `<p>プレイヤー Lv${after.lv}${after.lv>before.lv?' <span class="new">レベルアップ！</span>':''}</p><div class="bar"><i style="width:${(after.lv>before.lv?0:before.cur/before.need*100)}%"></i></div>`+
     (unl.length?`<p class="new">新しく使えるようになりました：${unl.join('、')}</p>`:'')+
-    news.map(t=>`<p class="new">${t}</p>`).join('')+`<p><small>地域：${R0.label}</small></p>`;
+    news.map(t=>`<p class="new">${t}</p>`).join('')+`<p><small>地域：${R0.label}</small></p>`+(DEVMODE?'<p class="devNote">🧪 開発モードの記録です（通常の記録には入りません）</p>':'');
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b=$('ovX').querySelector('.bar i'); if(b) b.style.width=(after.cur/after.need*100)+'%'; }));
   if(after.lv>before.lv){ setTimeout(()=>{ SFX.combo(12); buzz([40,30,40]); },900); }
   plvUI(); modeUI();
@@ -1220,18 +1242,18 @@ function openRec(){
     titleHTML()+`<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
     `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>ふつう</th><th>エンドレス</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>')+
     `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
-  devClkUI(); $('devLv').value=L.lv; $('recDel').textContent='記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
+  devClkUI(); devModeUI(); delete $('devModeBtn').dataset.ok; $('devLv').value=L.lv; $('recDel').textContent=DEVMODE?'開発用の記録を消す':'記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
 }
 $('recGo').onclick=openRec; $('recX').onclick=()=>$('rec').hidden=true;
 $('rec').onclick=e=>{ if(e.target.id==='rec') $('rec').hidden=true; };
-$('recDel').onclick=()=>{ if($('recDel').textContent!=='本当に消す'){ $('recDel').textContent='本当に消す'; return; }
+$('recDel').onclick=()=>{ if($('recDel').textContent!=='本当に消す'){ $('recDel').textContent='本当に消す'; return; }   // 開発モードでは開発用の記録だけを消す
   PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; msFix(); plSave(); plvUI(); modeUI(); ui(); openRec(); };
 // 開発用：レベルを直接変える（そのレベルの最初の経験値にする）
 const xpOf=l=>{ let x=0; for(let i=1;i<l;i++) x+=needXP(i); return x; };
 $('devLv').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">Lv${i+1}</option>`).join('');
-const devTo=l=>{ if(phase==='play'&&!over) devLvUsed=true; PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') ui(); openRec(); $('msg').textContent=`開発用：プレイヤーLv${l}にしました。`; };
+const devTo=l=>{ if(!DEVMODE) return; PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') ui(); openRec(); $('msg').textContent=`開発用：プレイヤーLv${l}にしました。`; };
 $('devSet').onclick=()=>devTo(+$('devLv').value); $('dev15').onclick=()=>devTo(15);
-$('devMoney').onclick=()=>{ if(phase!=='play'||over){ $('devMoney').textContent='ゲームを始めてから使えます'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1500); return; } money+=1000; devPlay=true; ui(); $('msg').textContent='開発用：お金を1000ふやしました。このゲームは記録と経験値に入りません。'; $('devMoney').textContent='+1000しました'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1200); };
+$('devMoney').onclick=()=>{ if(!DEVMODE) return; if(phase!=='play'||over){ $('devMoney').textContent='ゲームを始めてから使えます'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1500); return; } money+=1000; ui(); $('msg').textContent='開発用：お金を1000ふやしました（開発用の記録に入ります）。'; $('devMoney').textContent='+1000しました'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1200); };
 plvUI(); modeUI();
 
 // ===== 名産品コレクション（おみやげ図鑑） =====
@@ -1331,6 +1353,7 @@ const EVENTS=[
 ];
 const EV_ITEM_WINS=3, EV_TITLE_WINS=5;
 const evTitle=ev=>`${ev.name}の英雄`;
+const EV_ICON={newyear:'🎍',sakura:'🌸',kodomo:'🎏',natsu:'🏮',halloween:'🎃',harvest:'🌾',winter:'⛄'}; for(const ev of EVENTS) ev.icon=EV_ICON[ev.id]||'🎉';
 // 任務スタンプの累計で解放されるごほうび（スタンプは使ってもへらない）
 const STAMP_RW=[{n:5,item:'s_flower'},{n:15,item:'s_flag'},{n:30,item:'s_statue'},{n:50,title:'まちの人気者'},{n:100,title:'みんなの守護神',item:'s_gate'}];
 // 地域から名産品の候補を選ぶ。都道府県が47のどれとも一致しないときは空（まちがった名産品はわたさない）
@@ -1603,7 +1626,7 @@ function openZukanKeep(id){ const bx=$('zk').querySelector('.box'), top=bx.scrol
 // 日付は日本時間。テスト用の日時（devOff）は、この画面の中だけで使う（端末の時計は変えない・保存しない）
 const JST=9*3600e3, DAY=864e5;
 let devOff=0;
-function nowMs(){ return Date.now()+devOff; }
+function nowMs(){ return Date.now()+(DEVMODE?devOff:0); }   // 日時のテストは開発モードだけ
 const p2=n=>String(n).padStart(2,'0');
 const jd=ms=>new Date(ms+JST);                    // UTCの読み方で読むと日本時間になる
 const md=a=>`${a[0]}/${a[1]}`;
@@ -1627,10 +1650,15 @@ const WEEKLY=[
  {id:'w_muni',name:'まち巡りの旅',hint:'ちがう2つの市区町村で勝利（地図で場所を選ぶだけでOK）',st:'munis',need:2,stamps:3}];
 const dailyFor=key=>DAILY, weeklyFor=key=>WEEKLY;
 const msVal=(o,st)=>Array.isArray(o[st])?o[st].length:(o[st]||0);
-// 日・週が変わっていたら、その日（週）の進み具合を新しくする（スタンプとごほうびはそのまま）
-function msRoll(ms){ msFix(); const M=PL.ms, dk=dayKey(ms), wk=weekKey(ms);
-  if(!M.day||M.day.key!==dk) M.day={key:dk,plays:0,waves:0,wins:0,done:{}};
-  if(!M.week||M.week.key!==wk) M.week={key:wk,days:[],wins:0,munis:[],done:{}}; }
+// 日・週が変わっていたら、その日（週）の進み具合に切り替える（スタンプとごほうびはそのまま）
+// 前の日・週の進み具合は hist に残しておき、日付を戻したときはそれを使う（達成ずみはそのまま）
+function msRoll(ms){ msFix(); const M=PL.ms, dk=dayKey(ms), wk=weekKey(ms), H=M.hist;
+  if(!M.day||M.day.key!==dk){ if(M.day) H.d[M.day.key]=M.day; M.day=H.d[dk]||{key:dk,plays:0,waves:0,wins:0,done:{}}; delete H.d[dk]; }
+  if(!M.week||M.week.key!==wk){ if(M.week) H.w[M.week.key]=M.week; M.week=H.w[wk]||{key:wk,days:[],wins:0,munis:[],done:{}}; delete H.w[wk]; }
+  for(const [k,n] of [['d',60],['w',20]]){ const ks=Object.keys(H[k]).sort(); for(const x of ks.slice(0,Math.max(0,ks.length-n))) delete H[k][x]; } }
+// 報酬をわたした任務の記録（任務id@日付）。日付を何度動かしても、同じ日・週の同じ任務は一度だけ
+function msClaim(id,key,at){ const C=PL.ms.claimed, k=`${id}@${key}`; if(C[k]) return false; C[k]=at; const ks=Object.keys(C); if(ks.length>600){ ks.sort((a,b)=>C[a]-C[b]); for(const x of ks.slice(0,ks.length-600)) delete C[x]; } return true; }
+const cityKey=r=>r&&r.code?'c:'+String(r.code).replace(/^0+/,''):null;   // 確実に分かった市区町村だけ（コードで数えるので、名前の書き方がちがっても同じ）
 // 開催中のイベント（年をまたぐイベントは、始まった年で区別する）
 function evRange(ev,y){ const s=Date.UTC(y,ev.from[0]-1,ev.from[1])-JST, ey=ev.to[0]<ev.from[0]?y+1:y, e=Date.UTC(ey,ev.to[0]-1,ev.to[1]+1)-JST; return [s,e]; }   // e：終わりの日の次の日の0時
 function eventsAt(ms){ const y=jd(ms).getUTCFullYear(), out=[]; for(const ev of EVENTS) for(const sy of [y-1,y]){ const [s,e]=evRange(ev,sy); if(ms>=s&&ms<e) out.push({ev,key:`${ev.id}-${sy}`,year:sy,start:s,end:e}); } return out; }
@@ -1640,6 +1668,12 @@ function stampItems(at){ const nw=[]; for(const r of STAMP_RW) if(r.item&&PL.ms.
 function nextReward(){ return STAMP_RW.find(r=>PL.ms.stamps<r.n); }
 const rwName=r=>[r.item?`「${itemById(r.item).name}」`:'',r.title?`称号「${r.title}」`:''].filter(Boolean).join('・');
 
+// 季節イベントで1勝したとき（ゲームの記録と、開発用の報酬テストで使う）
+function evWin(at,lines,items){ const M=PL.ms;
+  for(const E of eventsAt(at)){ const ev=E.ev, P=M.ev[E.key]=M.ev[E.key]||{wins:0}; P.wins++;
+    lines.push(`<p>${ev.icon} ${ev.name}：勝利 ${P.wins}回${P.wins<EV_ITEM_WINS?`（あと${EV_ITEM_WINS-P.wins}回で限定装飾）`:P.wins<EV_TITLE_WINS?`（あと${EV_TITLE_WINS-P.wins}回で限定称号）`:''}</p>`);
+    if(P.wins>=EV_ITEM_WINS){ if(!PL.ext[ev.item]){ PL.ext[ev.item]={at,how:`${ev.name}（${E.year}年）`}; items.push(itemById(ev.item)); } else if(P.wins===EV_ITEM_WINS) lines.push(`<p><small>限定装飾「${itemById(ev.item).name}」はもう持っています（二重には登録しません）</small></p>`); }
+    if(P.wins>=EV_TITLE_WINS&&!M.evT[ev.id]) M.evT[ev.id]=at; } }
 // ゲームが終わったときの任務の集計（record の中から1ゲームにつき1回だけ呼ばれる）
 function msRecord(S){
   msFix(); const at=S.at||nowMs(), box=document.createElement('div'); box.className='msRes';
@@ -1648,20 +1682,18 @@ function msRecord(S){
   const lists=[[dailyFor(D.key),D,'今日'],[weeklyFor(W.key),W,'今週']], before=lists.map(([L,o])=>L.map(m=>msVal(o,m.st)));
   D.plays++; D.waves+=S.cleared; if(normWin) D.wins++;
   if(!W.days.includes(D.key)) W.days.push(D.key);
-  if(normWin){ W.wins++; const rk=S.region&&S.region.name?regKey(S.region):null; if(rk&&!W.munis.includes(rk)) W.munis.push(rk); }
+  const ck=cityKey(S.region);
+  if(normWin){ W.wins++; if(ck&&!W.munis.includes(ck)) W.munis.push(ck); }
   const lines=[], items=[]; let got=0;
   lists.forEach(([L,o,lb],li)=>L.forEach((m,mi)=>{ if(o.done[m.id]) return; const v=msVal(o,m.st);
-    if(v>=m.need){ o.done[m.id]=at; M.stamps+=m.stamps; got+=m.stamps; lines.push(`<p class="new">✅ ${lb}の任務「${m.name}」達成！ スタンプ +${m.stamps}</p>`); }
+    if(v>=m.need){ o.done[m.id]=at;
+      if(msClaim(m.id,o.key,at)){ M.stamps+=m.stamps; got+=m.stamps; lines.push(`<p class="new">✅ ${lb}の任務「${m.name}」達成！ スタンプ +${m.stamps}</p>`); }
+      else lines.push(`<p>✅ ${lb}の任務「${m.name}」は、この日（週）の報酬をもう受け取っています</p>`); }
     else if(v>before[li][mi]) lines.push(`<p>▶ ${lb}の任務「${m.name}」 ${v}／${m.need}</p>`); }));
-  if(normWin&&!(S.region&&S.region.name)&&!W.done.w_muni) lines.push('<p><small>（市区町村が分からなかったので、「まち巡りの旅」には数えませんでした）</small></p>');
+  if(normWin&&!ck&&!W.done.w_muni) lines.push('<p><small>（市区町村を確実に特定できなかったので、「まち巡りの旅」には数えませんでした）</small></p>');
   items.push(...stampItems(at));
-  // 季節イベント（ふつうモードで勝ったときだけ進む）
-  for(const E of eventsAt(at)){ const ev=E.ev;
-    if(!normWin){ lines.push(`<p><small>🎉 ${ev.name}開催中：ふつうモードで勝つと進みます</small></p>`); continue; }
-    const P=M.ev[E.key]=M.ev[E.key]||{wins:0}; P.wins++;
-    lines.push(`<p>🎉 ${ev.name}：勝利 ${P.wins}回${P.wins<EV_ITEM_WINS?`（あと${EV_ITEM_WINS-P.wins}回で限定装飾）`:P.wins<EV_TITLE_WINS?`（あと${EV_TITLE_WINS-P.wins}回で限定称号）`:''}</p>`);
-    if(P.wins>=EV_ITEM_WINS){ if(!PL.ext[ev.item]){ PL.ext[ev.item]={at,how:`${ev.name}（${E.year}年）`}; items.push(itemById(ev.item)); } else if(P.wins===EV_ITEM_WINS) lines.push(`<p><small>限定装飾「${itemById(ev.item).name}」はもう持っています（二重には登録しません）</small></p>`); }
-    if(P.wins>=EV_TITLE_WINS&&!M.evT[ev.id]) M.evT[ev.id]=at; }
+  if(normWin) evWin(at,lines,items);
+  else for(const E of eventsAt(at)) lines.push(`<p><small>${E.ev.icon} ${E.ev.name}開催中：ふつうモードで勝つと進みます</small></p>`);
   plSave();
   const nx=nextReward();
   box.innerHTML=`<p><b>任務</b>　スタンプ累計 <b>${M.stamps}個</b>${got?` <span class="new">+${got}</span>`:''}</p>`+lines.join('')+
@@ -1669,29 +1701,39 @@ function msRecord(S){
     (nx?`<p><small>次のごほうび：スタンプ${nx.n}個で${rwName(nx)}（あと${nx.n-M.stamps}個）</small></p>`:'<p><small>累計スタンプのごほうびは全部そろいました！</small></p>');
   $('ovX').appendChild(box);
   items.forEach((it,i)=>setTimeout(()=>newSouv(it),900+i*50));
+  liveUI();
 }
 
 // 任務の画面
 let msTimer=0;
 function msItemHTML(m,o){ const v=Math.min(msVal(o,m.st),m.need), dn=!!o.done[m.id];
   return `<div class="msItem${dn?' done':''}"><b>${dn?'✅':'🔸'} ${m.name}</b><span>${dn?'達成':`${v}／${m.need}`}　<small style="display:inline">スタンプ${m.stamps}</small></span><small>${m.hint}</small><div class="zkBar"><i style="width:${v/m.need*100}%"></i></div></div>`; }
+const leftBig=t=>{ t=Math.max(0,t); const d=Math.floor(t/DAY), h=Math.floor(t%DAY/3600e3), m=Math.floor(t%3600e3/60e3); return d?`<b>${d}日</b>${h}時間`:h?`<b>${h}時間</b>${m}分`:`<b>${Math.max(1,m)}分</b>`; };
+const endText=E=>{ const d=jd(E.end-1); return `${d.getUTCMonth()+1}/${d.getUTCDate()} 23:59まで`; };
 function msRender(){
   const now=nowMs(); msRoll(now); const M=PL.ms, D=M.day, W=M.week, nx=nextReward(), prev=[...STAMP_RW].reverse().find(r=>M.stamps>=r.n);
   const evs=eventsAt(now), ne=nextEvent(now);
-  $('msBody').innerHTML=(devOff?`<p class="msTest">🧪 テスト用の日時：${jstText(now)}（日本時間）</p>`:'')+
+  $('msBody').innerHTML=(DEVMODE?`<p class="msTest">🧪 開発モード${devOff?`・テスト用の日時：${jstText(now)}（日本時間）`:''}</p>`:'')+
+    `<div class="msSec"><span>季節イベント</span></div>`+
+    (evs.length?evs.map(E=>{ const P=M.ev[E.key]||{wins:0}, it=itemById(E.ev.item), hasI=owned(it.id), hasT=!!M.evT[E.ev.id];
+      return `<div class="evCard"><div class="evImg" data-img="${it.id}"></div><div class="evTx"><b class="evName">${E.ev.icon} ${E.ev.name} 開催中</b><p class="evLeft">終了まで あと${leftBig(E.end-now)}</p><small>${md(E.ev.from)}〜${endText(E)}（日本時間）・ふつうモードで勝つと進みます</small>`+
+        `<small>勝利 ${P.wins}回　${hasI?'✅':'🔒'} ${EV_ITEM_WINS}回：限定装飾「${it.name}」　${hasT?'✅':'🔒'} ${EV_TITLE_WINS}回：称号「${evTitle(E.ev)}」</small><div class="zkBar"><i style="width:${Math.min(1,P.wins/EV_TITLE_WINS)*100}%"></i></div></div></div>`; }).join('')
+      :(ne?`<div class="evCard"><div class="evImg" data-img="${ne.ev.item}"></div><div class="evTx"><b class="evName">いまは開催していません</b><p class="evLeft">次は「${ne.ev.icon} ${ne.ev.name}」</p><small>${md(ne.ev.from)}から・あと${leftText(ne.start-now)}</small></div></div>`:''))+
     `<p>毎日遊ばなくても大丈夫です。スタンプとごほうびは、ずっと消えません。</p>`+
     `<div class="msSec"><span>任務スタンプ 累計 ${M.stamps}個</span></div>`+
     (nx?`<p>次のごほうび：スタンプ${nx.n}個で${rwName(nx)}（あと${nx.n-M.stamps}個）</p><div class="zkBar"><i style="width:${(M.stamps-(prev?prev.n:0))/(nx.n-(prev?prev.n:0))*100}%"></i></div>`:'<p>累計スタンプのごほうびは全部そろいました！</p>')+
     `<div class="rwList">${STAMP_RW.map(r=>`<div>${M.stamps>=r.n?'✅':'🔒'} ${r.n}個：${rwName(r)}</div>`).join('')}</div>`+
     `<div class="msSec"><span>今日の任務</span><span class="msLeft">切り替えまで あと${leftText(dayStart(now)+DAY-now)}</span></div>`+dailyFor(D.key).map(m=>msItemHTML(m,D)).join('')+
     `<div class="msSec"><span>今週の任務</span><span class="msLeft">月曜0時に切り替え・あと${leftText(weekStart(now)+7*DAY-now)}</span></div>`+weeklyFor(W.key).map(m=>msItemHTML(m,W)).join('')+
-    `<div class="msSec"><span>季節イベント</span></div>`+
-    (evs.length?evs.map(E=>{ const P=M.ev[E.key]||{wins:0}, it=itemById(E.ev.item), hasI=owned(it.id), hasT=!!M.evT[E.ev.id];
-      return `<div class="msItem${hasI&&hasT?' done':''}"><b>🎉 ${E.ev.name}</b><span class="msLeft">終了まで あと${leftText(E.end-now)}</span><small>期間：${md(E.ev.from)}〜${md(E.ev.to)}（日本時間）。ふつうモードで勝つと進みます。</small>`+
-        `<small>勝利 ${P.wins}回　${hasI?'✅':'🔒'} ${EV_ITEM_WINS}回：限定装飾「${it.name}」　${hasT?'✅':'🔒'} ${EV_TITLE_WINS}回：称号「${evTitle(E.ev)}」</small><div class="zkBar"><i style="width:${Math.min(1,P.wins/EV_TITLE_WINS)*100}%"></i></div></div>`; }).join('')
-      :`<p>いま開催中のイベントはありません。${ne?`次は「${ne.ev.name}」（${md(ne.ev.from)}から・あと${leftText(ne.start-now)}）です。`:''}</p>`)+
-    `<p><small>任務・イベントは、ゲームが最後まで終わった時刻（日本時間）で数えます。ゲームの途中で再読み込み・中断したときは数えません。開発用のお金やレベル調整を使ったゲームも数えません。</small></p>`;
+    `<p><small>任務・イベントは、ゲームが最後まで終わった時刻（日本時間）で数えます。ゲームの途中で再読み込み・中断したときは数えません。「まち巡りの旅」は、市区町村を確実に特定できたときだけ数えます。</small></p>`;
+  for(const el of $('msBody').querySelectorAll('[data-img]')){ const it=itemById(el.dataset.img); if(it) el.appendChild(souvCanvas(it,64,false)); }
+  liveUI();
 }
+// ④ 任務ボタンに今日の達成数　⑤ 地図の左上に、開催中のイベントと開発モードを小さく出す
+function liveUI(){ try{ const now=nowMs(); msRoll(now); const D=PL.ms.day, L=dailyFor(D.key), n=L.filter(m=>D.done[m.id]).length;
+  $('msGo').innerHTML=`任務<small>今日 ${n}/${L.length}</small>`; $('msGo').setAttribute('aria-label',`任務（今日の任務 ${n}／${L.length} 達成）`);
+  const E=eventsAt(now)[0], c=$('evChip'); c.hidden=!E; if(E){ const t=E.end-now, d=Math.floor(t/DAY); c.textContent=`${E.ev.icon} ${E.ev.name} 開催中・あと${d?d+'日':leftText(t)}`; }
+  $('devChip').hidden=!DEVMODE; $('devBar').hidden=!DEVMODE; }catch(e){ console.warn(e); } }
 function openMs(){ msRender(); $('ms').hidden=false; $('ms').querySelector('.box').scrollTop=0; clearInterval(msTimer); msTimer=setInterval(()=>{ if($('ms').hidden) return clearInterval(msTimer); msRender(); },30000); }
 const closeMs=()=>{ $('ms').hidden=true; clearInterval(msTimer); };
 $('msGo').onclick=openMs; $('msX').onclick=$('msX2').onclick=closeMs;
@@ -1699,8 +1741,19 @@ $('ms').onclick=e=>{ if(e.target.id==='ms') closeMs(); };
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('ms').hidden) closeMs(); });
 // 開発用：日時のテスト
 const devClkUI=()=>{ const d=jd(nowMs()); $('devClock').value=`${d.getUTCFullYear()}-${p2(d.getUTCMonth()+1)}-${p2(d.getUTCDate())}T${p2(d.getUTCHours())}:${p2(d.getUTCMinutes())}`; $('devClkNow').innerHTML=`<small>いまの判定用の日時：${jstText(nowMs())}（日本時間）${devOff?'　🧪テスト中':''}</small>`; };
-$('devClkSet').onclick=()=>{ const m=String($('devClock').value).match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if(!m) return; devOff=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-JST-Date.now(); devClkUI(); $('msg').textContent=`開発用：任務・イベントの日時を ${jstText(nowMs())} にしました（再読み込みで元に戻ります）。`; };
+$('devClkSet').onclick=()=>{ if(!DEVMODE) return; const m=String($('devClock').value).match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/); if(!m) return; devOff=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-JST-Date.now(); devClkUI(); $('msg').textContent=`開発用：任務・イベントの日時を ${jstText(nowMs())} にしました（再読み込みで元に戻ります）。`; };
 $('devClkOff').onclick=()=>{ devOff=0; devClkUI(); $('msg').textContent='開発用：任務・イベントの日時を元に戻しました。'; };
+// ① 開発モードの切り替え（どちらの記録も消さない）
+const devModeUI=()=>{ $('devBox').hidden=!DEVMODE; $('devModeBtn').textContent=DEVMODE?'通常モードにもどす':'開発モードにする';
+  $('devModeTxt').innerHTML=DEVMODE?'<b>🧪 いまは開発モードです。</b>レベル調整・お金・日時・報酬のテストは、開発用の記録にだけ入ります。通常の記録はそのまま残っています。':'<small>レベル調整やお金の追加、日時・報酬のテストは「開発モード」で使えます。開発モードの記録は通常の記録とは別に保存され、通常の経験値・名産品・称号・任務・スタンプ・イベントには入りません。</small>'; };
+$('devModeBtn').onclick=()=>{ const b=$('devModeBtn'); if(!b.dataset.ok){ b.dataset.ok='1'; b.textContent='もう一度押すと切り替えます（遊んでいる途中のゲームは終わります）'; return; }
+  try{ if(DEVMODE) localStorage.removeItem(DEV_FLAG); else localStorage.setItem(DEV_FLAG,'1'); }catch(e){} location.reload(); };
+const devGive=(items,lines)=>{ plSave(); const nt=checkTitles(); plvUI(); liveUI(); items.forEach(it=>newSouv(it)); $('msg').textContent='開発用：'+[...lines,...items.map(i=>`「${i.name}」を手に入れました`),...nt.map(t=>`称号「${t}」を手に入れました`)].join('／'); };
+$('devStamp').onclick=()=>{ if(!DEVMODE) return; msFix(); PL.ms.stamps+=10; const items=stampItems(nowMs()); $('rec').hidden=true; devGive(items,[`スタンプ累計 ${PL.ms.stamps}個`]); };
+$('devEvWin').onclick=()=>{ if(!DEVMODE) return; msFix(); const at=nowMs(); if(!eventsAt(at).length){ $('devEvWin').textContent='開催中のイベントがありません'; setTimeout(()=>$('devEvWin').textContent='開催中イベントの勝利 +1',1500); return; } const lines=[], items=[]; evWin(at,lines,items); $('rec').hidden=true; devGive(items,lines.map(x=>x.replace(/<[^>]+>/g,''))); };
+$('devPop').onclick=()=>{ if(!DEVMODE) return; $('rec').hidden=true; for(const id of ['e_winter','s_flower','p14']) newSouv(itemById(id)); };
+devModeUI(); liveUI(); setInterval(liveUI,60000);
+if(DEVMODE) document.title='【開発】'+document.title;
 // 起動時：古い記録でも条件を満たしている称号を付ける（すでに持っている称号と、その日付はそのまま）
 { const nt=checkTitles(); plvUI(); if(nt.length) $('msg').textContent=`これまでの記録から、称号「${nt.join('」「')}」を手に入れました。`; }
 $('jpMap').onclick=e=>{ const b=e.target.closest('.jp'); if(b&&b.dataset.id) zkShow(b.dataset.id); };
