@@ -105,18 +105,22 @@ body{touch-action:manipulation}
       <h3>地図の見方</h3>
       <ul>
         <li><b>黄色い点線</b>：敵の通り道です。赤い「！」のところから敵が出てきます。</li>
-        <li><b>赤くぬられた場所</b>：ユニットを置けない場所です（通り道のすぐそば、おうちのすぐそば、ほかのユニットのすぐそば）。</li>
+        <li><b>赤くぬられた場所</b>：ユニットを置けない場所です（通り道から35m以内、おうちから50m以内、ほかのユニットから65m以内）。</li>
         <li>点線と赤い色は、ウェーブの前だけ表示し、ウェーブ中は消えます。</li>
-        <li>置く前に地図の上でマウスを動かすと、射程の円とユニットの見本が出ます。<b>オレンジ</b>の円なら置けます、<b>灰色</b>なら置けません（パソコンのみ）。</li>
+        <li><b>パソコン</b>：置く前に地図の上でマウスを動かすと、射程の円とユニットの見本が出ます。クリックすると置けます。</li>
+        <li><b>スマホ</b>：1回目のタップで、射程の円とユニットの見本が出ます（白い点線の丸）。同じ場所をもう一度タップすると置けます。ちがう場所をタップすると、見本がそこへ移ります。</li>
+        <li>射程の円が<b>オレンジ</b>なら置けます、<b>灰色</b>なら置けません。置けないときは、理由が画面に出ます。</li>
         <li>置けたときは緑の輪、置けなかったときは赤い×が一瞬出ます。</li>
       </ul>
       <h3>ユニット</h3>
       <div id="helpU"></div>
       <ul>
         <li>ユニットは射程の中にいる敵のうち、いちばんおうちに近い敵をねらいます。</li>
-        <li>置いたユニットをクリックすると、射程の円が出て、強化・売る、が選べます。</li>
+        <li>置いたユニットをクリック（タップ）すると、射程の円が出て、強化・動かす・売る、が選べます。</li>
+        <li><b>動かす</b>：ウェーブの前（ウェーブとウェーブの間も）なら、「動かす」を押してから新しい場所を選ぶと移動できます。お金はかかりません。ウェーブ中は動かせません。</li>
+        <li>最初のウェーブの前は「売る」が「取り消し」になり、お金が全額もどります。</li>
         <li>強化は2回まで（レベル3が最大）。強化するたびに攻撃力が1.5倍、射程が少し（1.12倍）広がります。ユニットの下の黄色い丸が、強化した回数です。</li>
-        <li>売ると、そのユニットに使ったお金の6割が戻ります。</li>
+        <li>ウェーブ1が始まったあとに売ると、そのユニットに使ったお金の6割が戻ります。</li>
       </ul>
       <h3>敵</h3>
       <div id="helpE"></div>
@@ -127,7 +131,7 @@ body{touch-action:manipulation}
         <li><b>航空写真に切り替え／地図に切り替え</b>：地図と航空写真を切り替えます。</li>
       </ul>
       <h3>地図の動かし方</h3>
-      <p>守る場所を選ぶときは、ドラッグで移動、ホイール（スマホは2本指）や＋−ボタンで拡大・縮小できます。ゲームが始まると、地図はおうちのまわりに固定されます。</p>
+      <p>射程や距離はメートルで決まっているので、パソコンでもスマホでも同じ強さです。<br>守る場所を選ぶときは、ドラッグで移動、ホイール（スマホは2本指）や＋−ボタンで拡大・縮小できます。ゲームが始まると、地図はおうちのまわりに固定されます。</p>
       <div class="row"><button class="acc" id="helpX">閉じる</button></div>
     </div>
   </div>
@@ -160,16 +164,16 @@ const RADIUS = 600;   // おうちから何mの範囲で戦うか
 const WAVES = 10;
 const $ = id => document.getElementById(id);
 
-// ===== ユニットと敵 =====
+// ===== ユニットと敵（射程・速さ・距離はメートル、3D版と同じ数字） =====
 const TW = {
-  cat:{n:'ねこ警備員', cost:50, r:14, rn:'ふつう', dmg:12, rate:.55, d:'どんぐりを投げて1体ずつ攻撃', shot:'#8a5a2b'},
-  kap:{n:'カッパ消防士', cost:70, r:12, rn:'短め', dmg:4, rate:.4, slow:.5, d:'水をかけて敵をおそくする', shot:'#4aa8ff'},
-  han:{n:'花火職人', cost:120, r:17, rn:'長い', dmg:24, rate:1.5, splash:6.5, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'}
+  cat:{n:'ねこ警備員', cost:50, r:170, dmg:12, rate:.55, d:'どんぐりを投げて1体ずつ攻撃', shot:'#8a5a2b'},
+  kap:{n:'カッパ消防士', cost:70, r:145, dmg:4, rate:.4, slow:.5, d:'水をかけて敵をおそくする', shot:'#4aa8ff'},
+  han:{n:'花火職人', cost:120, r:210, dmg:24, rate:1.5, splash:80, d:'打ち上げ花火でまとめてドカン', shot:'#ff3d6e'}
 };
 const EN = {
-  crow:{n:'カラス', hp:30, sp:8, spn:'はやい', rw:4, s:1.5},
-  tanu:{n:'タヌキ', hp:85, sp:4.8, spn:'ふつう', rw:7, s:2},
-  boar:{n:'イノシシ', hp:330, sp:3, spn:'おそい', rw:35, s:3}
+  crow:{n:'カラス', hp:30, sp:70, rw:4, s:1.5},
+  tanu:{n:'タヌキ', hp:85, sp:42, rw:7, s:2},
+  boar:{n:'イノシシ', hp:330, sp:27, rw:35, s:3}
 };
 
 // ===== 地図 =====
@@ -288,8 +292,8 @@ function buildRoutes(data, ll){
 
 // ===== ゲーム =====
 const cv=$('cv'), cx=cv.getContext('2d');
-let W=0,H=0,U=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
-let tapFx=null, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
+let W=0,H=0,U=1,K=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
+let tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
 
 async function start(){
   if(!home) return;
@@ -307,7 +311,7 @@ async function start(){
   reset(); layout(); ui();
   setTimeout(layout,300);
 }
-function reset(){ money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; }
+function reset(){ money=150; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
 
 let zoneImg=null;
 function layout(){
@@ -318,7 +322,9 @@ function layout(){
   U=Math.max(Math.min(W,H)/100,4.6);
   if(phase!=='play') return;
   const px=p=>map.latLngToContainerPoint(p);
-  R=ROUTES.map(r=>{ const pts=r.map(px), cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1])); return {pts,cum,len:cum[cum.length-1]}; });
+  // 画面の大きさが変わっても同じ距離になるように、1mが画面の何点かを計る
+  K=px(home).distanceTo(px(L.latLng(home.lat,home.lng+100/(111320*Math.cos(home.lat*Math.PI/180)))))/100;
+  R=ROUTES.map(r=>{ const pts=r.map(px), cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1])); return {pts,cum,len:cum[cum.length-1],lenM:cum[cum.length-1]/K}; });
   homePx=px(home);
   for(const t of towers){ const p=px(t.ll); t.x=p.x; t.y=p.y; }
   // 道路を下書きしておく
@@ -331,12 +337,20 @@ function layout(){
 addEventListener('resize',layout);
 map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); });
 
-const posOn=(ri,d)=>{ const r=R[ri]; let i=1; while(i<r.cum.length-1&&r.cum[i]<d) i++; const a=r.pts[i-1], b=r.pts[i], f=Math.min(1,(d-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1)); return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}; };
+const posOn=(ri,dm)=>{ const r=R[ri], d=dm*K; let i=1; while(i<r.cum.length-1&&r.cum[i]<d) i++; const a=r.pts[i-1], b=r.pts[i], f=Math.min(1,(d-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1)); return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}; };
 const segDist=(p,a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, l=dx*dx+dy*dy; let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t); };
 const nearPath=p=>{ let m=Infinity; for(const r of R) for(let i=1;i<r.pts.length;i++) m=Math.min(m,segDist(p,r.pts[i-1],r.pts[i])); return m; };
-// 置けない距離（画面の大きさに合わせた単位U）：通り道から3、ユニットどうし5.5、おうちから4
-const NO_PATH=3, NO_TOWER=5.5, NO_HOME=4;
-const canPlace=p=>nearPath(p)>=NO_PATH*U && !towers.some(t=>Math.hypot(t.x-p.x,t.y-p.y)<NO_TOWER*U) && Math.hypot(p.x-homePx.x,p.y-homePx.y)>NO_HOME*U;
+// 置けない距離（メートル、3D版と同じ）：通り道から35m、ユニットどうし65m、おうちから50m
+const NO_PATH=35, NO_TOWER=65, NO_HOME=50;
+// 置けない理由を返す（置けるときは null）。ignore：動かしているユニット
+function why(p,ignore){
+  if(nearPath(p)<NO_PATH*K) return 'path';
+  if(towers.some(t=>t!==ignore&&Math.hypot(t.x-p.x,t.y-p.y)<NO_TOWER*K)) return 'tower';
+  if(Math.hypot(p.x-homePx.x,p.y-homePx.y)<=NO_HOME*K) return 'home';
+  return null;
+}
+const WHY={path:'敵の通り道に近すぎて置けません。赤くぬられた場所の外に置いてください。',tower:'ほかのユニットに近すぎて置けません。',home:'おうちに近すぎて置けません。'};
+const canPlace=(p,ignore)=>!why(p,ignore);
 
 // ===== ユニットの絵 =====
 function drawUnit(c,k,x,y,s,t){
@@ -403,7 +417,7 @@ function drawHome(){
 // ===== 画面 =====
 $('tw').innerHTML=Object.entries(TW).map(([k,t])=>`<button data-k="${k}"><canvas width="88" height="88" data-u="${k}"></canvas><span>${t.n}<small>${t.d}</small></span><b>${t.cost}</b></button>`).join('');
 for(const c of $('tw').querySelectorAll('canvas')){ const g=c.getContext('2d'); drawUnit(g,c.dataset.u,44,40,30,0); }
-$('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; sel=null; ui(); };
+$('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; sel=null; moving=null; pending=null; ui(); };
 
 function ui(){
   const play=phase==='play';
@@ -412,19 +426,25 @@ function ui(){
   $('next').disabled=!play||waveOn||over||wave>=WAVES;
   $('next').textContent=waveOn?'ウェーブ中…':wave>=WAVES?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
   if(sel){
-    const t=sel, T=TW[t.k], up=Math.round(T.cost*.8*t.lv), sell=Math.round(t.spent*.6);
+    const t=sel, T=TW[t.k], up=Math.round(T.cost*.8*t.lv), free=wave===0, sell=free?t.spent:Math.round(t.spent*.6);
     $('sel').hidden=false;
-    $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button id="sell">売る +${sell}</button></div>`;
-    $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; ui(); };
-    $('sell').onclick=()=>{ money+=sell; towers=towers.filter(x=>x!==t); sel=null; ui(); };
+    if(moving===t){
+      $('sel').innerHTML=`<p><b>${T.n}</b>を動かしています。新しい場所を${lastTouch?'タップして、もう一度タップすると決まります':'クリックしてください'}。</p><div class="row"><button class="alt" id="mvX">動かすのをやめる</button></div>`;
+      $('mvX').onclick=()=>{ moving=null; pending=null; $('msg').textContent='動かすのをやめました。'; ui(); };
+    } else {
+      $('sel').innerHTML=`<p><b>${T.n}</b> レベル${t.lv}｜攻撃力 ${Math.round(t.dmg)}｜射程 ${Math.round(t.r)}m｜倒した数 ${t.kills}</p><div class="row"><button class="acc" id="up" ${t.lv>=3||money<up?'disabled':''}>${t.lv>=3?'最大レベル':`強化 ${up}`}</button><button class="alt" id="mv" ${waveOn?'disabled':''}>${waveOn?'ウェーブ中は動かせません':'動かす'}</button><button id="sell">${free?'取り消し':'売る'} +${sell}</button></div>`;
+      $('up').onclick=()=>{ if(t.lv>=3||money<up) return; money-=up; t.spent+=up; t.lv++; t.dmg*=1.5; t.r*=1.12; ui(); };
+      $('mv').onclick=()=>{ if(waveOn) return; moving=t; pending=null; $('msg').textContent=`${T.n}を動かします。新しい場所を選んでください。`; ui(); };
+      $('sell').onclick=()=>{ money+=sell; towers=towers.filter(x=>x!==t); sel=null; ui(); };
+    }
   } else $('sel').hidden=true;
 }
 
 // ===== 遊び方 =====
 const ENd={crow:'数が多い。足が速いけれど、体力は少ない。',tanu:'ウェーブ2から登場。カラスより体力が多い。',boar:'ウェーブ5と10に2体ずつ、ウェーブ6からは毎回1体（少し弱め）。とても体力が多いけれど、足はおそい。'};
-$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>射程 ${t.rn}｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?'｜当たったところのまわりの敵にもまとめてダメージ':''}</small></div></div>`).join('');
+$('helpU').innerHTML=Object.entries(TW).map(([k,t])=>`<div class="hl"><canvas width="88" height="88" data-u="${k}"></canvas><div><b>${t.n}</b>（お金 ${t.cost}）<br>${t.d}<small>射程 ${t.r}m｜攻撃力 ${t.dmg}｜${t.rate}秒ごとに攻撃${t.slow?'｜当たった敵を1.5秒のあいだ半分の速さにする':''}${t.splash?`｜当たったところから半径${t.splash}mの敵にまとめてダメージ`:''}</small></div></div>`).join('');
 for(const c of $('helpU').querySelectorAll('canvas')) drawUnit(c.getContext('2d'),c.dataset.u,44,40,30,0);
-$('helpE').innerHTML=Object.entries(EN).map(([k,e])=>`<div class="hl"><canvas width="88" height="66" data-e="${k}"></canvas><div><b>${e.n}</b><br>${ENd[k]}<small>体力 ${e.hp}（ウェーブ1のとき）｜速さ ${e.spn}｜倒すとお金 +${e.rw}</small></div></div>`).join('');
+$('helpE').innerHTML=Object.entries(EN).map(([k,e])=>`<div class="hl"><canvas width="88" height="66" data-e="${k}"></canvas><div><b>${e.n}</b><br>${ENd[k]}<small>体力 ${e.hp}（ウェーブ1のとき）｜速さ 秒速${e.sp}m｜倒すとお金 +${e.rw}</small></div></div>`).join('');
 for(const c of $('helpE').querySelectorAll('canvas')) drawEnemy({t:c.dataset.e},{x:c.dataset.e==='boar'?38:44,y:36},0,c.getContext('2d'),c.dataset.e==='boar'?24:26);
 const openHelp=()=>{ $('help').hidden=false; $('help').querySelector('.box').scrollTop=0; $('helpX').focus({preventScroll:true}); };
 $('hp1').onclick=openHelp; $('hp2').onclick=openHelp;
@@ -434,22 +454,40 @@ addEventListener('keydown',e=>{ if(e.key==='Escape') $('help').hidden=true; });
 
 // ===== 操作 =====
 const ptr=e=>{ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; };
-$('wrap').addEventListener('mousemove',e=>mouse=ptr(e));
+// マウスのときだけ見本を追いかけさせる（スマホのタップでは動かさない）
+$('wrap').addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') mouse=ptr(e); });
 $('wrap').addEventListener('mouseleave',()=>mouse=null);
+// スマホ（指でタップ）かどうかを覚えておく
+$('wrap').addEventListener('pointerdown',e=>{ const was=lastTouch; lastTouch=e.pointerType!=='mouse'; if(lastTouch) mouse=null; if(was!==lastTouch&&moving) ui(); });
+// スマホは「1回目のタップで見本を出す → 同じ場所をもう一度タップで決定」。パソコンはクリック1回で決定
+const confirmTap=p=>{ if(!lastTouch) return true; if(pending&&Math.hypot(pending.x-p.x,pending.y-p.y)<3.4*U) return true; pending={x:p.x,y:p.y}; return false; };
+const fx=(p,ok)=>{ tapFx={x:p.x,y:p.y,t:performance.now(),ok}; };
 $('wrap').addEventListener('click',e=>{
   if(phase!=='play'||over||e.target.closest('.ov,.pick')) return;
-  const p=ptr(e), hit=towers.find(t=>Math.hypot(t.x-p.x,t.y-p.y)<3.2*U);
-  if(hit){ sel=sel===hit?null:hit; ui(); return; }
-  if(sel){ sel=null; ui(); return; }
+  const p=ptr(e);
+  // 動かしている途中
+  if(moving){
+    const r=why(p,moving);
+    if(r){ pending=null; fx(p,false); return void($('msg').textContent=WHY[r]); }
+    if(!confirmTap(p)) return void($('msg').textContent='ここでよければ、もう一度タップすると動かします。');
+    moving.x=p.x; moving.y=p.y; moving.ll=map.containerPointToLatLng([p.x,p.y]);
+    $('msg').textContent=`${TW[moving.k].n}を動かしました。`; fx(p,true); moving=null; pending=null; ui(); return;
+  }
+  const hit=towers.find(t=>Math.hypot(t.x-p.x,t.y-p.y)<3.2*U);
+  if(hit){ pending=null; sel=sel===hit?null:hit; ui(); return; }
+  if(sel){ sel=null; pending=null; ui(); return; }
   const T=TW[pick];
-  if(money<T.cost) return void($('msg').textContent='お金が足りません。敵を倒すと増えます。');
-  if(!canPlace(p)){ tapFx={x:p.x,y:p.y,t:performance.now(),ok:false}; return void($('msg').textContent='敵の通り道・ほかのユニット・おうちに近すぎて置けません。'); }
+  if(money<T.cost){ pending=null; return void($('msg').textContent='お金が足りません。敵を倒すと増えます。'); }
+  const r=why(p);
+  if(r){ pending=null; fx(p,false); return void($('msg').textContent=WHY[r]); }
+  if(!confirmTap(p)) return void($('msg').textContent=`${T.n}をここに置くなら、もう一度タップしてください。`);
   towers.push({k:pick, ll:map.containerPointToLatLng([p.x,p.y]), x:p.x, y:p.y, lv:1, dmg:T.dmg, r:T.r, cd:0, spent:T.cost, kills:0, fire:0});
-  tapFx={x:p.x,y:p.y,t:performance.now(),ok:true};
+  fx(p,true); pending=null;
   money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`; ui();
 });
 $('next').onclick=()=>{
   if(phase!=='play'||waveOn||over||wave>=WAVES) return;
+  if(moving){ moving=null; } pending=null;
   wave++; waveOn=true; queue=[];
   const n=6+wave*3, mult=1+(wave-1)*.42;
   for(let i=0;i<n;i++) queue.push({type:wave>=2&&i%3===2?'tanu':'crow',mult});
@@ -466,20 +504,20 @@ function step(dt){
   if(waveOn){
     spawnT-=dt;
     if(queue.length&&spawnT<=0){ const q=queue.shift(), E=EN[q.type]; enemies.push({t:q.type,hp:E.hp*q.mult,max:E.hp*q.mult,sp:E.sp,ri:Math.floor(Math.random()*R.length),d:0,slow:0}); spawnT=q.type==='boar'?1.6:.7; }
-    if(!queue.length&&!enemies.length){ waveOn=false; const bn=10+wave*3; money+=bn; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}`; if(wave>=WAVES) return end(true); ui(); }
+    if(!queue.length&&!enemies.length){ waveOn=false; const bn=10+wave*3; money+=bn; $('msg').textContent=`ウェーブ${wave}クリア！ ボーナス +${bn}（ユニットを動かせます）`; if(wave>=WAVES) return end(true); ui(); }
   }
-  for(const e of enemies){ e.slow-=dt; e.d+=e.sp*U*(e.slow>0?.5:1)*dt;
-    if(e.d>=R[e.ri].len){ e.dead=true; lives--; ui(); if(lives<=0) return end(false); } }
+  for(const e of enemies){ e.slow-=dt; e.d+=e.sp*(e.slow>0?.5:1)*dt;
+    if(e.d>=R[e.ri].lenM){ e.dead=true; lives--; ui(); if(lives<=0) return end(false); } }
   for(const t of towers){ t.cd-=dt; t.fire-=dt; if(t.cd>0) continue;
-    let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*U && e.d/R[e.ri].len>bd){ bd=e.d/R[e.ri].len; best=e; } }
-    if(!best) continue; t.cd=TW[t.k].rate; t.fire=.15; shots.push({x:t.x,y:t.y-U,e:best,t,sp:55*U}); }
+    let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*K && e.d/R[e.ri].lenM>bd){ bd=e.d/R[e.ri].lenM; best=e; } }
+    if(!best) continue; t.cd=TW[t.k].rate; t.fire=.15; shots.push({x:t.x,y:t.y-U,e:best,t,sp:420*K}); }
   for(const s of shots){ if(s.e.dead){ s.done=true; continue; } const p=posOn(s.e.ri,s.e.d), dx=p.x-s.x, dy=p.y-s.y, l=Math.hypot(dx,dy), mv=s.sp*dt;
     if(l<=mv){ s.done=true; hit(s.t,s.e,p); } else { s.x+=dx/l*mv; s.y+=dy/l*mv; } }
   shots=shots.filter(s=>!s.done); for(const b of booms) b.life-=dt; booms=booms.filter(b=>b.life>0); enemies=enemies.filter(e=>!e.dead);
 }
 function hit(t,e,p){
   const T=TW[t.k], dmgTo=(en,d)=>{ en.hp-=d; if(en.hp<=0&&!en.dead){ en.dead=true; money+=EN[en.t].rw; t.kills++; ui(); } };
-  if(T.splash){ booms.push({x:p.x,y:p.y,r:T.splash*U,life:.45}); for(const en of enemies){ const q=posOn(en.ri,en.d); if(Math.hypot(q.x-p.x,q.y-p.y)<=T.splash*U) dmgTo(en,t.dmg); } }
+  if(T.splash){ booms.push({x:p.x,y:p.y,r:T.splash*K,life:.45}); for(const en of enemies){ const q=posOn(en.ri,en.d); if(Math.hypot(q.x-p.x,q.y-p.y)<=T.splash*K) dmgTo(en,t.dmg); } }
   else { dmgTo(e,t.dmg); if(T.slow) e.slow=1.5; }
 }
 function end(win){
@@ -495,9 +533,9 @@ function drawZones(){
   if(!zoneImg) return;
   const dpr=devicePixelRatio||1, z=zoneImg.getContext('2d');
   z.setTransform(dpr,0,0,dpr,0,0); z.clearRect(0,0,W,H); z.fillStyle=z.strokeStyle='#e0353b'; z.lineCap='round'; z.lineJoin='round';
-  z.lineWidth=NO_PATH*2*U; for(const r of R){ line(r,z); z.stroke(); }
-  z.beginPath(); z.arc(homePx.x,homePx.y,NO_HOME*U,0,7); z.fill();
-  for(const t of towers){ z.beginPath(); z.arc(t.x,t.y,NO_TOWER*U,0,7); z.fill(); }
+  z.lineWidth=NO_PATH*2*K; for(const r of R){ line(r,z); z.stroke(); }
+  z.beginPath(); z.arc(homePx.x,homePx.y,NO_HOME*K,0,7); z.fill();
+  for(const t of towers){ if(t===moving) continue; z.beginPath(); z.arc(t.x,t.y,NO_TOWER*K,0,7); z.fill(); }
   cx.globalAlpha=.26; cx.drawImage(zoneImg,0,0,W,H); cx.globalAlpha=1;
 }
 function draw(t){
@@ -516,11 +554,18 @@ function draw(t){
   }
   for(const r of R){ const s=r.pts[0]; cx.fillStyle='#e0353b'; cx.beginPath(); cx.arc(s.x,s.y,1.6*U,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=`800 ${1.6*U}px sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('!',s.x,s.y+1); }
   const ring=(x,y,r,c)=>{ cx.beginPath(); cx.arc(x,y,r,0,7); cx.fillStyle=c+'22'; cx.fill(); cx.strokeStyle=c+'bb'; cx.lineWidth=2; cx.stroke(); };
-  if(sel) ring(sel.x,sel.y,sel.r*U,'#ff5a1f');
-  else if(mouse&&!over){ const T=TW[pick]; const ok=canPlace(mouse)&&money>=T.cost; ring(mouse.x,mouse.y,T.r*U,ok?'#ff5a1f':'#888888'); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,mouse.x,mouse.y,2.4*U,t); cx.globalAlpha=1; } }
+  // 置く前の見本（パソコンはマウスの位置、スマホは1回目にタップした位置）
+  const pv=pending||mouse;
+  if(moving){
+    if(pv){ const ok=canPlace(pv,moving); ring(pv.x,pv.y,moving.r*K,ok?'#ff5a1f':'#888888'); if(ok){ cx.globalAlpha=.55; drawUnit(cx,moving.k,pv.x,pv.y,2.4*U,t); cx.globalAlpha=1; } }
+    else ring(moving.x,moving.y,moving.r*K,'#ff5a1f');
+  }
+  else if(sel) ring(sel.x,sel.y,sel.r*K,'#ff5a1f');
+  else if(pv&&!over){ const T=TW[pick]; const ok=canPlace(pv)&&money>=T.cost; ring(pv.x,pv.y,T.r*K,ok?'#ff5a1f':'#888888'); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,pv.x,pv.y,2.4*U,t); cx.globalAlpha=1; } }
+  if(pending){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.setLineDash([4,4]); cx.beginPath(); cx.arc(pending.x,pending.y,3.4*U,0,7); cx.stroke(); cx.setLineDash([]); }
   if(tapFx){ const age=(performance.now()-tapFx.t)/1000; if(age>.6) tapFx=null; else { cx.globalAlpha=1-age/.6; cx.strokeStyle=tapFx.ok?'#3ccf5a':'#ff4a3a'; cx.lineWidth=3; cx.beginPath(); cx.arc(tapFx.x,tapFx.y,(2+age*6)*U,0,7); cx.stroke(); if(!tapFx.ok){ const k=1.2*U; cx.beginPath(); cx.moveTo(tapFx.x-k,tapFx.y-k); cx.lineTo(tapFx.x+k,tapFx.y+k); cx.moveTo(tapFx.x+k,tapFx.y-k); cx.lineTo(tapFx.x-k,tapFx.y+k); cx.stroke(); } cx.globalAlpha=1; } }
   drawHome();
-  const items=[...towers.map(o=>({y:o.y,f:()=>{ drawUnit(cx,o.k,o.x,o.y-(o.fire>0?U*.4:0),2.4*U,t); for(let i=0;i<o.lv-1;i++){ cx.fillStyle='#f2b01e'; cx.strokeStyle='#fff'; cx.lineWidth=1.5; cx.beginPath(); cx.arc(o.x-1.2*U+i*2.4*U,o.y+2.9*U,.7*U,0,7); cx.fill(); cx.stroke(); } }})),
+  const items=[...towers.map(o=>({y:o.y,f:()=>{ if(o===moving) cx.globalAlpha=.35; drawUnit(cx,o.k,o.x,o.y-(o.fire>0?U*.4:0),2.4*U,t); for(let i=0;i<o.lv-1;i++){ cx.fillStyle='#f2b01e'; cx.strokeStyle='#fff'; cx.lineWidth=1.5; cx.beginPath(); cx.arc(o.x-1.2*U+i*2.4*U,o.y+2.9*U,.7*U,0,7); cx.fill(); cx.stroke(); } cx.globalAlpha=1; }})),
                ...enemies.map(e=>{ const p=posOn(e.ri,e.d); return {y:p.y,f:()=>drawEnemy(e,p,t)}; })];
   items.sort((a,b)=>a.y-b.y).forEach(i=>i.f());
   for(const s of shots){ const c=TW[s.t.k].shot; cx.fillStyle=c; cx.strokeStyle='#fff'; cx.lineWidth=1.2; cx.beginPath(); cx.arc(s.x,s.y,(s.t.k==='han'?.8:.6)*U,0,7); cx.fill(); cx.stroke(); }
