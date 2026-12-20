@@ -71,7 +71,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* 全国防衛マップ（1マスが1つの都道府県） */
 .jpMap{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));grid-template-rows:repeat(13,auto);gap:2px;margin:4px 0 4px;aspect-ratio:14/13;max-width:420px;margin-left:auto;margin-right:auto}
 .jp{min-height:0;padding:0;border-radius:4px;font-size:9px;font-weight:800;line-height:1;color:#fff;border:1px solid #0002;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.jp.got{background:#f2b01e;color:var(--ink)} .jp.play{background:#ffc9a8;color:#8a3a12} .jp.none{background:#d9d5cc;color:#7a756a}
+.jp.got{background:#f2b01e;color:var(--ink)} .jp.win{background:#6cc46a;color:#123d12} .jp.play{background:#ffc9a8;color:#8a3a12} .jp.none{background:#d9d5cc;color:#7a756a}
 .jp.on{outline:3px solid var(--acc);outline-offset:1px;z-index:1}
 .jpLeg{font-size:11px;margin:0 0 8px;display:flex;flex-wrap:wrap;align-items:center;gap:4px} .jpLeg .jp{display:inline-block;width:12px;height:12px}
 .ttl{background:var(--ink);color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
@@ -229,7 +229,7 @@ body{touch-action:manipulation}
       <div class="zkBar"><i id="zkBar"></i></div>
       <p class="twh">全国防衛マップ</p>
       <div class="jpMap" id="jpMap" role="group" aria-label="全国防衛マップ"></div>
-      <p class="jpLeg"><span class="jp got"></span>名産品あり <span class="jp play"></span>挑戦した <span class="jp none"></span>まだ　<small id="jpSum"></small></p>
+      <p class="jpLeg"><span class="jp got"></span>名産品あり <span class="jp win"></span>防衛成功 <span class="jp play"></span>挑戦済み <span class="jp none"></span>未挑戦　<small id="jpSum"></small></p>
       <div class="zkDet" id="zkDet"></div>
       <div class="zkGrid" id="zkGrid"></div>
       <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。市区町村の名産品がある街では、そちらが先にもらえます。持っている名産品は「おうちに飾る」で、戦う画面のおうちの横に3つまで飾れます。</small></p>
@@ -306,7 +306,7 @@ body{touch-action:manipulation}
         <li>守った場所の都道府県が分からないときは、まちがった名産品をわたさないよう、もらえません。</li>
         <li>名産品はゲームの中だけのアイテムです。強さは変わりません。</li>
         <li><b>まちの名産品</b>：横浜市・鎌倉市・小田原市・函館市など、いくつかの市区町村には、その街だけの名産品があります。その街では、まちの名産品を先にもらえ、持っているときは都道府県の名産品がもらえます。</li>
-        <li><b>全国防衛マップ</b>：図鑑の上の地図で、名産品をもらった都道府県が金色、挑戦したけれどまだの都道府県がうすいオレンジになります。マスを押すと、その名産品の説明が出ます。</li>
+        <li><b>全国防衛マップ</b>：図鑑の上の地図で、都道府県の名産品をもらったところは金色、守りきったけれど都道府県の名産品はまだのところ（まちの名産品だけをもらった場合など）は緑、挑戦したけれど守りきれていないところはオレンジ、まだ遊んでいないところは灰色になります。マスを押すと、その名産品の説明が出ます。</li>
         <li><b>称号</b>：同じ都道府県の市区町村を1つ・3つ・5つ守りきると「○○の見張り番」「○○の守護者」「○○の英雄」になります。名産品を集めたり、地方の名産品をそろえたりしてももらえます。「記録」で確認でき、いちばん新しい称号がレベルの横に出ます。</li>
         <li><b>おうちの飾り</b>：図鑑で名産品を選んで「おうちに飾る」を押すと、戦う画面のおうちの横に3つまで飾れます（強さは変わりません）。</li>
       </ul>
@@ -1437,13 +1437,15 @@ const JP={'北海道':[12,0,2,2],'青森県':[12,2],'秋田県':[11,3],'岩手�
  '長崎県':[0,9],'熊本県':[1,9],'宮崎県':[2,9],'愛媛県':[3,9],'香川県':[4,9],'和歌山県':[6,9],'鹿児島県':[1,10],'高知県':[3,10],'徳島県':[4,10],'沖縄県':[0,12]};
 function drawJpMap(){
   const st=prefStats(), col=PL.col||{}, m=$('jpMap'); m.innerHTML='';
-  let nGot=0,nPlay=0;
-  for(const [pf,[x,y,w=1,h=1]] of Object.entries(JP)){ const it=SOUV.find(z=>z.pref===pf&&!z.muni), got=it&&col[it.id], pl=(st[pf]||{}).played>0;
-    if(got) nGot++; else if(pl) nPlay++;
-    const b=document.createElement('button'); b.type='button'; b.className='jp '+(got?'got':pl?'play':'none'); b.dataset.id=it?it.id:'';
-    b.style.gridColumn=`${x+1} / span ${w}`; b.style.gridRow=`${y+1} / span ${h}`; b.title=pf; b.setAttribute('aria-label',`${pf}：${got?'名産品あり':pl?'挑戦した':'まだ'}`);
+  // 色：金＝都道府県の名産品あり／緑＝防衛成功（名産品はまだ）／オレンジ＝挑戦したけれど未クリア／灰色＝未挑戦
+  let nGot=0,nWin=0,nPlay=0;
+  for(const [pf,[x,y,w=1,h=1]] of Object.entries(JP)){ const it=SOUV.find(z=>z.pref===pf&&!z.muni), got=!!(it&&col[it.id]), o=st[pf]||{}, win=got||(o.cleared||0)>0, pl=(o.played||0)>0;
+    if(got) nGot++; if(win) nWin++; else if(pl) nPlay++;
+    const cls=got?'got':win?'win':pl?'play':'none';
+    const b=document.createElement('button'); b.type='button'; b.className='jp '+cls; b.dataset.id=it?it.id:'';
+    b.style.gridColumn=`${x+1} / span ${w}`; b.style.gridRow=`${y+1} / span ${h}`; b.title=pf; b.setAttribute('aria-label',`${pf}：${{got:'名産品あり',win:'防衛成功・名産品まだ',play:'挑戦済み・未クリア',none:'未挑戦'}[cls]}`);
     b.textContent=pf==='北海道'?'北海道':prefShort(pf).slice(0,2); m.appendChild(b); }
-  $('jpSum').textContent=`守りきった都道府県 ${nGot}／47・挑戦中 ${nPlay}・まだ ${47-nGot-nPlay}`;
+  $('jpSum').textContent=`防衛成功 ${nWin}／47・名産品 ${nGot}／47・挑戦中 ${nPlay}・未挑戦 ${47-nWin-nPlay}`;
 }
 function openZukan(){
   PL.col=PL.col||{};
@@ -1472,6 +1474,8 @@ function zkShow(id){
 }
 // 図鑑を開いたまま中身だけ描き直す（スクロール位置はそのまま）
 function openZukanKeep(id){ const bx=$('zk').querySelector('.box'), top=bx.scrollTop; openZukan(); zkShow(id); bx.scrollTop=top; }
+// 起動時：古い記録でも条件を満たしている称号を付ける（すでに持っている称号と、その日付はそのまま）
+{ const nt=checkTitles(); plvUI(); if(nt.length) $('msg').textContent=`これまでの記録から、称号「${nt.join('」「')}」を手に入れました。`; }
 $('jpMap').onclick=e=>{ const b=e.target.closest('.jp'); if(b&&b.dataset.id) zkShow(b.dataset.id); };
 $('zkGrid').onclick=e=>{ const b=e.target.closest('.zkCard'); if(b) zkShow(b.dataset.id); };
 $('zkGo').onclick=openZukan; $('zkX').onclick=$('zkX2').onclick=()=>$('zk').hidden=true;
