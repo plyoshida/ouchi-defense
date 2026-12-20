@@ -52,6 +52,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pick{position:absolute;left:12px;right:12px;top:12px;z-index:800;background:var(--paper);border-radius:12px;padding:10px 14px;box-shadow:0 4px 14px #0005;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .pick p{margin:0;flex:1 1 240px;font-weight:800}
 .pick small{display:block;font-weight:500;font-size:12px;color:#6b6457}
+.srch{flex-basis:100%;display:flex;gap:6px}
+.srch input{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+.srch button{flex:0 0 auto}
+#res{flex-basis:100%;margin:0;padding:0;list-style:none;max-height:38vh;overflow:auto;display:grid;gap:4px}
+#res:empty{display:none}
+#res button{width:100%;text-align:left;background:#fff;color:var(--ink);border:2px solid var(--line);font-weight:500;font-size:14px;min-height:40px;padding:6px 10px}
+#res button b{font-weight:800} #res small{display:block;color:#6b6457;font-size:11px}
+#res li.info{font-size:13px;color:#6b6457;padding:2px 4px}
 .home{font-size:30px;line-height:1;transform:translate(-50%,-90%);display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body{touch-action:manipulation}
@@ -76,7 +84,9 @@ body{touch-action:manipulation}
   <div id="map"></div>
   <canvas id="cv"></canvas>
   <div class="pick" id="pick">
-    <p id="pickMsg">地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます。ぴったり自宅でなく、近くの公園などでもOKです</small></p>
+    <p id="pickMsg">地図をクリックするか、地名・駅名・住所で探して、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます。ぴったり自宅でなく、近くの公園などでもOKです</small></p>
+    <form class="srch" id="srch" autocomplete="off"><input id="q" type="search" enterkeyhint="search" placeholder="例：保土ケ谷駅、横浜市保土ケ谷区岩間町" aria-label="地名・駅名・住所で探す"><button class="acc" id="qGo">探す</button></form>
+    <ul id="res" aria-live="polite"></ul>
     <button class="alt" id="demo">保土ケ谷駅で試す</button>
     <button class="acc" id="here" disabled>ここを守る！</button>
     <button class="alt" id="hp1">遊び方</button>
@@ -96,7 +106,7 @@ body{touch-action:manipulation}
       <p>敵が本物の道を通って、おうちに向かってきます。道のそばにユニットを置いて敵を倒し、全10ウェーブのあいだおうちを守りきればクリアです。敵がおうちに着くたびに体力が1へり、最初の20が0になると負けです。</p>
       <h3>すすめ方</h3>
       <ol>
-        <li>地図をクリックして、守る場所（おうち）を選びます。「保土ケ谷駅で試す」でもかまいません。</li>
+        <li>地図をクリックして、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押し、出てきた候補から選ぶこともできます。「保土ケ谷駅で試す」でもかまいません。</li>
         <li>「ここを守る！」を押します。おうちのまわり約600mの道から、敵の通り道が2〜3本決まります（読み込みに10秒ほど）。</li>
         <li>ユニットの一覧（パソコンは右、スマホは地図の下）でユニットを選び、地図をクリックして置きます。最初のお金は150です。</li>
         <li>「ウェーブ開始」を押すと敵が出てきます。全部いなくなるとウェーブクリアで、ボーナスのお金がもらえます。</li>
@@ -154,7 +164,8 @@ body{touch-action:manipulation}
   <div class="row"><button class="alt" id="lay">地図に切り替え</button></div>
   <p class="note">敵の通り道（点線）と置けない場所（赤）は、ウェーブの前だけ表示し、ウェーブ中は消えます。</p>
   <p class="note">選んだ場所はこのブラウザの中だけで使い、保存しません。道路データは、まわりの範囲の地図データを国土地理院のサーバーから読み込みます（取れないときはOpenStreetMapのサーバーに周辺の範囲を送って取ります）。</p>
-  <p class="note">道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）｜航空写真・地図：国土地理院 地理院タイル</p>
+  <p class="note">場所の検索では、入力した言葉を国土地理院の住所検索とOpenStreetMapの検索（Nominatim）に送ります。</p>
+  <p class="note">道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）｜航空写真・地図：国土地理院 地理院タイル｜場所の検索：国土地理院 地名・住所検索、OpenStreetMap Nominatim</p>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -178,6 +189,7 @@ const EN = {
 
 // ===== 地図 =====
 const map = L.map('map',{zoomControl:true}).setView([35.4600,139.5900],15);
+map.zoomControl.setPosition('bottomright');   // 検索欄と重ならないように右下へ
 const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
 const photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:GSI});
 const std = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:GSI}).addTo(map);
@@ -200,6 +212,43 @@ const pickHome = ll => {
 map.on('click',e=>{ if(phase==='select') pickHome(e.latlng); });
 $('demo').onclick=()=>{ const ll=L.latLng(35.446746,139.599671); map.setView(ll,15); pickHome(ll); };
 $('here').onclick=()=>start();
+
+// ===== 地名・駅名・住所で探す =====
+// 住所・地名は国土地理院の住所検索、駅や施設はOpenStreetMap（Nominatim）で探して、両方の結果をまとめて出す
+async function searchGSI(q){
+  const r=await fetch('https://msearch.gsi.go.jp/address-search/AddressSearch?q='+encodeURIComponent(q)); if(!r.ok) throw 0;
+  const j=await r.json();
+  return (j||[]).filter(f=>f.geometry&&f.geometry.coordinates).slice(0,8).map(f=>({name:f.properties?.title||q, sub:'住所・地名（国土地理院）', lat:+f.geometry.coordinates[1], lng:+f.geometry.coordinates[0]}));
+}
+async function searchOSM(q){
+  const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=jp&accept-language=ja&limit=8&q='+encodeURIComponent(q)); if(!r.ok) throw 0;
+  const j=await r.json();
+  return (j||[]).map(f=>{ const parts=String(f.display_name||'').split(',').map(x=>x.trim()).filter(x=>x&&x!=='日本'&&!/^\d{3}-?\d{4}$/.test(x));
+    return {name:f.name||parts[0]||q, sub:(parts.slice(1).reverse().slice(0,4).join(' ')||'')+'（OpenStreetMap）', lat:+f.lat, lng:+f.lon}; });
+}
+let searching=false;
+const resLi=t=>{ $('res').innerHTML=`<li class="info">${t}</li>`; };
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let found=[];
+$('srch').onsubmit=async e=>{
+  e.preventDefault(); if(searching||phase!=='select') return;
+  const q=$('q').value.trim(); if(!q){ resLi('地名・駅名・住所を入れてください。'); return; }
+  searching=true; $('qGo').disabled=true; resLi('探しています…');
+  const [g,o]=await Promise.allSettled([searchGSI(q),searchOSM(q)]);
+  searching=false; $('qGo').disabled=false;
+  const a=g.status==='fulfilled'?g.value:[], b=o.status==='fulfilled'?o.value:[];
+  // 駅を探しているときは駅・施設を先に出す
+  const list=(/駅/.test(q)?[...b,...a]:[...a,...b]).filter(x=>Number.isFinite(x.lat)&&Number.isFinite(x.lng));
+  // 入れた言葉とぴったり同じ名前を先に、名前に含むものを次に並べる
+  const score=x=>x.name===q?0:(x.name.includes(q)||q.includes(x.name))?1:2;
+  list.sort((x,y)=>score(x)-score(y));
+  // ほぼ同じ場所（50m以内）の重なりはまとめる
+  found=[]; for(const x of list){ if(!found.some(y=>L.latLng(x.lat,x.lng).distanceTo([y.lat,y.lng])<50)) found.push(x); if(found.length>=8) break; }
+  if(!found.length){ resLi(g.status==='rejected'&&o.status==='rejected'?'検索サーバーにつながりませんでした。少し時間をおくか、地図をクリックして選んでください。':'見つかりませんでした。「駅」や市区町村名を付けたり、言い方を変えたりして試してください。'); return; }
+  $('res').innerHTML=found.map((x,i)=>`<li><button type="button" data-i="${i}"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></button></li>`).join('');
+};
+$('res').onclick=e=>{ const b=e.target.closest('button[data-i]'); if(!b||phase!=='select') return; const x=found[+b.dataset.i], ll=L.latLng(x.lat,x.lng);
+  map.setView(ll,16); pickHome(ll); $('res').innerHTML=''; $('pickMsg').innerHTML=`「${esc(x.name)}」を選びました<small>よければ「ここを守る！」を押してください。地図をクリックすると、少しずらせます</small>`; };
 
 // ===== 道路データ =====
 let fetchLog=[], roadSrc='';
