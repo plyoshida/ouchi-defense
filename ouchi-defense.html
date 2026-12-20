@@ -117,6 +117,42 @@ body{touch-action:manipulation}
  .note{font-size:10px}
  #tut{position:static;width:auto;box-shadow:none}
 }
+/* ===== スマホ横画面：左70％を地図、右30％を操作パネル（パネルだけスクロール） ===== */
+@media (orientation:landscape) and (max-height:540px){
+ body{grid-template-columns:minmax(0,7fr) minmax(184px,3fr);grid-template-rows:none;height:100vh;height:100dvh;overflow:hidden}
+ #wrap{height:100vh;height:100dvh}
+ aside{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-top:0;border-left:4px solid var(--gold);padding:0 8px 8px;gap:6px}
+ /* 右パネルの並び：資金・体力・ウェーブと開始・速さ → チュートリアル → 強化（選んだユニット） → ユニット選択 → そのほか */
+ #hud{order:-4;top:0;margin:0 -8px;padding:6px 8px;gap:5px}
+ #tut{order:-3} aside #sel{order:-2} #tw{order:-1} #msg{order:-1}
+ #hud .st{gap:4px} #hud .st div{padding:1px 2px;border-radius:8px} #hud .st small{font-size:9px;line-height:1.2} #hud .st b{font-size:15px;line-height:1.2}
+ #hud .row{gap:5px} #hud button{min-height:44px;padding:2px 6px;font-size:13px}
+ h1{font-size:12px;line-height:1.3} h1 br,h1 small{display:none}
+ .helpBtn{min-height:44px;font-size:11px;padding:2px 4px}
+ .plv{font-size:11px;padding:3px 6px;gap:5px} .plv small{font-size:10px}
+ .tw{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .tw button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:2px;gap:0;font-size:11px;min-height:44px;line-height:1.25}
+ .tw canvas{width:30px;height:30px} .tw small{display:none}
+ .twh{font-size:11px;margin:2px 0 0}
+ #msg{font-size:11px} .note{font-size:9px}
+ aside .row button{min-height:44px;font-size:12px;padding:4px 6px}
+ /* 強化・動かす・売るのパネルは右側に置く */
+ aside #sel{position:static;margin:0;max-width:none;box-shadow:none;border-width:2px;padding:6px;font-size:11px}
+ aside #sel p{margin:0 0 4px} aside #sel .row{gap:4px} aside #sel .row button{flex:1 1 45%;min-height:44px;font-size:12px;padding:2px 4px}
+ #tut{position:static;width:auto;box-shadow:none;padding:8px} #tut p{font-size:12px;margin:0 0 6px} #tut .row button{min-height:44px;font-size:12px}
+ /* 地図の上に出るもの（小さい高さに合わせて詰める） */
+ .pick{left:6px;right:6px;top:6px;padding:6px 8px;gap:5px}
+ .pick p{font-size:12px;flex-basis:100%} .pick small{display:none}
+ .pick button{flex:1;min-height:44px;padding:2px 6px;font-size:12px}
+ .srch input{min-height:44px;padding:4px 8px}
+ #res{max-height:32vh}
+ .ov{padding:6px} .ov .box{max-height:calc(100% - 4px);overflow:auto;padding:12px 14px} .ov h2{font-size:19px} .ov p{margin:0 0 8px;font-size:13px}
+ .ov .row button{min-height:44px}
+ .stars{font-size:30px;margin:0}
+ #ovX{padding:6px 8px;font-size:12px;margin:0 0 8px}
+ #banner{padding:8px 16px;min-width:180px} #banner h3{font-size:20px} #banner p{font-size:13px}
+ #combo{font-size:22px;top:10%}
+}
 </style>
 </head>
 <body>
@@ -292,7 +328,8 @@ const EN = {
 };
 
 // ===== 地図 =====
-const map = L.map('map',{zoomControl:true}).setView([35.4600,139.5900],15);
+// 細かい倍率にできるので、小さい画面でも戦う範囲が地図いっぱいに広がる
+const map = L.map('map',{zoomControl:true,zoomSnap:.1,zoomDelta:.5}).setView([35.4600,139.5900],15);
 map.zoomControl.setPosition('bottomright');   // 検索欄と重ならないように右下へ
 const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
 const photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:GSI});
@@ -1307,6 +1344,13 @@ function line(r,c=cx){ c.beginPath(); r.pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c
 
 let last=performance.now();
 function loop(now){ tutTick(); const raw=Math.min(.05,(now-last)/1000), dt=raw*speed; last=now; if(phase==='play'&&!over&&$('help').hidden) step(dt); draw(now/1000); if(phase==='play'){ fxStep(raw); fxDraw(); } requestAnimationFrame(loop); }
+// 横画面のときは、強化などのパネル（#sel）を右側のパネルへ移す。縦にもどしたら地図の上へもどす
+const LAND=matchMedia('(orientation: landscape) and (max-height: 540px)');
+function placeSel(){ const el=$('sel'); if(LAND.matches){ if(el.parentNode!==$('hud').parentNode) $('hud').after(el); } else if(el.parentNode!==$('wrap')) $('banner').before(el); }
+LAND.addEventListener?LAND.addEventListener('change',()=>{ placeSel(); setTimeout(layout,60); }):LAND.addListener(()=>{ placeSel(); setTimeout(layout,60); });
+placeSel();
+// 向きを変えたあとは、地図の大きさが決まってからもう一度合わせる（ゲームの進み具合はそのまま）
+addEventListener('orientationchange',()=>setTimeout(layout,250));
 reset(); layout(); ui(); requestAnimationFrame(loop);
 }
 </script>
