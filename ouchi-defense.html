@@ -541,7 +541,7 @@ let healed=0, stopTotal=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=nu
 async function start(){
   if(!home) return;
   phase='loading'; lockMap(true); $('here').disabled=true; $('demo').disabled=true; $('mode').disabled=true;
-  region=null; regionP=lookupRegion(home).then(r=>{ region=r; return r; });
+  place=newPlace(home);   // この場所の地域判定を始める（前の場所の結果は使わない）
   $('pickMsg').innerHTML='まわりの道路を読み込み中…<small>OpenStreetMapから道路データを取っています（10秒ほど）</small>';
   map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false});
   let data=await fetchRoads(home);
@@ -552,7 +552,7 @@ async function start(){
   ROUTES=g.routes; EDGES=g.allEdges;
   $('pick').hidden=true; phase='play'; ring?.remove();
   $('msg').textContent = real ? `${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
-  reset(); layout(); ui();
+  reset(); newGame(); layout(); ui();
   setTimeout(layout,300);
 }
 function reset(){ devPlay=false; healed=0; stopTotal=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
@@ -1105,7 +1105,13 @@ let mode='normal';
 const modeUI=()=>{ const ok=lvInfo(PL.xp).lv>=UNLOCK_MODE; if(!ok) mode='normal'; $('mode').textContent= ok?`モード：${mode==='endless'?'エンドレス':'ふつう（10ウェーブ）'}`:`🔒エンドレスはLv${UNLOCK_MODE}から`; $('mode').disabled=!ok; };
 $('mode').onclick=()=>{ mode=mode==='endless'?'normal':'endless'; modeUI(); };
 // 市区町村名を調べる（国土地理院の逆ジオコーダー＋市区町村コード表。だめならOpenStreetMap）
-let muniP=null, region=null, regionP=null;
+let muniP=null;
+// 地域判定は「選んだ場所」ごと、記録は「ゲーム」ごとに分ける
+//  place：ここを守る！で決めた場所と、その場所の地域判定（ほかの場所の結果は入らない）
+//  game ：1回ごとのゲーム。固有のidと、どの place で遊んだかを持つ
+let place=null, game=null, gameSeq=0;
+function newPlace(ll){ const pl={ll:L.latLng(ll.lat,ll.lng),region:null,done:false}; pl.regionP=lookupRegion(pl.ll).then(r=>{ pl.region=r||null; pl.done=true; return pl.region; },()=>{ pl.done=true; return null; }); return pl; }
+function newGame(){ game={id:++gameSeq,place}; return game; }
 function loadMuni(){ if(muniP) return muniP; muniP=new Promise(res=>{ window.GSI=window.GSI||{}; const sc=document.createElement('script'); sc.src='https://maps.gsi.go.jp/js/muni.js'; sc.onload=()=>res(window.GSI.MUNI_ARRAY||null); sc.onerror=()=>{ muniP=null; res(null); }; document.head.appendChild(sc); }); return muniP; }
 async function lookupRegion(ll){
   try{ const r=await fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${ll.lat}&lon=${ll.lng}`); const j=await r.json(); const cd=j?.results?.muniCd;
@@ -1131,7 +1137,7 @@ function record(S){
   if(R0.plays===1) news.push(win?`${R0.label}を初めて守りきりました`:`${R0.label}に初めて挑戦しました`);
   PL.regions[key]=R0;
   PL.total.plays++; if(win) PL.total.clears++; PL.total.kills+=kills;
-  PL.plays.unshift({at:Date.now(),mode,region:R0.label,win,star:win?star:0,waves:clearedWaves,kills,xp}); PL.plays=PL.plays.slice(0,30);
+  PL.plays.unshift({at:Date.now(),game:S.gameId,mode,region:R0.label,win,star:win?star:0,waves:clearedWaves,kills,xp}); PL.plays=PL.plays.slice(0,30);
   plSave();
   // 結果画面
   const unl=[]; for(let l=before.lv+1;l<=after.lv;l++){ if(l===UNLOCK_MODE) unl.push('エンドレスモード'); for(const [k,t] of Object.entries(TW)) if(t.unlock===l) unl.push(t.n); }
@@ -1469,7 +1475,7 @@ $('next').onclick=()=>{
   spawnT=0; waveHurt=false; boarSaid=false; combo=0; $('msg').textContent=wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`; ui();
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
-$('again').onclick=()=>{ if(recording) return; $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); };
+$('again').onclick=()=>{ if(recording) return; newGame(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); };
 $('change').onclick=()=>{ if(recording) return; modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます</small>'; if(home) pickHome(home); reset(); ui(); };
 
@@ -1523,13 +1529,14 @@ function end(win){
     if(sup.length) $('ovP').textContent+=`　［支援：${sup.join('、')}］`; }
   $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
   // 終わった時点の結果を確定（地域・倒した数・開発用フラグなど）。このあと何をしても変わらない
-  const S={win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,region:region};
-  const rp=regionP||Promise.resolve(region);
-  rp.then(r=>{ if(r) S.region=r; });
+  const g=game, pl=g&&g.place;
+  const S={gameId:g?g.id:0,win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,region:null};
+  // このゲームの場所の地域判定だけを待つ。失敗・時間切れなら地域は「なし」（ほかのゲームの地域は使わない）
+  const rp=pl?pl.regionP.then(r=>({ok:true,r})):Promise.resolve({ok:true,r:null});
   // 記録が終わるまで「もう一度」「場所を選び直す」は押せない
   recording=true; lockOv(true);
   // 市区町村名がまだ分からないときは、少しだけ待ってから記録する
-  Promise.race([rp,new Promise(r=>setTimeout(r,3000))]).then(()=>{ try{ record(S); }catch(e){ console.warn(e); $('ovX').innerHTML='<p>記録できませんでした。</p>'; } finally{ recording=false; lockOv(false); } });
+  Promise.race([rp,new Promise(r=>setTimeout(()=>r({ok:false}),3000))]).then(res=>{ S.region=res&&res.ok?res.r:null; try{ record(S); }catch(e){ console.warn(e); $('ovX').innerHTML='<p>記録できませんでした。</p>'; } finally{ recording=false; lockOv(false); } });
   if(win){ confetti(); SFX.win(); buzz([60,40,60,40,120]); } else { confOn=false; SFX.lose(); buzz(300); }
 }
 
