@@ -47,13 +47,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ov .box{background:var(--paper);border-radius:16px;padding:24px;max-width:480px;border-top:8px solid var(--gold)}
 .ov h2{margin:0 0 8px;font-size:26px}
 .ov p{margin:0 0 14px}
-#help,#rec{position:fixed;z-index:1000}
+#help,#rec,#zk{position:fixed;z-index:1000} #sNew{position:fixed;z-index:1100}
 .ov .box.help{max-width:600px;width:100%;max-height:90vh;max-height:90svh;overflow:auto;font-size:14px}
 .help h2{font-size:22px} .help h3{margin:14px 0 6px;font-size:16px;color:var(--acc)}
 .help p{margin:0 0 8px} .help ol,.help ul{margin:0 0 8px;padding-left:20px} .help li{margin:0 0 3px}
 .hl{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:10px;padding:6px 10px;margin:0 0 6px}
 .hl canvas{width:56px;height:auto} .hl small{display:block;color:#6b6457;font-size:12px}
-.helpBtn{min-height:36px;padding:4px 10px;font-size:13px}
+.helpBtn{min-height:44px;padding:4px 6px;font-size:13px;line-height:1.2}
+.hrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+/* ===== 名産品・おみやげ図鑑 ===== */
+.gift{display:flex;gap:10px;align-items:center;background:#fff;border:2px dashed var(--gold);border-radius:12px;padding:8px;margin-top:8px}
+.gift p{margin:0 0 3px} .giftMsg{font-weight:800;color:var(--acc);font-size:13px} .giftImg{flex:0 0 64px}
+.zkTop{margin:0 0 4px} .zkBar{height:12px;background:#eee6d3;border-radius:6px;overflow:hidden;margin:0 0 10px} .zkBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f2b01e,#ff5a1f);transition:width 1s ease-out}
+.zkDet{position:sticky;top:0;z-index:2;box-shadow:0 4px 10px -6px #0005;display:flex;gap:10px;align-items:center;background:#fff4d6;border-radius:12px;padding:8px 10px;margin:0 0 10px;min-height:104px} .zkDet p{margin:0 0 4px;font-size:13px} .zkDet canvas{flex:0 0 auto}
+.zkGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:0 0 10px}
+.zkCard{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:4px 2px;min-height:44px;font-weight:500;font-size:11px;line-height:1.2}
+.zkCard b{font-size:12px} .zkCard small{display:block;color:#6b6457;font-size:10px} .zkCard.lock{background:#f1ede4} .zkCard.lock b{color:#8f96a3}
+.zkCard.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff5a1f44}
+.sBox{text-align:center;max-width:380px;width:100%;max-height:92vh;max-height:92svh;overflow:auto;background:radial-gradient(circle at 50% 30%,#fff6d0,#fffdf6 60%)!important}
+.sHead{font-weight:800;color:var(--acc);margin:0 0 4px!important} .sImg{display:flex;justify-content:center;animation:sPop .7s cubic-bezier(.2,1.6,.4,1) both} .sImg canvas{filter:drop-shadow(0 6px 10px #0003)}
+.sDesc{font-size:13px} .sCount{font-weight:800;margin:0 0 4px!important}
+@keyframes sPop{from{transform:scale(.2) rotate(-20deg);opacity:0}}
+i.conf{position:fixed;z-index:1200;width:8px;height:6px;pointer-events:none}
 #tut{position:fixed;left:12px;bottom:12px;z-index:950;width:min(400px,calc(100vw - 24px));background:var(--paper);border-radius:14px;border:3px solid var(--gold);box-shadow:0 6px 20px #0006;padding:12px 14px}
 #tut p{margin:0 0 10px;font-size:14px} #tut b.st{display:block;font-size:12px;color:var(--acc);margin-bottom:2px}
 #tut .row button{min-height:44px;padding:4px 10px;font-size:13px}
@@ -117,6 +132,7 @@ body{touch-action:manipulation}
  .note{font-size:10px}
  #tut{position:static;width:auto;box-shadow:none}
 }
+@media(max-width:420px){ .hrow{grid-template-columns:repeat(2,minmax(0,1fr))} }
 /* ===== スマホ横画面：左70％を地図、右30％を操作パネル（パネルだけスクロール） ===== */
 @media (orientation:landscape) and (max-height:540px){
  body{grid-template-columns:minmax(0,7fr) minmax(184px,3fr);grid-template-rows:none;height:100vh;height:100dvh;overflow:hidden}
@@ -129,6 +145,8 @@ body{touch-action:manipulation}
  #hud .row{gap:5px} #hud button{min-height:44px;padding:2px 6px;font-size:13px}
  h1{font-size:12px;line-height:1.3} h1 br,h1 small{display:none}
  .helpBtn{min-height:44px;font-size:11px;padding:2px 4px}
+ .hrow{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .zkDet{min-height:80px} .sBox h2{font-size:18px} .sImg canvas{width:110px!important;height:110px!important}
  .plv{font-size:11px;padding:3px 6px;gap:5px} .plv small{font-size:10px}
  .tw{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
  .tw button{grid-template-columns:1fr;justify-items:center;text-align:center;padding:2px;gap:0;font-size:11px;min-height:44px;line-height:1.25}
@@ -193,6 +211,29 @@ body{touch-action:manipulation}
       <p><small>お金をふやしたゲームは、記録・経験値・地域別の記録に入りません。</small></p>
     </div>
   </div>
+  <div class="ov" id="zk" hidden>
+    <div class="box help" role="dialog" aria-label="おみやげ図鑑">
+      <h2>おみやげ図鑑</h2>
+      <p class="zkTop">集めた名産品 <b id="zkCount"></b></p>
+      <div class="zkBar"><i id="zkBar"></i></div>
+      <div class="zkDet" id="zkDet"></div>
+      <div class="zkGrid" id="zkGrid"></div>
+      <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。</small></p>
+      <div class="row"><button class="acc" id="zkX">閉じる</button></div>
+    </div>
+  </div>
+  <div class="ov" id="sNew" hidden>
+    <div class="box sBox" role="dialog" aria-label="新しい名産品">
+      <p class="sHead">🎁 おみやげ図鑑に新しく登録！</p>
+      <div class="sImg"></div>
+      <h2 id="sName"></h2>
+      <p id="sPref"></p>
+      <p id="sDesc" class="sDesc"></p>
+      <p class="sCount" id="sCount"></p>
+      <div class="zkBar"><i id="sBar"></i></div>
+      <div class="row"><button class="acc" id="sOpen">図鑑を見る</button><button class="alt" id="sClose">閉じる</button></div>
+    </div>
+  </div>
   <div class="ov" id="help" hidden>
     <div class="box help" role="dialog" aria-label="遊び方">
       <h2>遊び方</h2>
@@ -243,6 +284,14 @@ body{touch-action:manipulation}
         <li><b>地域別の記録</b>：遊んだ場所の市区町村ごとに、いちばん良い結果を記録します。「記録」ボタンで見られます。</li>
         <li>記録はこのブラウザの中だけに保存されます。ほかのスマホやパソコンとは共有されません。</li>
       </ul>
+      <h3>名産品とおみやげ図鑑</h3>
+      <ul>
+        <li>ふつうモードで全10ウェーブ守りきると、守った街の人から、お礼にその都道府県の<b>名産品</b>がもらえます。</li>
+        <li>もらった名産品は「図鑑」ボタンの<b>おみやげ図鑑</b>で見られます。まだの名産品はシルエットで出ます。全部で47種類（都道府県ごとに1つ）です。</li>
+        <li>同じ名産品をもう一度もらっても、図鑑の数はふえません。負けたとき、エンドレスモード、開発用のお金を使ったゲームではもらえません。</li>
+        <li>守った場所の都道府県が分からないときは、まちがった名産品をわたさないよう、もらえません。</li>
+        <li>名産品はゲームの中だけのアイテムです。強さは変わりません。</li>
+      </ul>
       <h3>ボーナスとコンボ</h3>
       <ul>
         <li>ウェーブをクリアすると、ボーナスのお金がもらえます。そのウェーブでおうちの体力が1も減らなければ、<b>無傷ボーナス +10</b>がもらえます。</li>
@@ -264,7 +313,7 @@ body{touch-action:manipulation}
 </div>
 <aside>
   <h1>おうちを守れ！<br><span>まちなか</span>タワーディフェンス<small>試作 第2版</small></h1>
-  <div class="row"><button class="alt helpBtn" id="hp2">遊び方・ユニットの説明</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="recGo">記録</button></div>
+  <div class="hrow"><button class="alt helpBtn" id="hp2">遊び方</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="recGo">記録</button><button class="alt helpBtn" id="zkGo">図鑑</button></div>
   <div class="plv" id="plv"></div>
   <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
   <div id="hud">
@@ -1041,7 +1090,7 @@ function supTxt(t){ const T=TW[t.k], i=t.lv-1;
 
 // ===== 記録・プレイヤーレベル・地域 =====
 const SAVE_KEY='ouchi2d_save';
-let PL={xp:0,plays:[],regions:{},total:{plays:0,clears:0,kills:0,bestEndless:0}};
+let PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}};   // col：おみやげ図鑑（名産品のidごとに、もらった日と市区町村名だけ。位置は保存しない）
 try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); if(d&&typeof d.xp==='number') PL=Object.assign(PL,d); }catch(e){}
 const plSave=()=>{ try{ localStorage.setItem(SAVE_KEY,JSON.stringify(PL)); }catch(e){} };
 const needXP=l=>100+50*(l-1);                       // そのレベルから次へ必要な経験値
@@ -1092,6 +1141,7 @@ function record(win,star){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ const b=$('ovX').querySelector('.bar i'); if(b) b.style.width=(after.cur/after.need*100)+'%'; }));
   if(after.lv>before.lv){ setTimeout(()=>{ SFX.combo(12); buzz([40,30,40]); },900); }
   plvUI(); modeUI();
+  if(win&&mode!=='endless') giveSouvenir();   // 名産品は、ふつうモードで全10ウェーブクリアしたときだけ
 }
 let soldKills=0, endWaves=0, devPlay=false;   // devPlay：開発用のお金を使ったゲーム
 // 記録の画面
@@ -1109,7 +1159,7 @@ function openRec(){
 $('recGo').onclick=openRec; $('recX').onclick=()=>$('rec').hidden=true;
 $('rec').onclick=e=>{ if(e.target.id==='rec') $('rec').hidden=true; };
 $('recDel').onclick=()=>{ if($('recDel').textContent!=='本当に消す'){ $('recDel').textContent='本当に消す'; return; }
-  PL={xp:0,plays:[],regions:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; plSave(); plvUI(); modeUI(); ui(); openRec(); };
+  PL={xp:0,plays:[],regions:{},col:{},total:{plays:0,clears:0,kills:0,bestEndless:0}}; plSave(); plvUI(); modeUI(); ui(); openRec(); };
 // 開発用：レベルを直接変える（そのレベルの最初の経験値にする）
 const xpOf=l=>{ let x=0; for(let i=1;i<l;i++) x+=needXP(i); return x; };
 $('devLv').innerHTML=Array.from({length:20},(_,i)=>`<option value="${i+1}">Lv${i+1}</option>`).join('');
@@ -1117,6 +1167,190 @@ const devTo=l=>{ PL.xp=xpOf(l); plSave(); plvUI(); modeUI(); if(phase==='play') 
 $('devSet').onclick=()=>devTo(+$('devLv').value); $('dev15').onclick=()=>devTo(15);
 $('devMoney').onclick=()=>{ if(phase!=='play'||over){ $('devMoney').textContent='ゲームを始めてから使えます'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1500); return; } money+=1000; devPlay=true; ui(); $('msg').textContent='開発用：お金を1000ふやしました。このゲームは記録と経験値に入りません。'; $('devMoney').textContent='+1000しました'; setTimeout(()=>$('devMoney').textContent='お金 +1000（ゲーム中のみ）',1200); };
 plvUI(); modeUI();
+
+// ===== 名産品コレクション（おみやげ図鑑） =====
+// いまは47都道府県に1つずつ。将来、市区町村の名産品を足すときは
+// { id:'m14103_xxx', pref:'神奈川県', muni:'横浜市西区', ... } のように muni を付けて同じ配列に足す
+// （souvenirFor は、市区町村の名産品があればそれを先に選ぶ）
+const SOUV=[
+ {id:'p01',pref:'北海道',name:'木彫り熊',kind:'工芸',art:'bear',desc:'鮭をくわえた姿で知られる、北海道の木彫りの置物。'},
+ {id:'p02',pref:'青森県',name:'りんご',kind:'くだもの',art:'apple',desc:'青森県はりんごの生産量が日本一。'},
+ {id:'p03',pref:'岩手県',name:'南部鉄器',kind:'工芸',art:'kettle',desc:'丈夫な鉄でできた、表面のつぶつぶ模様が特徴の鉄びん。'},
+ {id:'p04',pref:'宮城県',name:'笹かまぼこ',kind:'食べ物',art:'sasakama',desc:'笹の葉の形をした、仙台名物の焼きかまぼこ。'},
+ {id:'p05',pref:'秋田県',name:'きりたんぽ',kind:'食べ物',art:'kiritanpo',desc:'つぶしたご飯を杉の棒に巻いて焼いたもの。鍋にも入れる。'},
+ {id:'p06',pref:'山形県',name:'さくらんぼ',kind:'くだもの',art:'cherry',desc:'山形県はさくらんぼの生産量が日本一。'},
+ {id:'p07',pref:'福島県',name:'赤べこ',kind:'郷土玩具',art:'beko',desc:'首がゆらゆら動く、会津の赤い牛の張り子。'},
+ {id:'p08',pref:'茨城県',name:'納豆',kind:'食べ物',art:'natto',desc:'水戸の名物として知られる、ねばねばの発酵食品。'},
+ {id:'p09',pref:'栃木県',name:'いちご',kind:'くだもの',art:'strawberry',desc:'栃木県は長年いちごの生産量が日本一。'},
+ {id:'p10',pref:'群馬県',name:'高崎だるま',kind:'縁起物',art:'daruma',desc:'まゆが鶴、ひげが亀をかたどった、縁起のよいだるま。'},
+ {id:'p11',pref:'埼玉県',name:'草加せんべい',kind:'食べ物',art:'senbei',desc:'しょうゆ味の、かたくて香ばしい草加名物のせんべい。'},
+ {id:'p12',pref:'千葉県',name:'落花生',kind:'食べ物',art:'peanut',desc:'千葉県は落花生の生産量が日本一。'},
+ {id:'p13',pref:'東京都',name:'江戸切子',kind:'工芸',art:'kiriko',desc:'ガラスに細かい模様を刻んだ、江戸時代から続く工芸品。'},
+ {id:'p14',pref:'神奈川県',name:'箱根寄木細工',kind:'工芸',art:'yosegi',desc:'色のちがう木を組み合わせて模様を作る、箱根の工芸品。'},
+ {id:'p15',pref:'新潟県',name:'笹団子',kind:'食べ物',art:'sasadango',desc:'よもぎの団子を笹の葉で包んで、いぐさでしばった名物。'},
+ {id:'p16',pref:'富山県',name:'ますの寿司',kind:'食べ物',art:'masuzushi',desc:'笹を敷いた丸い器に、ますとご飯をつめた押し寿司。'},
+ {id:'p17',pref:'石川県',name:'金沢金箔',kind:'工芸',art:'kinpaku',desc:'金をとても薄くのばした金箔。金沢は国内の金箔のほとんどを作っている。'},
+ {id:'p18',pref:'福井県',name:'越前がに',kind:'食べ物',art:'crab',desc:'冬においしい、福井県で水あげされるズワイガニ。'},
+ {id:'p19',pref:'山梨県',name:'ぶどう',kind:'くだもの',art:'grape',desc:'山梨県はぶどうの生産量が日本一。'},
+ {id:'p20',pref:'長野県',name:'信州そば',kind:'食べ物',art:'soba',desc:'寒くて涼しい信州で育つそば粉で作る、香りのよいそば。'},
+ {id:'p21',pref:'岐阜県',name:'さるぼぼ',kind:'郷土玩具',art:'sarubobo',desc:'飛騨地方のお守り人形。「さるの赤ちゃん」という意味。'},
+ {id:'p22',pref:'静岡県',name:'お茶',kind:'飲み物',art:'tea',desc:'静岡県は日本有数のお茶どころ。'},
+ {id:'p23',pref:'愛知県',name:'招き猫（常滑焼）',kind:'工芸',art:'maneki',desc:'焼き物の町・常滑で作られる、福を招く猫の置物。'},
+ {id:'p24',pref:'三重県',name:'伊勢えび',kind:'食べ物',art:'ebi',desc:'名前に「伊勢」が付く、三重県を代表する大きなえび。'},
+ {id:'p25',pref:'滋賀県',name:'信楽焼のたぬき',kind:'工芸',art:'shigaraki',desc:'笠をかぶってとっくりを持った、信楽焼の置物。'},
+ {id:'p26',pref:'京都府',name:'八ツ橋',kind:'お菓子',art:'yatsuhashi',desc:'ニッキが香る京都の和菓子。生地であんを包んだ生八ツ橋も人気。'},
+ {id:'p27',pref:'大阪府',name:'たこ焼き',kind:'食べ物',art:'takoyaki',desc:'たこを入れて丸く焼いた、大阪を代表する粉もの。'},
+ {id:'p28',pref:'兵庫県',name:'播州そろばん',kind:'工芸',art:'soroban',desc:'小野市を中心に作られる、伝統的なそろばん。'},
+ {id:'p29',pref:'奈良県',name:'柿の葉寿司',kind:'食べ物',art:'kakinoha',desc:'さばなどの押し寿司を、柿の葉で包んだ奈良の郷土料理。'},
+ {id:'p30',pref:'和歌山県',name:'梅干し',kind:'食べ物',art:'ume',desc:'和歌山県は梅の生産量が日本一。紀州の梅干しは有名。'},
+ {id:'p31',pref:'鳥取県',name:'二十世紀梨',kind:'くだもの',art:'nashi',desc:'さっぱりした甘さとみずみずしさが特徴の、鳥取の梨。'},
+ {id:'p32',pref:'島根県',name:'しじみ',kind:'食べ物',art:'shijimi',desc:'宍道湖でとれる、みそ汁でおなじみの小さな貝。'},
+ {id:'p33',pref:'岡山県',name:'きびだんご',kind:'お菓子',art:'kibidango',desc:'桃太郎のお話でも知られる、岡山のやわらかいおだんご。'},
+ {id:'p34',pref:'広島県',name:'もみじ饅頭',kind:'お菓子',art:'momiji',desc:'もみじの葉の形をした、宮島ゆかりの焼き菓子。'},
+ {id:'p35',pref:'山口県',name:'ふぐ',kind:'食べ物',art:'fugu',desc:'下関はふぐの取り扱いで有名。地元では「ふく」とも呼ぶ。'},
+ {id:'p36',pref:'徳島県',name:'すだち',kind:'くだもの',art:'sudachi',desc:'徳島県が生産のほとんどをしめる、香りのよいかんきつ。'},
+ {id:'p37',pref:'香川県',name:'讃岐うどん',kind:'食べ物',art:'udon',desc:'コシの強さが自慢の、「うどん県」香川の名物。'},
+ {id:'p38',pref:'愛媛県',name:'みかん',kind:'くだもの',art:'mikan',desc:'あたたかい気候で育つ、愛媛を代表するかんきつ。'},
+ {id:'p39',pref:'高知県',name:'かつおのたたき',kind:'食べ物',art:'katsuo',desc:'かつおの表面をわらの火であぶった、土佐の名物料理。'},
+ {id:'p40',pref:'福岡県',name:'辛子明太子',kind:'食べ物',art:'mentai',desc:'すけとうだらの卵をからく味付けした、博多の名物。'},
+ {id:'p41',pref:'佐賀県',name:'有田焼',kind:'工芸',art:'arita',desc:'白い器にあざやかな絵付けをした、日本で最初の磁器のひとつ。'},
+ {id:'p42',pref:'長崎県',name:'カステラ',kind:'お菓子',art:'castella',desc:'ポルトガルから伝わったお菓子をもとに、長崎で生まれた焼き菓子。'},
+ {id:'p43',pref:'熊本県',name:'肥後てまり',kind:'郷土玩具',art:'temari',desc:'色とりどりの糸で模様をかがった、熊本の伝統的なてまり。'},
+ {id:'p44',pref:'大分県',name:'かぼす',kind:'くだもの',art:'kabosu',desc:'大分県が生産のほとんどをしめる、さわやかなかんきつ。'},
+ {id:'p45',pref:'宮崎県',name:'マンゴー',kind:'くだもの',art:'mango',desc:'完熟して自然に落ちるまで育てる、宮崎の赤いマンゴー。'},
+ {id:'p46',pref:'鹿児島県',name:'桜島大根',kind:'食べ物',art:'daikon',desc:'桜島で作られる、世界一大きいといわれる丸い大根。'},
+ {id:'p47',pref:'沖縄県',name:'シーサー',kind:'工芸',art:'shisa',desc:'屋根や門に置かれる、沖縄の魔よけの獅子。'}
+];
+const PREFS=SOUV.filter(x=>!x.muni).map(x=>x.pref);
+// 地域から名産品を選ぶ。都道府県が47のどれとも一致しないときは null（まちがった名産品はわたさない）
+function souvenirFor(r){
+  if(!r||!r.pref) return null;
+  const pref=String(r.pref).trim(); if(!PREFS.includes(pref)) return null;
+  return SOUV.find(x=>x.pref===pref&&x.muni&&x.muni===r.name) || SOUV.find(x=>x.pref===pref&&!x.muni) || null;
+}
+
+// ----- 名産品のイラスト（キャラクターと同じ、ふちどり＋かわいい顔のタッチ） -----
+function drawSouv(c,art,x,y,s,locked){
+  c.save(); c.translate(x,y); c.scale(s,s); c.lineJoin='round'; c.lineCap='round'; c.lineWidth=.06; c.strokeStyle=INK;
+  const F=f=>{ c.fillStyle=f; c.fill(); c.stroke(); };
+  const face=(fx=0,fy=.1,k=1)=>{ c.fillStyle=INK; ell(c,fx-.17*k,fy,.05*k,.065*k); c.fill(); ell(c,fx+.17*k,fy,.05*k,.065*k); c.fill();
+    c.fillStyle='#ff8fab'; ell(c,fx-.3*k,fy+.1*k,.07*k,.045*k); c.fill(); ell(c,fx+.3*k,fy+.1*k,.07*k,.045*k); c.fill();
+    c.lineWidth=.045; c.beginPath(); c.arc(fx,fy+.06*k,.08*k,.25,Math.PI-.25); c.stroke(); c.lineWidth=.06; };
+  const leaf=(lx,ly,r,col='#5aa13a')=>{ c.save(); c.translate(lx,ly); c.rotate(r); ell(c,.14,0,.16,.07); F(col); c.restore(); };
+  const fruit=(col,{rx=.6,ry=.56,lv=true,stem=true}={})=>{ if(stem){ c.beginPath(); c.moveTo(0,-ry+.05); c.lineTo(.05,-ry-.12); c.stroke(); } ell(c,0,.08,rx,ry); F(col); c.fillStyle='#ffffff55'; ell(c,-rx*.45,-ry*.3,rx*.18,ry*.12,-.5); c.fill(); if(lv) leaf(.06,-ry-.06,-.4); };
+  const A={
+   apple:()=>{ fruit('#e0353b'); face(0,.12); },
+   mikan:()=>{ fruit('#ff9a1f',{rx:.64,ry:.52}); c.fillStyle='#e07b00'; for(const [a,b] of [[-.3,.3],[.3,.35],[0,.45],[.35,-.05]]){ ell(c,a,b,.02,.02); c.fill(); } face(0,.1); },
+   kabosu:()=>{ fruit('#7cbf3a',{rx:.58,ry:.54}); face(0,.12); },
+   sudachi:()=>{ fruit('#4f9d2a',{rx:.46,ry:.44}); c.save(); c.translate(.42,.32); ell(c,0,0,.26,.26); F('#d9f0a3'); c.strokeStyle='#8fbf4f'; for(let i=0;i<8;i++){ const a=i*Math.PI/4; c.beginPath(); c.moveTo(0,0); c.lineTo(Math.cos(a)*.2,Math.sin(a)*.2); c.stroke(); } c.restore(); c.strokeStyle=INK; face(-.12,.05,.8); },
+   nashi:()=>{ fruit('#d8dc5a',{rx:.6,ry:.56}); c.fillStyle='#9a9a2a'; for(const [a,b] of [[-.3,-.1],[.25,-.2],[.35,.3],[-.2,.42],[0,-.3]]){ ell(c,a,b,.025,.025); c.fill(); } face(0,.12); },
+   mango:()=>{ c.save(); c.rotate(-.35); ell(c,0,.05,.48,.66); F('#e84a3a'); c.fillStyle='#ffb02e'; c.beginPath(); c.ellipse(0,.05,.48,.66,0,Math.PI*.15,Math.PI*.95); c.fill(); c.beginPath(); c.ellipse(0,.05,.48,.66,0,0,7); c.stroke(); c.restore(); leaf(.1,-.62,-.6); face(0,.08); },
+   strawberry:()=>{ c.beginPath(); c.moveTo(0,.7); c.bezierCurveTo(-.75,.2,-.65,-.5,0,-.42); c.bezierCurveTo(.65,-.5,.75,.2,0,.7); c.closePath(); F('#e8333f'); c.fillStyle='#ffe066'; for(const [a,b] of [[-.3,-.1],[.3,-.1],[0,.05],[-.2,.3],[.2,.3],[0,.5],[-.4,.15],[.4,.15]]){ ell(c,a,b,.025,.04); c.fill(); }
+     c.beginPath(); for(let i=0;i<6;i++){ const a=Math.PI+i*Math.PI/5; c.lineTo(Math.cos(a)*.38,-.48+Math.sin(a)*.18); c.lineTo(Math.cos(a+.3)*.12,-.42); } c.closePath(); F('#4f9d2a'); face(0,.05,.9); },
+   cherry:()=>{ c.beginPath(); c.moveTo(-.3,.15); c.quadraticCurveTo(-.1,-.5,.15,-.75); c.moveTo(.32,.2); c.quadraticCurveTo(.3,-.4,.15,-.75); c.stroke(); leaf(.15,-.75,-.3); ell(c,-.32,.32,.32,.32); F('#d6233a'); ell(c,.34,.36,.32,.32); F('#e8333f'); face(-.32,.32,.6); face(.34,.36,.6); },
+   grape:()=>{ leaf(.05,-.72,-.5,'#6aa83a'); c.beginPath(); c.moveTo(0,-.75); c.lineTo(0,-.55); c.stroke(); const P=[[-.3,-.35],[0,-.38],[.3,-.35],[-.45,-.05],[-.15,-.05],[.15,-.05],[.45,-.05],[-.3,.25],[0,.25],[.3,.25],[-.15,.52],[.15,.52]]; for(const [a,b] of P){ ell(c,a,b,.19,.19); F('#7a3fa0'); } c.fillStyle='#ffffff55'; for(const [a,b] of P){ ell(c,a-.06,b-.06,.05,.04); c.fill(); } face(0,0,.8); },
+   ume:()=>{ ell(c,0,.08,.6,.56); F('#d9364a'); c.strokeStyle='#a8202f'; c.lineWidth=.04; for(const [a,b,r] of [[-.25,-.15,.2],[.25,.2,.22],[-.1,.35,.15]]){ c.beginPath(); c.arc(a,b,r,0,2); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; face(0,.1); },
+   daikon:()=>{ for(const r of [-.5,-.15,.2,.5]) { c.save(); c.translate(0,-.35); c.rotate(r); ell(c,0,-.3,.12,.32); F('#4f9d2a'); c.restore(); } ell(c,0,.18,.66,.56); F('#fbfaf3'); c.beginPath(); c.moveTo(-.1,.72); c.lineTo(0,.88); c.lineTo(.1,.72); c.stroke(); face(0,.18); },
+   peanut:()=>{ c.save(); c.rotate(-.4); c.beginPath(); c.ellipse(0,-.32,.34,.38,0,Math.PI*1.1,Math.PI*1.9+Math.PI*2); c.ellipse(0,.32,.34,.38,0,-Math.PI*.1,Math.PI*1.1); c.closePath(); c.beginPath(); ell(c,0,-.3,.34,.38); F('#e0c08a'); ell(c,0,.32,.36,.4); F('#e0c08a'); c.strokeStyle='#b8925a'; c.lineWidth=.03; for(let i=-2;i<=2;i++){ c.beginPath(); c.moveTo(i*.12,-.6); c.lineTo(i*.12,.65); c.stroke(); } c.restore(); c.strokeStyle=INK; c.lineWidth=.06; face(.12,.3,.7); },
+   natto:()=>{ rrect(c,-.7,-.35,1.4,.95,.1); F('#f4f1e8'); rrect(c,-.6,-.25,1.2,.75,.06); F('#c98c3a'); c.fillStyle='#a8692a'; for(let i=0;i<14;i++){ ell(c,-.5+(i%7)*.17,-.1+Math.floor(i/7)*.3,.07,.06); c.fill(); } c.strokeStyle='#ffffffaa'; c.lineWidth=.02; c.beginPath(); c.moveTo(-.3,0); c.quadraticCurveTo(0,-.7,.3,0); c.stroke(); c.strokeStyle=INK; c.lineWidth=.06; face(0,.28,.8); },
+   senbei:()=>{ ell(c,0,.05,.68,.62); F('#c9853a'); c.fillStyle='#8a5320'; for(const [a,b,r] of [[-.3,-.2,.08],[.25,-.3,.06],[.35,.25,.09],[-.25,.35,.07]]){ ell(c,a,b,r,r*.8); c.fill(); } rrect(c,-.28,-.65,.56,.3,.05); F('#24312a'); face(0,.12); },
+   kiritanpo:()=>{ c.lineWidth=.1; c.strokeStyle='#c9a06a'; c.beginPath(); c.moveTo(-.65,.65); c.lineTo(.7,-.7); c.stroke(); c.lineWidth=.06; c.strokeStyle=INK; c.save(); c.rotate(-Math.PI/4); rrect(c,-.62,-.24,1.24,.48,.24); F('#f6e3b4'); c.fillStyle='#d9a55a'; for(const a of [-.4,-.1,.2,.45]){ ell(c,a,-.05,.08,.18); c.fill(); } c.restore(); face(0,.05,.8); },
+   kibidango:()=>{ c.lineWidth=.08; c.strokeStyle='#c9a06a'; c.beginPath(); c.moveTo(0,.85); c.lineTo(0,-.85); c.stroke(); c.lineWidth=.06; c.strokeStyle=INK; for(const [b,col] of [[-.5,'#f6ecd0'],[0,'#f1e2b8'],[.5,'#ecd7a0']]){ ell(c,0,b,.32,.25); F(col); } face(0,0,.6); },
+   sasadango:()=>{ for(const r of [-.6,0,.6]){ c.save(); c.rotate(r); ell(c,0,0,.25,.75); F('#3f8a3a'); c.restore(); } ell(c,0,.05,.42,.38); F('#6aa84f'); c.strokeStyle='#d9c27a'; c.lineWidth=.06; c.beginPath(); c.moveTo(-.5,-.3); c.lineTo(.5,.4); c.moveTo(.5,-.3); c.lineTo(-.5,.4); c.stroke(); c.strokeStyle=INK; face(0,.08,.7); },
+   sasakama:()=>{ c.beginPath(); c.moveTo(-.75,.1); c.quadraticCurveTo(-.2,-.55,.75,-.1); c.quadraticCurveTo(.2,.6,-.75,.1); c.closePath(); F('#fbf3e0'); c.fillStyle='#d9a55a'; for(const a of [-.35,0,.35]){ ell(c,a,0,.1,.05,-.3); c.fill(); } c.beginPath(); c.moveTo(-.75,.1); c.lineTo(-.92,.22); c.stroke(); face(0,.1,.7); },
+   masuzushi:()=>{ ell(c,0,.25,.8,.42); F('#c9a06a'); ell(c,0,.05,.78,.4); F('#5aa13a'); ell(c,0,.0,.66,.32); F('#ff9e8a'); c.strokeStyle='#ffffff88'; c.lineWidth=.04; for(const a of [-.4,0,.4]){ c.beginPath(); c.moveTo(a-.1,-.2); c.lineTo(a+.1,.2); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; face(0,.02,.6); },
+   kakinoha:()=>{ for(const [a,r] of [[-.38,-.12],[.38,.12]]){ c.save(); c.translate(a,.05); c.rotate(r); rrect(c,-.34,-.5,.68,1,.18); F('#4f8f3a'); c.strokeStyle='#2f6a24'; c.beginPath(); c.moveTo(0,-.45); c.lineTo(0,.45); c.stroke(); c.strokeStyle=INK; c.restore(); } face(.38,.05,.6); },
+   takoyaki:()=>{ c.beginPath(); c.moveTo(-.85,.05); c.lineTo(.85,.05); c.lineTo(.6,.55); c.lineTo(-.6,.55); c.closePath(); F('#d8b98a'); for(const [a,b] of [[-.42,-.02],[0,-.08],[.42,-.02],[-.2,-.35],[.22,-.35]]){ ell(c,a,b,.24,.22); F('#c9853a'); c.fillStyle='#5a2e14'; c.fillRect(a-.2,b-.12,.4,.08); c.fillStyle='#4f9d2a'; ell(c,a+.05,b-.05,.03,.03); c.fill(); } face(0,-.08,.55); },
+   soba:()=>{ ell(c,0,-.05,.85,.3); F('#5a3b2a'); c.beginPath(); c.moveTo(-.85,-.05); c.quadraticCurveTo(-.8,.75,0,.75); c.quadraticCurveTo(.8,.75,.85,-.05); F('#2b2b33'); ell(c,0,-.05,.72,.22); F('#8a7a6a'); c.strokeStyle='#5a4a3a'; c.lineWidth=.03; for(const a of [-.4,-.15,.1,.35]){ c.beginPath(); c.moveTo(a,-.2); c.quadraticCurveTo(a+.1,-.05,a,.1); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; c.fillStyle='#d62b2b'; c.fillRect(-.6,.25,1.2,.06); face(0,.42,.6); },
+   udon:()=>{ ell(c,0,-.05,.85,.3); F('#e0c08a'); c.beginPath(); c.moveTo(-.85,-.05); c.quadraticCurveTo(-.8,.75,0,.75); c.quadraticCurveTo(.8,.75,.85,-.05); F('#f4f1e8'); ell(c,0,-.05,.72,.22); F('#fdfbf3'); c.strokeStyle='#d9c9a0'; c.lineWidth=.05; for(const a of [-.4,-.13,.14,.4]){ c.beginPath(); c.moveTo(a,-.2); c.quadraticCurveTo(a+.1,-.05,a,.1); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; c.fillStyle='#4f9d2a'; ell(c,.35,-.1,.06,.03); c.fill(); c.fillStyle='#3a6fd6'; c.fillRect(-.6,.25,1.2,.06); face(0,.42,.6); },
+   tea:()=>{ c.strokeStyle='#cfd8dc'; c.lineWidth=.05; for(const a of [-.2,.1]){ c.beginPath(); c.moveTo(a,-.55); c.quadraticCurveTo(a+.15,-.75,a,-.95); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; c.beginPath(); c.moveTo(-.6,-.35); c.lineTo(.6,-.35); c.lineTo(.48,.6); c.lineTo(-.48,.6); c.closePath(); F('#f4f1e8'); ell(c,0,-.35,.6,.12); F('#7cbf3a'); leaf(.4,.25,-.4,'#4f9d2a'); face(0,.15,.8); },
+   ebi:()=>{ c.beginPath(); c.moveTo(.45,-.4); c.quadraticCurveTo(1,-.9,.3,-.95); c.moveTo(.5,-.35); c.quadraticCurveTo(.95,-.6,.85,-.95); c.stroke(); c.beginPath(); c.arc(0,0,.62,-.6,Math.PI*.95); c.lineTo(-.5,.2); c.arc(0,0,.3,Math.PI*.95,-.6,true); c.closePath(); F('#d9362a'); c.strokeStyle='#a8202f'; for(const a of [0,.5,1,1.5,2]){ c.beginPath(); c.moveTo(Math.cos(a)*.32,Math.sin(a)*.32); c.lineTo(Math.cos(a)*.6,Math.sin(a)*.6); c.stroke(); } c.strokeStyle=INK; c.beginPath(); c.moveTo(-.62,.05); c.lineTo(-.9,.25); c.lineTo(-.7,.35); c.closePath(); F('#d9362a'); face(.35,-.35,.5); },
+   crab:()=>{ for(const s of [-1,1]){ for(const a of [.3,.6,.9]){ c.beginPath(); c.moveTo(s*.4,.2); c.lineTo(s*(.6+a*.25),.25+a*.3); c.stroke(); } c.save(); c.translate(s*.6,-.3); ell(c,0,0,.2,.14); F('#e0453a'); c.beginPath(); c.moveTo(s*.1,-.1); c.lineTo(s*.2,-.3); c.lineTo(s*.25,-.05); c.stroke(); c.restore(); } ell(c,0,.15,.55,.38); F('#e0453a'); c.fillStyle='#fff'; ell(c,-.17,-.2,.08,.08); c.fill(); c.stroke(); ell(c,.17,-.2,.08,.08); c.fill(); c.stroke(); c.fillStyle=INK; ell(c,-.17,-.2,.035,.035); c.fill(); ell(c,.17,-.2,.035,.035); c.fill(); c.fillStyle='#ff8fab'; ell(c,-.3,.15,.07,.045); c.fill(); ell(c,.3,.15,.07,.045); c.fill(); c.lineWidth=.045; c.beginPath(); c.arc(0,.12,.08,.25,Math.PI-.25); c.stroke(); },
+   shijimi:()=>{ for(const [a,b,r] of [[-.4,.25,-.3],[.4,.25,.3],[0,-.05,0]]){ c.save(); c.translate(a,b); c.rotate(r); c.beginPath(); c.moveTo(-.4,.15); c.quadraticCurveTo(0,-.6,.4,.15); c.quadraticCurveTo(0,.35,-.4,.15); F('#4a4038'); c.strokeStyle='#8a7a6a'; c.lineWidth=.03; for(const k of [-.2,0,.2]){ c.beginPath(); c.moveTo(k,.2); c.lineTo(k*.4,-.2); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; c.restore(); } face(0,0,.55); },
+   fugu:()=>{ c.fillStyle='#e0c08a'; for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; c.beginPath(); c.moveTo(Math.cos(a)*.55,Math.sin(a)*.5); c.lineTo(Math.cos(a)*.72,Math.sin(a)*.66); c.stroke(); } c.beginPath(); c.moveTo(-.55,0); c.lineTo(-.85,-.25); c.lineTo(-.85,.25); c.closePath(); F('#9a8a6a'); ell(c,0,0,.6,.55); F('#e8d9b0'); c.fillStyle='#fff'; c.beginPath(); c.ellipse(0,0,.6,.55,0,.2,Math.PI-.2); c.fill(); c.fillStyle='#5a4a3a'; for(const [a,b] of [[-.1,-.3],[.2,-.35],[.3,-.15],[-.3,-.2]]){ ell(c,a,b,.05,.05); c.fill(); } c.beginPath(); c.ellipse(0,0,.6,.55,0,0,7); c.stroke(); face(.15,.02,.7); },
+   katsuo:()=>{ ell(c,0,.3,.85,.32); F('#f4f1e8'); for(let i=0;i<4;i++){ c.save(); c.translate(-.45+i*.3,.0); c.rotate(-.2); rrect(c,-.16,-.3,.32,.55,.06); F('#c8323a'); c.fillStyle='#6a4a3a'; c.fillRect(-.16,-.3,.32,.08); c.restore(); } c.fillStyle='#4f9d2a'; for(const [a,b] of [[-.4,-.15],[0,-.2],[.35,-.1],[.15,.1]]){ ell(c,a,b,.04,.03); c.fill(); } face(0,.32,.55); },
+   mentai:()=>{ for(const [a,r] of [[-.25,-.3],[.25,.3]]){ c.save(); c.translate(a,0); c.rotate(r); ell(c,0,0,.28,.68); F('#e8485a'); c.fillStyle='#ff9aa8'; for(let i=0;i<6;i++){ ell(c,(i%2-.5)*.18,-.45+i*.17,.04,.04); c.fill(); } c.restore(); } face(0,.05,.6); },
+   castella:()=>{ rrect(c,-.8,-.4,1.6,.85,.05); F('#ffd66b'); c.fillStyle='#8a4a1a'; c.fillRect(-.8,-.4,1.6,.18); c.beginPath(); c.rect(-.8,-.4,1.6,.85); c.stroke(); c.fillStyle='#fff'; c.fillRect(-.82,.42,1.64,.1); face(0,.12,.8); },
+   yatsuhashi:()=>{ for(const [a,col] of [[-.2,'#e8d4a8'],[.2,'#f1e2c0']]){ c.save(); c.translate(a,0); c.beginPath(); c.moveTo(-.55,.45); c.lineTo(.55,.45); c.lineTo(0,-.5); c.closePath(); F(col); c.restore(); } ell(c,.2,.25,.16,.1); F('#7a3a3a'); face(.05,.15,.55); },
+   momiji:()=>{ c.beginPath(); for(let i=0;i<5;i++){ const a=-Math.PI/2+(i-2)*.62; c.lineTo(Math.cos(a)*.78,Math.sin(a)*.78+.15); c.lineTo(Math.cos(a+.31)*.38,Math.sin(a+.31)*.38+.15); } c.lineTo(0,.6); c.closePath(); F('#c9853a'); c.beginPath(); c.moveTo(0,.55); c.lineTo(0,.85); c.stroke(); face(0,.1,.7); },
+   bear:()=>{ rrect(c,-.75,.45,1.5,.25,.06); F('#8a5a2b'); ell(c,0,.05,.6,.42); F('#7a4a28'); ell(c,.42,-.25,.3,.26); F('#7a4a28'); ell(c,.25,-.48,.08,.08); F('#7a4a28'); ell(c,.58,-.48,.08,.08); F('#7a4a28'); c.strokeStyle='#5a3418'; c.lineWidth=.03; for(let i=0;i<6;i++){ c.beginPath(); c.moveTo(-.5+i*.17,-.2); c.lineTo(-.45+i*.17,.3); c.stroke(); } c.strokeStyle=INK; c.lineWidth=.06; for(const a of [-.4,-.1,.2,.45]){ rrect(c,a-.08,.3,.16,.2,.04); F('#7a4a28'); } c.save(); c.translate(.62,-.12); c.rotate(.4); ell(c,0,0,.26,.08); F('#d98a6a'); c.restore(); c.fillStyle=INK; ell(c,.5,-.3,.035,.04); c.fill(); ell(c,.36,-.3,.035,.04); c.fill(); },
+   kettle:()=>{ c.lineWidth=.08; c.beginPath(); c.arc(0,-.25,.45,Math.PI*1.1,Math.PI*1.9); c.stroke(); c.lineWidth=.06; c.beginPath(); c.moveTo(.45,.1); c.lineTo(.85,-.15); c.lineTo(.8,0); c.lineTo(.5,.25); c.closePath(); F('#2e2e33'); ell(c,0,.2,.6,.48); F('#3a3a42'); rrect(c,-.25,-.32,.5,.12,.04); F('#2e2e33'); c.fillStyle='#55555f'; for(let i=0;i<5;i++) for(let j=0;j<3;j++){ ell(c,-.4+i*.2,.0+j*.18,.04,.04); c.fill(); } face(0,.25,.7); },
+   kiriko:()=>{ c.beginPath(); c.moveTo(-.55,-.6); c.lineTo(.55,-.6); c.lineTo(.42,.65); c.lineTo(-.42,.65); c.closePath(); F('#3a7bd5'); c.save(); c.clip(); c.strokeStyle='#cfe3ff'; c.lineWidth=.035; for(let i=-3;i<=3;i++){ c.beginPath(); c.moveTo(i*.18-.3,-.5); c.lineTo(i*.18+.3,.55); c.moveTo(i*.18+.3,-.5); c.lineTo(i*.18-.3,.55); c.stroke(); } c.restore(); c.strokeStyle=INK; c.lineWidth=.06; c.beginPath(); c.moveTo(-.55,-.6); c.lineTo(.55,-.6); c.lineTo(.42,.65); c.lineTo(-.42,.65); c.closePath(); c.stroke(); ell(c,0,-.6,.55,.08); F('#bcd8ff'); face(0,.05,.7); },
+   yosegi:()=>{ rrect(c,-.75,-.5,1.5,1.05,.06); F('#c9a06a'); const cols=['#f1e2c0','#8a5a2b','#d9b27a','#5a3b2a']; for(let i=0;i<6;i++) for(let j=0;j<2;j++){ const x0=-.7+i*.233, y0=-.42+j*.45; c.fillStyle=cols[(i+j)%4]; c.beginPath(); c.moveTo(x0,y0+.2); c.lineTo(x0+.116,y0); c.lineTo(x0+.233,y0+.2); c.lineTo(x0+.116,y0+.4); c.closePath(); c.fill(); } c.beginPath(); c.rect(-.75,-.5,1.5,1.05); c.stroke(); },
+   kinpaku:()=>{ for(const [a,b,r] of [[-.2,.1,-.2],[.15,-.1,.15]]){ c.save(); c.translate(a,b); c.rotate(r); rrect(c,-.42,-.42,.84,.84,.03); F('#f2c94c'); c.fillStyle='#fff3b0'; c.beginPath(); c.moveTo(-.42,-.42); c.lineTo(.1,-.42); c.lineTo(-.42,.1); c.closePath(); c.fill(); c.restore(); } c.fillStyle='#fff'; for(const [a,b] of [[.6,-.6],[-.65,-.5],[.62,.5]]){ c.beginPath(); c.moveTo(a,b-.12); c.lineTo(a+.04,b); c.lineTo(a,b+.12); c.lineTo(a-.04,b); c.closePath(); c.fill(); c.beginPath(); c.moveTo(a-.12,b); c.lineTo(a,b+.04); c.lineTo(a+.12,b); c.lineTo(a,b-.04); c.closePath(); c.fill(); } face(.15,-.05,.6); },
+   soroban:()=>{ rrect(c,-.85,-.45,1.7,.9,.06); F('#6a3a1a'); rrect(c,-.75,-.36,1.5,.72,.03); F('#f1e2c0'); c.fillStyle='#6a3a1a'; c.fillRect(-.75,-.14,1.5,.06); for(let i=0;i<7;i++){ const x0=-.6+i*.2; c.strokeStyle='#6a3a1a'; c.lineWidth=.02; c.beginPath(); c.moveTo(x0,-.36); c.lineTo(x0,.36); c.stroke(); c.strokeStyle=INK; c.lineWidth=.04; c.fillStyle='#3a2414'; ell(c,x0,-.26,.08,.05); c.fill(); for(let k=0;k<3;k++){ ell(c,x0,.02+k*.11+(i%2?.04:0),.08,.045); c.fill(); } } },
+   arita:()=>{ c.beginPath(); c.moveTo(-.8,-.2); c.quadraticCurveTo(-.7,.6,0,.6); c.quadraticCurveTo(.7,.6,.8,-.2); c.closePath(); F('#fbfbfb'); ell(c,0,-.2,.8,.22); F('#f1f4f8'); c.strokeStyle='#2c5aa0'; c.lineWidth=.05; c.beginPath(); c.moveTo(-.6,.1); c.quadraticCurveTo(-.3,.3,0,.1); c.quadraticCurveTo(.3,-.05,.6,.15); c.stroke(); c.fillStyle='#d62b2b'; ell(c,-.25,.28,.06,.06); c.fill(); ell(c,.3,.3,.05,.05); c.fill(); c.strokeStyle=INK; c.lineWidth=.06; rrect(c,-.25,.58,.5,.12,.03); F('#fbfbfb'); },
+   temari:()=>{ ell(c,0,.05,.68,.68); F('#e0353b'); c.lineWidth=.06; const cols=['#ffd54f','#4aa8ff','#fff','#5aa13a']; for(let i=0;i<4;i++){ c.strokeStyle=cols[i]; c.beginPath(); const a=i*Math.PI/4; c.moveTo(Math.cos(a)*.66,.05+Math.sin(a)*.66); c.lineTo(-Math.cos(a)*.66,.05-Math.sin(a)*.66); c.stroke(); } c.strokeStyle='#ffd54f'; c.beginPath(); for(let i=0;i<8;i++){ const a=i*Math.PI/4; c.lineTo(Math.cos(a)*.35,.05+Math.sin(a)*.35); } c.closePath(); c.stroke(); c.strokeStyle=INK; ell(c,0,.05,.68,.68); c.stroke(); },
+   daruma:()=>{ ell(c,0,.1,.64,.72); F('#d62b2b'); ell(c,0,-.1,.4,.34); F('#fbeee0'); c.fillStyle='#f2b01e'; c.fillRect(-.45,.4,.9,.07); c.lineWidth=.07; c.beginPath(); c.moveTo(-.3,-.28); c.quadraticCurveTo(-.15,-.4,-.05,-.26); c.moveTo(.3,-.28); c.quadraticCurveTo(.15,-.4,.05,-.26); c.stroke(); c.lineWidth=.06; c.fillStyle='#fff'; ell(c,-.14,-.12,.09,.09); c.fill(); c.stroke(); ell(c,.14,-.12,.09,.09); c.fill(); c.stroke(); c.fillStyle=INK; ell(c,-.14,-.12,.04,.04); c.fill(); ell(c,.14,-.12,.04,.04); c.fill(); c.beginPath(); c.arc(0,.02,.08,.3,Math.PI-.3); c.stroke(); },
+   beko:()=>{ for(const a of [-.45,-.2,.2,.45]){ rrect(c,a-.08,.25,.16,.4,.05); F('#d62b2b'); } ell(c,-.05,.1,.62,.38); F('#d62b2b'); c.fillStyle=INK; for(const [a,b] of [[-.3,0],[.1,.15],[-.1,-.1]]){ ell(c,a,b,.08,.08); c.fill(); } c.fillStyle='#f2b01e'; ell(c,.3,.05,.05,.05); c.fill(); ell(c,.58,-.32,.3,.26); F('#d62b2b'); c.beginPath(); c.moveTo(.42,-.52); c.lineTo(.36,-.7); c.moveTo(.72,-.52); c.lineTo(.8,-.7); c.stroke(); c.fillStyle='#fff'; ell(c,.5,-.36,.06,.06); c.fill(); ell(c,.68,-.36,.06,.06); c.fill(); c.fillStyle=INK; ell(c,.5,-.36,.03,.03); c.fill(); ell(c,.68,-.36,.03,.03); c.fill(); c.fillStyle='#ff8fab'; ell(c,.6,-.2,.07,.04); c.fill(); },
+   sarubobo:()=>{ for(const s of [-1,1]){ ell(c,s*.42,.1,.16,.3,s*.4); F('#d62b2b'); ell(c,s*.22,.6,.14,.2,s*.2); F('#d62b2b'); } ell(c,0,.25,.32,.38); F('#d62b2b'); c.beginPath(); c.moveTo(-.4,-.15); c.quadraticCurveTo(0,-1.0,.4,-.15); c.lineTo(.45,.0); c.lineTo(-.45,.0); c.closePath(); F('#2b2b2b'); ell(c,0,-.2,.32,.3); F('#d62b2b'); c.fillStyle='#ff8fab'; ell(c,-.16,-.12,.06,.04); c.fill(); ell(c,.16,-.12,.06,.04); c.fill(); },
+   maneki:()=>{ ell(c,0,.3,.5,.42); F('#fbfbfb'); c.save(); c.translate(.38,-.25); c.rotate(-.2); rrect(c,-.11,-.35,.22,.45,.1); F('#fbfbfb'); c.restore(); ell(c,0,-.22,.45,.38); F('#fbfbfb'); c.beginPath(); c.moveTo(-.38,-.4); c.lineTo(-.32,-.7); c.lineTo(-.12,-.52); c.closePath(); F('#fbfbfb'); c.beginPath(); c.moveTo(.38,-.4); c.lineTo(.32,-.7); c.lineTo(.12,-.52); c.closePath(); F('#fbfbfb'); c.fillStyle='#f39a3c'; ell(c,-.22,-.35,.1,.08); c.fill(); rrect(c,-.35,.02,.7,.08,.04); F('#d62b2b'); ell(c,0,.14,.08,.08); F('#f2b01e'); rrect(c,-.2,.35,.4,.25,.1); F('#f2b01e'); face(0,-.2,.8); },
+   shigaraki:()=>{ ell(c,0,.25,.52,.5); F('#8a6a4a'); ell(c,0,.3,.3,.32); F('#f1dfbf'); ell(c,0,-.35,.36,.32); F('#8a6a4a'); c.beginPath(); c.ellipse(0,-.62,.5,.14,0,0,7); F('#c9a06a'); c.beginPath(); c.moveTo(-.25,-.66); c.quadraticCurveTo(0,-.95,.25,-.66); F('#c9a06a'); c.save(); c.translate(-.55,.15); rrect(c,-.13,-.2,.26,.4,.1); F('#e8e2d0'); c.fillStyle=INK; c.font='bold .18px sans-serif'; c.restore(); face(0,-.32,.7); },
+   shisa:()=>{ c.fillStyle='#c26a2a'; for(let i=0;i<9;i++){ const a=Math.PI*.9+i*Math.PI*.15; ell(c,Math.cos(a)*.5,-.15+Math.sin(a)*.42,.14,.14); c.fill(); c.stroke(); } ell(c,0,.35,.5,.36); F('#e08a3a'); ell(c,0,-.15,.42,.36); F('#f0a04a'); c.fillStyle='#fff'; ell(c,-.16,-.22,.1,.1); c.fill(); c.stroke(); ell(c,.16,-.22,.1,.1); c.fill(); c.stroke(); c.fillStyle=INK; ell(c,-.16,-.22,.045,.045); c.fill(); ell(c,.16,-.22,.045,.045); c.fill(); rrect(c,-.22,0,.44,.14,.06); F('#fff'); c.beginPath(); c.moveTo(-.22,.07); c.lineTo(.22,.07); c.stroke(); for(const a of [-.3,.3]){ rrect(c,a-.1,.55,.2,.18,.05); F('#e08a3a'); } }
+  };
+  (A[art]||A.apple)();
+  c.restore();
+  if(locked){ c.save(); c.globalCompositeOperation='source-atop'; c.fillStyle='#8f96a3'; c.fillRect(x-s*1.2,y-s*1.2,s*2.4,s*2.4); c.restore(); }
+}
+// 図鑑やごほうびの絵（キャンバスに描いて返す）。未獲得はシルエット
+function souvCanvas(it,px,locked){ const cv2=document.createElement('canvas'), d=devicePixelRatio||1; cv2.width=cv2.height=px*d; cv2.style.width=cv2.style.height=px+'px'; const g=cv2.getContext('2d'); g.scale(d,d); drawSouv(g,it.art,px/2,px/2,px*.4,locked); return cv2; }
+
+// 名産品をもらう（記録のあと、通常モードで全10ウェーブクリアしたときだけ）
+function giveSouvenir(){
+  const box=document.createElement('div'); box.className='gift';
+  const it=souvenirFor(region);
+  if(!it){ box.innerHTML='<p><b>名産品</b>：守った場所の都道府県が分からなかったため、今回は名産品をもらえませんでした。</p>'; $('ovX').appendChild(box); return; }
+  PL.col=PL.col||{};
+  const isNew=!PL.col[it.id];
+  if(isNew) PL.col[it.id]={at:Date.now(),region:regLabel(region),times:1}; else PL.col[it.id].times=(PL.col[it.id].times||1)+1;
+  if(PL.plays[0]) PL.plays[0].gift=it.id;
+  plSave();
+  const got=Object.keys(PL.col).length;
+  box.innerHTML=`<div class="giftImg"></div><div><p class="giftMsg">「街を守ってくれてありがとう！ お礼に名産品をプレゼントします！」</p><p><b>${it.name}</b>（${it.pref}・${esc(regLabel(region).replace(/（.*）/,''))}）${isNew?' <span class="new">NEW！</span>':'<small>（図鑑に登録ずみ）</small>'}</p><p><small>おみやげ図鑑 ${got}／${PREFS.length}</small></p></div>`;
+  box.querySelector('.giftImg').appendChild(souvCanvas(it,64,false));
+  $('ovX').appendChild(box);
+  if(isNew) setTimeout(()=>newSouv(it,got),700);
+}
+// 初めてもらったときの特別な演出
+function newSouv(it,got){
+  const el=$('sNew'); el.querySelector('.sImg').innerHTML=''; el.querySelector('.sImg').appendChild(souvCanvas(it,150,false));
+  $('sName').textContent=it.name; $('sPref').textContent=`${it.pref}の名産品（${it.kind}）`; $('sDesc').textContent=it.desc;
+  $('sCount').textContent=`おみやげ図鑑 ${got}／${PREFS.length}`; $('sBar').style.width='0%';
+  el.hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{ $('sBar').style.width=(got/PREFS.length*100)+'%'; }));
+  SFX.win(); buzz([40,30,40,30,80]);
+  const cb=el.querySelector('.sBox').getBoundingClientRect(); burstDom(cb.left+cb.width/2,cb.top+cb.height*.3);
+}
+// DOMの上に紙吹雪を少しだけ（軽くするため24枚）
+function burstDom(x,y){ if(!Element.prototype.animate) return; for(let i=0;i<24;i++){ const d=document.createElement('i'); d.className='conf';
+  d.style.left=x+'px'; d.style.top=y+'px'; d.style.background=['#ff3d6e','#ffd54f','#4aa8ff','#7cff6b','#ff5a1f'][i%5]; document.body.appendChild(d);
+  const a=Math.random()*Math.PI*2, r=80+Math.random()*120; d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+120}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove(); } }
+$('sClose').onclick=()=>$('sNew').hidden=true;
+$('sOpen').onclick=()=>{ $('sNew').hidden=true; openZukan(); };
+
+// ===== おみやげ図鑑 =====
+let zkSel=null;
+function openZukan(){
+  PL.col=PL.col||{};
+  const got=SOUV.filter(x=>PL.col[x.id]).length, all=SOUV.length;
+  $('zkCount').textContent=`${got}／${all}（${Math.round(got/all*100)}％）`; $('zkBar').style.width=(got/all*100)+'%';
+  const g=$('zkGrid'); g.innerHTML='';
+  for(const it of SOUV){ const has=!!PL.col[it.id]; const b=document.createElement('button'); b.type='button'; b.className='zkCard'+(has?'':' lock'); b.dataset.id=it.id;
+    b.appendChild(souvCanvas(it,56,!has)); const t=document.createElement('span'); t.innerHTML=`<b>${has?it.name:'？？？'}</b><small>${it.pref}</small>`; b.appendChild(t); g.appendChild(b); }
+  zkShow(zkSel||SOUV.find(x=>PL.col[x.id])?.id||SOUV[0].id);
+  $('zk').hidden=false; $('zk').querySelector('.box').scrollTop=0;
+}
+function zkShow(id){
+  zkSel=id; const it=SOUV.find(x=>x.id===id), has=PL.col&&PL.col[id];
+  for(const b of $('zkGrid').children) b.classList.toggle('on',b.dataset.id===id);
+  const d=$('zkDet'); d.innerHTML=''; d.appendChild(souvCanvas(it,88,!has));
+  const t=document.createElement('div');
+  if(has){ const x=new Date(has.at); t.innerHTML=`<p><b>${it.name}</b> <small>${it.pref}・${it.kind}</small></p><p>${it.desc}</p><p><small>${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()} に${esc(has.region)}を守ってもらいました${has.times>1?`（${has.times}回）`:''}</small></p>`; }
+  else t.innerHTML=`<p><b>？？？</b> <small>${it.pref}</small></p><p>${it.pref}の街を、ふつうモードで全10ウェーブ守りきるともらえます。</p>`;
+  d.appendChild(t);
+}
+$('zkGrid').onclick=e=>{ const b=e.target.closest('.zkCard'); if(b) zkShow(b.dataset.id); };
+$('zkGo').onclick=openZukan; $('zkX').onclick=()=>$('zk').hidden=true;
+$('zk').onclick=e=>{ if(e.target.id==='zk') $('zk').hidden=true; };
 
 // ===== 遊び方 =====
 const ENd={crow:'数が多い。足が速いけれど、体力は少ない。',tanu:'ウェーブ2から登場。カラスより体力が多い。',boar:'ウェーブ5と10に2体ずつ、ウェーブ6からは毎回1体（少し弱め）。とても体力が多いけれど、足はおそい。'};
