@@ -143,6 +143,22 @@ i.conf{position:fixed;z-index:1200;width:8px;height:6px;pointer-events:none}
 #res button b{font-weight:800} #res small{display:block;color:#6b6457;font-size:11px}
 #res li.info{font-size:13px;color:#6b6457;padding:2px 4px}
 .home{font-size:30px;line-height:1;transform:translate(-50%,-90%);display:inline-block}
+/* ===== 第8段階：防衛作戦の設定・防衛難易度 ===== */
+#setup{background:#fff4d6;border:3px solid var(--gold);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+#setup p{margin:0} .setT{font-weight:800} .setT small{font-weight:500;color:#6b6457;font-size:11px;margin-left:4px}
+.dfNum{font-size:14px;font-weight:800} .dfNum b{font-size:24px;color:var(--acc)} .dfRank{font-weight:800;color:#a8670a} .dfX{color:var(--ink);font-size:12px;background:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap} .dfWhy{font-size:12px;color:#4a4438} .dfMd{font-size:11px;color:#6b6457}
+.setBtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.setBtns button,#slotRow button{min-height:44px;padding:2px 3px;font-size:12px;line-height:1.2;background:#fff;color:var(--ink);border:2px solid var(--line)}
+.setBtns button small{display:block;font-size:10px;font-weight:500;color:#6b6457}
+.setBtns button.on,#slotRow button.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff5a1f44}
+#slotRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px} #slotRow[hidden]{display:none!important}
+#setMsg{font-size:11px;color:#4a4438}
+#setup .row button{min-height:44px;padding:4px 8px}
+#chips #dfChip{border-color:#d8452e}
+/* 全国防衛マップのメダル（右上の丸。マスの色はそのまま） */
+.jp{position:relative} .jp.m1::after,.jp.m2::after,.jp.m3::after,.jpLeg .md{content:'';position:absolute;right:1px;top:1px;width:7px;height:7px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px #000a}
+.jp.m1::after,.jpLeg .md.m1{background:#b8743a} .jp.m2::after,.jpLeg .md.m2{background:#c9ced8} .jp.m3::after,.jpLeg .md.m3{background:#ffd700}
+.jpLeg .md{position:static;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 body{touch-action:manipulation}
 @media(max-width:820px){
@@ -160,6 +176,8 @@ body{touch-action:manipulation}
  .pick button{flex:1}
  .note{font-size:10px}
  #tut{position:static;width:auto;box-shadow:none}
+ .setT small,.setBtns button small,.dfMd{display:none}
+ #setup{order:-1;padding:6px 8px;gap:4px} .dfNum b{font-size:20px}
 }
 @media(max-width:420px){ .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} }
 /* ===== スマホ横画面：左70％を地図、右30％を操作パネル（パネルだけスクロール） ===== */
@@ -169,6 +187,7 @@ body{touch-action:manipulation}
  aside{height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-top:0;border-left:4px solid var(--gold);padding:0 8px 8px;gap:6px}
  /* 右パネルの並び：資金・体力・ウェーブと開始・速さ → チュートリアル → 強化（選んだユニット） → ユニット選択 → そのほか */
  #hud{order:-4;top:0;margin:0 -8px;padding:6px 8px;gap:5px}
+ #setup{order:-5;padding:6px;gap:4px} .setT small,.dfMd{display:none} .dfNum b{font-size:18px} .dfWhy{font-size:11px} .setBtns{grid-template-columns:repeat(3,minmax(0,1fr))} .setBtns button small{display:none} #setGo{font-size:12px;white-space:nowrap}
  #tut{order:-3} aside #sel{order:-2} #tw{order:-1} #msg{order:-1}
  #hud .st{gap:4px} #hud .st div{padding:1px 2px;border-radius:8px} #hud .st small{font-size:9px;line-height:1.2} #hud .st b{font-size:15px;line-height:1.2}
  #hud .row{gap:5px} #hud button{min-height:44px;padding:2px 6px;font-size:13px}
@@ -215,7 +234,7 @@ body{touch-action:manipulation}
     <button class="alt" id="hp1">遊び方</button>
     <button class="alt" id="mode">モード：ふつう</button>
   </div>
-  <div id="chips" aria-live="polite"><span id="devChip" hidden>🧪 開発モード</span><span id="evChip" hidden></span></div>
+  <div id="chips" aria-live="polite"><span id="devChip" hidden>🧪 開発モード</span><span id="evChip" hidden></span><span id="dfChip" hidden></span></div>
   <div id="sel" hidden></div>
   <div id="banner" hidden></div>
   <div id="combo" hidden></div>
@@ -266,7 +285,7 @@ body{touch-action:manipulation}
       <div class="zkBar"><i id="zkBar"></i></div>
       <p class="twh">全国防衛マップ</p>
       <div class="jpMap" id="jpMap" role="group" aria-label="全国防衛マップ"></div>
-      <p class="jpLeg"><span class="jp got"></span>名産品あり <span class="jp win"></span>防衛成功 <span class="jp play"></span>挑戦済み <span class="jp none"></span>未挑戦　<small id="jpSum"></small></p>
+      <p class="jpLeg"><span class="jp got"></span>名産品あり <span class="jp win"></span>防衛成功 <span class="jp play"></span>挑戦済み <span class="jp none"></span>未挑戦 <span class="md m3"></span><span class="md m2"></span><span class="md m1"></span>防衛メダル（金・銀・銅）　<small id="jpSum"></small></p>
       <div class="zkDet" id="zkDet"></div>
       <div class="zkGrid" id="zkGrid"></div>
       <p><small>名産品は、守った街の人からのお礼です（ゲームの中だけのアイテムで、実物はもらえません）。ふつうモードで全10ウェーブ守りきると、その都道府県の名産品がもらえます。市区町村の名産品がある街では、そちらが先にもらえます。持っている名産品は「おうちに飾る」で、戦う画面のおうちの横に3つまで飾れます。季節イベントや任務でもらえる記念の品も、同じように飾れます（飾っても強さは変わりません）。全国コンプリートは47都道府県の名産品だけで数えます。</small></p>
@@ -295,7 +314,7 @@ body{touch-action:manipulation}
       <h3>すすめ方</h3>
       <ol>
         <li>地図をクリックして、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押し、出てきた候補から選ぶこともできます。「横浜駅で試す」でもかまいません。</li>
-        <li>「ここを守る！」を押します。おうちのまわり約600mの道から、敵の通り道が2〜3本決まります（読み込みに10秒ほど）。</li>
+        <li>「ここを守る！」を押します。おうちのまわり約600mの道から、敵の通り道が2〜3本決まります（読み込みに10秒ほど）。続けて<b>作戦設定</b>で、敵の出てくる場所と防衛難易度を決めて「この作戦で始める」を押します。</li>
         <li>ユニットの一覧（パソコンは右、スマホは地図の下）でユニットを選び、地図をクリックして置きます。最初のお金は180です。</li>
         <li>「ウェーブ開始」を押すと敵が出てきます。全部いなくなるとウェーブクリアで、ボーナスのお金がもらえます。</li>
         <li>お金でユニットを増やしたり強化したりして、次のウェーブへ進みます。</li>
@@ -326,7 +345,7 @@ body{touch-action:manipulation}
       <h3>記録・レベル・エンドレス</h3>
       <ul>
         <li>ゲームが終わるたびに、結果を記録して<b>経験値</b>がもらえます。経験値がたまると<b>プレイヤーレベル</b>が上がります。</li>
-        <li>経験値：倒した敵1体で1、クリアしたウェーブ1つで8（エンドレスの11以降は12）、全10ウェーブクリアで60、★1つで20。</li>
+        <li>経験値：倒した敵1体で1、クリアしたウェーブ1つで8（エンドレスの11以降は12）、全10ウェーブクリアで60、★1つで20。ウェーブと勝利（60＋★）の分には、防衛難易度の倍率がかかります。</li>
         <li>レベル2で<b>エンドレスモード</b>、レベル3で<b>いぬ郵便屋</b>、レベル6で<b>ふくろう測量士</b>、レベル9で<b>うさぎ看護師</b>、レベル12で<b>くま料理人</b>、レベル15で<b>モグラ工事士</b>が使えるようになります。</li>
         <li>ユニットの一覧は「攻撃」「支援」「資金」に分かれています。支援ユニットは攻撃しませんが、下に回復の回数（❤）、足止めした数（🚧）、支援している味方の数（🍳）が出ます。</li>
         <li>モグラ工事士を置く前は、柵ができる場所が半透明で見えます。</li>
@@ -334,6 +353,17 @@ body{touch-action:manipulation}
         <li><b>エンドレスモード</b>：最初の画面の「モード」ボタンで切り替えます。ウェーブ11からも敵がどんどん強くなり、おうちの体力が0になるまで続きます。何ウェーブまで行けたかを記録します。</li>
         <li><b>地域別の記録</b>：遊んだ場所の市区町村ごとに、いちばん良い結果を記録します。「記録」ボタンで見られます。</li>
         <li>記録はこのブラウザの中だけに保存されます。ほかのスマホやパソコンとは共有されません。</li>
+      </ul>
+      <h3>作戦設定・防衛難易度・防衛メダル</h3>
+      <ul>
+        <li>「ここを守る！」のあと、ユニットを置く前に<b>作戦設定</b>があります。敵の出てくる場所（赤い番号①②③）と、<b>防衛難易度</b>（1〜100）が出ます。</li>
+        <li>難易度は道の形で決まります：敵の通り道がおうちの近くまで別々か（40点）、敵が来る方向の広がり（30点）、おうちまでの道のりの短さ（20点）、まとめて攻撃できる置き場所の少なさ（10点）。一本道の行き止まりのように通り道が途中で合流する場所はかんたんに、3方向から別々に来る場所はむずかしくなります。</li>
+        <li><b>おまかせ</b>（これまでどおりの決め方）、<b>かんたん</b>（1〜40）、<b>標準</b>（41〜60）、<b>高難度</b>（61〜100）、<b>自由設定</b>（地図の白い丸をタップして2〜3か所選ぶ）から選べます。「別の候補」で別の組み合わせになります。道の形で目標の難易度が作れないときは、いちばん近い組み合わせになります（敵の強さは変わりません）。</li>
+        <li>「この作戦で始める」を押すと決まり、そのゲームのあいだは変えられません。「同じ場所でもう一度」では、また作戦設定から始まります。</li>
+        <li>難易度が高いほど、ウェーブクリアと勝利の経験値がふえます（1〜20：1.00倍、21〜40：1.05倍、41〜60：1.15倍、61〜80：1.30倍、81〜100：1.50倍）。倒した敵の経験値は変わりません。</li>
+        <li>ふつうモードで全10ウェーブ守りきると、難易度30以上で🥉銅、60以上で🥈銀、80以上で🥇金の<b>防衛メダル</b>が市区町村ごとにもらえます。低い難易度で守りきっても、もらったメダルはなくなりません。「記録」と、図鑑の全国防衛マップ（マスの右上の丸）で見られます。</li>
+        <li>金メダルで称号「激戦区の守護者」「○○の金メダリスト」、ちがう10の市区町村の金メダルで「難攻不落の守護神」、47都道府県すべての金メダルで「全国激戦区制覇」がもらえます。</li>
+        <li>道路データが取れずデモの道で遊ぶときは、難易度は判定対象外（経験値1.00倍・メダルなし）です。</li>
       </ul>
       <h3>名産品とおみやげ図鑑</h3>
       <ul>
@@ -379,6 +409,14 @@ body{touch-action:manipulation}
   <div class="devBar" id="devBar" hidden>🧪 開発モード中：ここでの記録は、通常の記録とは別に保存されます</div>
   <div class="plv" id="plv"></div>
   <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
+  <div id="setup" hidden role="region" aria-label="防衛作戦の設定">
+    <p class="setT">防衛作戦の設定<small>ユニットを置く前に、敵の出てくる場所を決めます</small></p>
+    <div id="dfBox" aria-live="polite"></div>
+    <div class="setBtns" id="setBtns"><button type="button" data-m="omakase">おまかせ<small>これまでどおり</small></button><button type="button" data-m="easy">かんたん<small>1〜40</small></button><button type="button" data-m="std">標準<small>41〜60</small></button><button type="button" data-m="hard">高難度<small>61〜100</small></button><button type="button" data-m="free">自由設定<small>地図で選ぶ</small></button></div>
+    <div id="slotRow" hidden></div>
+    <p id="setMsg"></p>
+    <div class="row"><button type="button" class="alt" id="setRe">別の候補</button><button type="button" class="acc" id="setGo">この作戦で始める</button></div>
+  </div>
   <div id="hud">
     <div class="st">
       <div><small>お金</small><b id="money">-</b></div>
@@ -562,23 +600,28 @@ function demoRoads(ll){
   return {nodes,ways,real:false};
 }
 
-// 道をグラフにして、おうちまでの最短ルートを3方向から作る
-function buildRoutes(data, ll){
+// 道をグラフにする（おうちから全部の交差点までの道のりを、ダイクストラ法で求めておく）
+function buildGraph(data, ll){
   const {nodes,ways}=data, adj=new Map();
   const dist=(a,b)=>L.latLng(a).distanceTo(b);
   const add=(a,b)=>{ const w=dist(nodes.get(a),nodes.get(b)); if(!adj.has(a)) adj.set(a,[]); if(!adj.has(b)) adj.set(b,[]); adj.get(a).push([b,w]); adj.get(b).push([a,w]); };
   for(const w of ways) for(let i=1;i<w.length;i++) if(nodes.has(w[i-1])&&nodes.has(w[i])) add(w[i-1],w[i]);
   let hn=null, hd=Infinity;
   for(const id of adj.keys()){ const d=dist(nodes.get(id),ll); if(d<hd){hd=d;hn=id;} }
-  // ダイクストラ法（おうちから全部の交差点までの距離）
   const D=new Map([[hn,0]]), prev=new Map(), heap=[[0,hn]], done=new Set();
   const push=x=>{ heap.push(x); let i=heap.length-1; while(i>0){ const p=(i-1)>>1; if(heap[p][0]<=heap[i][0]) break; [heap[p],heap[i]]=[heap[i],heap[p]]; i=p; } };
   const pop=()=>{ const top=heap[0], last=heap.pop(); if(heap.length){ heap[0]=last; let i=0; for(;;){ const l=2*i+1, r=l+1; let m=i; if(l<heap.length&&heap[l][0]<heap[m][0]) m=l; if(r<heap.length&&heap[r][0]<heap[m][0]) m=r; if(m===i) break; [heap[m],heap[i]]=[heap[i],heap[m]]; i=m; } } return top; };
-  while(heap.length){ const [d,u]=pop(); if(done.has(u)) continue; done.add(u);
+  if(hn!=null) while(heap.length){ const [d,u]=pop(); if(done.has(u)) continue; done.add(u);
     for(const [v,w] of adj.get(u)){ const nd=d+w; if(nd<(D.get(v)??Infinity)){ D.set(v,nd); prev.set(v,u); push([nd,v]); } } }
-  // スタート地点：遠い交差点の中から、方角ができるだけばらけるように3か所えらぶ
-  const cand=[];
-  for(const id of D.keys()){ const p=nodes.get(id), g=dist(p,ll); if(g<RADIUS*.7||g>RADIUS) continue;
+  const allEdges=[]; for(const w of ways) for(let i=1;i<w.length;i++){ const a=nodes.get(w[i-1]), b=nodes.get(w[i]); if(a&&b&&dist(a,ll)<RADIUS*1.3) allEdges.push([a,b]); }
+  return {nodes,D,prev,hn,allEdges,ll:L.latLng(ll.lat,ll.lng)};
+}
+// 出現地点（交差点）から、おうちまでの道に沿ったルート
+function routeOf(G,s){ const pts=[]; let c=s; while(c!==undefined){ pts.push(G.nodes.get(c)); c=G.prev.get(c);} pts.push([G.ll.lat,G.ll.lng]); return pts; }
+// おまかせ（これまでの決め方）：遠い交差点の中から、方角ができるだけばらけるように3か所えらぶ
+function omakaseIds(G){
+  const dist=(a,b)=>L.latLng(a).distanceTo(b), ll=G.ll, cand=[];
+  for(const id of G.D.keys()){ const p=G.nodes.get(id), g=dist(p,ll); if(g<RADIUS*.7||g>RADIUS) continue;
     cand.push({id,g,ang:Math.atan2(p[0]-ll.lat,(p[1]-ll.lng)*Math.cos(ll.lat*Math.PI/180))*180/Math.PI}); }
   cand.sort((a,b)=>b.g-a.g);
   const angGap=(a,b)=>{ const d=Math.abs(a-b)%360; return d>180?360-d:d; };
@@ -587,16 +630,104 @@ function buildRoutes(data, ll){
     for(const c of cand){ if(best.length>=3) break; if(best.every(b=>angGap(b.ang,c.ang)>=need)) best.push(c); }
     if(best.length>=3) break;
   }
-  const bestIds=best.map(b=>b.id);
-  const routes=bestIds.map(s=>{ const pts=[]; let c=s; while(c!==undefined){ pts.push(nodes.get(c)); c=prev.get(c);} pts.push([ll.lat,ll.lng]); return pts; });
-  const allEdges=[]; for(const w of ways) for(let i=1;i<w.length;i++){ const a=nodes.get(w[i-1]), b=nodes.get(w[i]); if(a&&b&&dist(a,ll)<RADIUS*1.3) allEdges.push([a,b]); }
-  return {routes, allEdges};
+  return best.map(b=>b.id);
 }
+function buildRoutes(data, ll){ const G=buildGraph(data,ll), ids=omakaseIds(G); return {routes:ids.map(s=>routeOf(G,s)), allEdges:G.allEdges, G, ids}; }
+
+// ===== 第7段階：地形による防衛難易度（1〜100） =====
+// 距離はすべて緯度経度から計算したメートルなので、画面の大きさ・向き・地図の倍率には左右されない
+// 配点と基準は、ここの数字を変えるだけで調整できる
+const DIFF={
+  W:{merge:40,dir:30,dist:20,place:10},           // 各項目の最大配点（①合流 ②方向 ③道のり ④置き場所）
+  ZONE:[50,300], OUTER:[300,600], OUTER_W:.25,     // ① おうちから道のり50〜300m（防衛区域）を75%、その外側を25%で見る（最後の50mは除く）
+  SAME:20, STEP:10, NMAX:3,                        // ① 同じ道のりの地点が20m以内なら同じ流れ。3本に分かれていれば満点
+  DIR_ZONE:[100,300], DIR_FULL:240,                // ② 道のり100〜300mでの敵の位置の方角。方角の広がりが240°で満点
+  DIST:[350,1100],                                 // ③ 道のり（いちばん短い道と平均の中間）が350m以下で満点、1100m以上で0点
+  GRID:50, COVER:170, COVER_D:[50,500], ALL_FULL:40, ANY_FULL:150   // ④ 50mごとの置き場所の見本。射程170m（ねこ警備員）で道をねらえるか
+};
+const RANKS=[[20,1,'かんたん'],[40,2,'やさしい'],[60,3,'ふつう'],[80,4,'むずかしい'],[100,5,'激戦区']];
+const XP_MULT=[[20,1],[40,1.05],[60,1.15],[80,1.3],[100,1.5]];   // 第9段階：経験値の倍率
+const MEDALS=[[80,3],[60,2],[30,1]], MEDAL_N=['','銅','銀','金'], MEDAL_I=['','🥉','🥈','🥇'];   // 第10段階：防衛メダル
+const TARGET={easy:[1,40,'かんたん'],std:[41,60,'標準'],hard:[61,100,'高難度']};
+const rankOf=sc=>RANKS.find(r=>sc<=r[0])||RANKS[4];
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const xpMult=df=>df&&df.ok?XP_MULT.find(r=>df.score<=r[0])[1]:1;
+const medalOf=sc=>(MEDALS.find(m=>sc>=m[0])||[0,0])[1];
+// 場所ごとの計算の準備（おうちを原点にしたメートルの座標と、置き場所の見本）
+function dfCtx(G){ const lat0=G.ll.lat, lng0=G.ll.lng, kx=111320*Math.cos(lat0*Math.PI/180), ky=110574, grid=[];
+  for(let gx=-RADIUS;gx<=RADIUS;gx+=DIFF.GRID) for(let gy=-RADIUS;gy<=RADIUS;gy+=DIFF.GRID){ const r=Math.hypot(gx,gy); if(r<=RADIUS&&r>NO_HOME) grid.push([gx,gy]); }
+  return {G,xy:p=>[(p[1]-lng0)*kx,(p[0]-lat0)*ky],grid,cache:new Map(),combos:null}; }
+const segM=(x,y,a,b)=>{ const dx=b[0]-a[0], dy=b[1]-a[1], l=dx*dx+dy*dy; let t=l?((x-a[0])*dx+(y-a[1])*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t); };
+// 1本のルートの情報（道のり・10mごとの位置・方角・置き場所との関係）。出現地点ごとに一度だけ計算して使い回す
+function routeInfo(C,id){ if(C.cache.has(id)) return C.cache.get(id);
+  const P=routeOf(C.G,id).map(C.xy), cum=[0]; for(let i=1;i<P.length;i++) cum.push(cum[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));
+  const len=cum[cum.length-1];
+  const at=d=>{ let i=1; while(i<cum.length-1&&cum[i]<d) i++; const f=Math.min(1,Math.max(0,(d-cum[i-1])/((cum[i]-cum[i-1])||1))); return [P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f]; };
+  const S=[]; for(let d=0;d<=len;d+=DIFF.STEP) S.push(at(len-d));   // S[k]：おうちから道のり k×10m の位置
+  let sx=0,sy=0; for(let k=Math.ceil(DIFF.DIR_ZONE[0]/DIFF.STEP);k<=DIFF.DIR_ZONE[1]/DIFF.STEP&&k<S.length;k++){ const [x,y]=S[k], r=Math.hypot(x,y)||1; sx+=x/r; sy+=y/r; }
+  if(!sx&&!sy){ const q=S[S.length-1]; sx=q[0]; sy=q[1]; }
+  const n=C.grid.length, near=new Uint8Array(n), cov=new Uint8Array(n), k0=DIFF.COVER_D[0]/DIFF.STEP, k1=Math.min(S.length-1,DIFF.COVER_D[1]/DIFF.STEP);
+  for(let g=0;g<n;g++){ const [gx,gy]=C.grid[g];
+    for(let i=1;i<P.length;i++) if(segM(gx,gy,P[i-1],P[i])<NO_PATH){ near[g]=1; break; }
+    for(let k=k0;k<=k1;k++) if(Math.hypot(S[k][0]-gx,S[k][1]-gy)<=DIFF.COVER){ cov[g]=1; break; } }
+  const o={id,len,S,ang:Math.atan2(sy,sx)*180/Math.PI,near,cov}; C.cache.set(id,o); return o; }
+// 組み合わせ（2〜3本のルート）の難易度
+function evalDf(C,infos){
+  const W=DIFF.W, st=DIFF.STEP, n=infos.length;
+  // ① 道のりごとに、ルートが何本の流れに分かれているか（合流していれば1本）
+  const lvl=d=>{ const k=Math.round(d/st), pts=infos.filter(o=>k<o.S.length).map(o=>o.S[k]); if(!pts.length) return null;
+    const par=pts.map((_,i)=>i), f=i=>par[i]===i?i:(par[i]=f(par[i]));
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++) if(Math.hypot(pts[i][0]-pts[j][0],pts[i][1]-pts[j][1])<=DIFF.SAME) par[f(i)]=f(j);
+    return (new Set(pts.map((_,i)=>f(i))).size-1)/(DIFF.NMAX-1); };
+  const avg=([a,b])=>{ let sm=0,m=0; for(let d=a;d<=b;d+=st){ const v=lvl(d); if(v!=null){ sm+=v; m++; } } return m?sm/m:null; };
+  const z=avg(DIFF.ZONE)??0, o=avg(DIFF.OUTER)??z;
+  const merge=W.merge*Math.min(1,(1-DIFF.OUTER_W)*z+DIFF.OUTER_W*o);
+  // ② 敵が来る方角の広がり（いちばん大きいすき間を除いた角度）
+  const a=infos.map(x=>((x.ang%360)+360)%360).sort((x,y)=>x-y); let gap=360;
+  if(a.length>1){ gap=0; for(let i=0;i<a.length;i++){ const g=(i+1<a.length?a[i+1]:a[0]+360)-a[i]; if(g>gap) gap=g; } }
+  const dir=W.dir*Math.min(1,(360-gap)/DIFF.DIR_FULL);
+  // ③ 道に沿った道のり
+  const Ls=infos.map(x=>x.len), Le=.5*Math.min(...Ls)+.5*Ls.reduce((p,v)=>p+v,0)/n;
+  const dist=W.dist*Math.max(0,Math.min(1,(DIFF.DIST[1]-Le)/(DIFF.DIST[1]-DIFF.DIST[0])));
+  // ④ 置き場所：置ける見本のうち、全部のルートをねらえる数（A）と、どれかをねらえる数（B）
+  let A=0,B=0; for(let g=0;g<C.grid.length;g++){ let bad=false, c=0; for(const x of infos){ if(x.near[g]){ bad=true; break; } c+=x.cov[g]; } if(bad) continue; if(c>=1) B++; if(c===n) A++; }
+  const place=W.place*(1-(.6*Math.min(1,A/DIFF.ALL_FULL)+.4*Math.min(1,B/DIFF.ANY_FULL)));
+  const parts={merge,dir,dist,place}, score=Math.max(1,Math.min(100,Math.round(merge+dir+dist+place)));
+  return {ok:true,score,parts,why:dfWhy(parts,score),len:Ls.map(Math.round)};
+}
+const WHY_DF={merge:['敵の通り道が、おうちの近くまで別々に分かれています','通り道が途中で合流するので、まとめて守れます'],
+  dir:['敵が複数の方向から来るため、戦力を分ける必要があります','敵がほぼ同じ方向から来ます'],
+  dist:['おうちまでの道のりが短く、攻撃できる時間が少なめです','おうちまでの道のりが長く、攻撃できる時間がたっぷりあります'],
+  place:['複数の道をまとめてねらえる置き場所が少なめです','複数の道をまとめてねらえる置き場所が多くあります']};
+function dfWhy(p,sc){ const hi=sc>50, r=Object.keys(p).map(k=>[k,p[k]/DIFF.W[k]]).sort((x,y)=>hi?y[1]-x[1]:x[1]-y[1]);
+  const f=r.filter(([,v])=>hi?v>=.5:v<=.5); return (f.length?f:r).slice(0,2).map(([k])=>WHY_DF[k][hi?0:1]); }
+// 自由設定の候補：おうちにつながる道の上の交差点のうち、まっすぐ270m以上・道のり300m以上の所（100m四方に1つ）
+function spawnCands(C){ const G=C.G, cell=new Map();
+  for(const [id,d] of G.D){ if(d<300) continue; const [x,y]=C.xy(G.nodes.get(id)), g=Math.hypot(x,y); if(g<RADIUS*.45||g>RADIUS) continue;
+    const k=Math.floor(x/100)+','+Math.floor(y/100), o=cell.get(k); if(!o||d>o.d||(d===o.d&&String(id)<String(o.id))) cell.set(k,{id,d}); }
+  return [...cell.entries()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(e=>e[1].id); }
+// 候補から作れる組み合わせを全部（多いときは決まった順の乱数で3000通りまで）評価しておく
+function allCombos(C){ if(C.combos) return C.combos; const m=CANDS.length, k=Math.min(3,m), out=[], seen=new Set(), infos=CANDS.map(id=>routeInfo(C,id));
+  const add=ix=>{ const key=ix.join(','); if(seen.has(key)) return; seen.add(key); out.push({ids:ix.map(i=>CANDS[i]),score:evalDf(C,ix.map(i=>infos[i])).score}); };
+  const total=k===3?m*(m-1)*(m-2)/6:k===2?m*(m-1)/2:0;
+  if(total<=3000){ if(k===3){ for(let a=0;a<m;a++) for(let b=a+1;b<m;b++) for(let c=b+1;c<m;c++) add([a,b,c]); } else if(k===2){ for(let a=0;a<m;a++) for(let b=a+1;b<m;b++) add([a,b]); } }
+  else { let sd=(m*7919+Math.round(Math.abs(C.G.ll.lat)*1e4)+Math.round(Math.abs(C.G.ll.lng)*1e4))>>>0;
+    const rnd=()=>{ sd=(sd+0x6D2B79F5)>>>0; let t=sd; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
+    let guard=0; while(out.length<3000&&guard++<20000){ const ix=[]; while(ix.length<k){ const i=Math.floor(rnd()*m); if(!ix.includes(i)) ix.push(i); } add(ix.sort((x,y)=>x-y)); } }
+  return C.combos=out; }
+// 目標の難易度に近い順に並べる。範囲に入る組み合わせがなければ、いちばん近いもの（無理に数値を合わせない）
+function rankFor(m){ const Lc=allCombos(DC), [a,b]=TARGET[m], ctr=(a+b)/2, key=c=>c.ids.join(','), tie=(x,y)=>key(x)<key(y)?-1:key(x)>key(y)?1:0;
+  const inR=Lc.filter(c=>c.score>=a&&c.score<=b);
+  if(inR.length) return {inRange:true,list:inR.slice().sort((x,y)=>Math.abs(x.score-ctr)-Math.abs(y.score-ctr)||tie(x,y))};
+  const dd=c=>c.score<a?a-c.score:c.score-b, srt=Lc.slice().sort((x,y)=>dd(x)-dd(y)||tie(x,y));
+  return {inRange:false,list:srt.length?srt.filter(c=>dd(c)<=dd(srt[0])+5):[]}; }
+function dfFor(ids){ if(!real) return {ok:false,demo:true}; try{ return evalDf(DC,ids.map(id=>routeInfo(DC,id))); }catch(e){ console.warn(e); return {ok:false}; } }
 
 // ===== ゲーム =====
 const cv=$('cv'), cx=cv.getContext('2d');
 let SZ=1, szI=1; const SZS=[[1.3,'大'],[1,'中'],[.65,'小']];   // キャラの大きさ
 let W=0,H=0,U=1,K=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
+let G0=null, DC=null, CANDS=[], omIds=[], slots=[null,null,null], slotA=0, setMode='omakase', setList=null, setIdx=0, setNote='', setupOn=false, curDf=null, candPx=[], ROUTE_SLOT=[];   // 第8段階：作戦設定
 let healed=0, stopTotal=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
 
 async function start(){
@@ -611,9 +742,10 @@ async function start(){
   const g=buildRoutes(data,home);
   if(g.routes.length<2){ data=demoRoads(home); real=false; Object.assign(g,buildRoutes(data,home)); }
   ROUTES=g.routes; EDGES=g.allEdges;
+  G0=g.G; DC=dfCtx(G0); CANDS=spawnCands(DC); omIds=[...g.ids]; slots=[0,1,2].map(i=>omIds[i]??null); slotA=0; setMode='omakase'; setList=null; setIdx=0; ROUTE_SLOT=omIds.map((_,i)=>i); curDf=dfFor(omIds);
   $('pick').hidden=true; phase='play'; ring?.remove();
-  $('msg').textContent = real ? `${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
-  reset(); newGame(); layout(); ui();
+  $('msg').textContent = real ? `${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。まず作戦設定で、敵の出てくる場所と防衛難易度を決めてください。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます（防衛難易度は判定対象外です）。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
+  reset(); newGame(); layout(); ui(); setupOpen();
   setTimeout(layout,300);
 }
 function reset(){ devPlay=false; devLvUsed=false; healed=0; stopTotal=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
@@ -631,6 +763,7 @@ function layout(){
   K=px(home).distanceTo(px(L.latLng(home.lat,home.lng+100/(111320*Math.cos(home.lat*Math.PI/180)))))/100;
   R=ROUTES.map(r=>{ const pts=r.map(px), cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1])); return {pts,cum,len:cum[cum.length-1],lenM:cum[cum.length-1]/K}; });
   homePx=px(home);
+  candPx=G0?CANDS.map(id=>{ const q=px(G0.nodes.get(id)); return {id,x:q.x,y:q.y}; }):[];
   for(const t of towers){ const p=px(t.ll); t.x=p.x; t.y=p.y; }
   for(const t of towers) if(t.k==='mol') placeBars(t);
   // 道路を下書きしておく
@@ -1003,14 +1136,73 @@ $('tw').innerHTML=CATS.map(([h,ks])=>`<div class="twh">${h}</div>`+ks.split(' ')
 for(const c of $('tw').querySelectorAll('canvas')){ const g=c.getContext('2d'); drawUnit(g,c.dataset.u,44,40,30,0); }
 $('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.dataset.k; sel=null; moving=null; pending=null; ui(); };
 
+// ===== 第8段階：防衛作戦の設定（ユニットを置く前だけ。決めたらそのゲームのあいだは変えられない） =====
+function dfHTML(df){
+  if(!df) return '<p class="dfNum">防衛難易度：－</p><p class="dfWhy">出現地点を2〜3か所選ぶと計算します。</p>';
+  if(!df.ok) return `<p class="dfNum">防衛難易度：判定対象外</p><p class="dfWhy">${df.demo?'本物の道路データが取れず、デモの道で遊ぶため':'難易度を計算できなかったため'}、経験値の倍率は1.00倍で、防衛メダルはもらえません（ゲームはそのまま遊べます）。</p>`;
+  const r=rankOf(df.score), m=medalOf(df.score);
+  return `<p class="dfNum">防衛難易度：<b>${df.score}</b>／100</p><p class="dfRank">${starTxt(r[1])} ${r[2]}　<span class="dfX">経験値 ×${xpMult(df).toFixed(2)}</span></p>`+
+    (df.why&&df.why.length?`<p class="dfWhy">${df.why.join('。')}。</p>`:'')+`<p class="dfMd">ふつうモードで守りきると：${m?`${MEDAL_I[m]}${MEDAL_N[m]}メダル`:'メダルなし（難易度30以上で銅メダル）'}</p>`; }
+function dfChipUI(){ const d=setupOn?curDf:(game&&game.df), c=$('dfChip'); c.hidden=!(phase==='play'&&d); if(!c.hidden) c.textContent=d.ok?`防衛難易度 ${d.score} ${starTxt(rankOf(d.score)[1])}`:'防衛難易度 判定対象外'; }
+function applySlots(){ const ids=[], sl=[]; slots.forEach((id,i)=>{ if(id!=null){ ids.push(id); sl.push(i); } });
+  ROUTES=ids.map(id=>routeOf(G0,id)); ROUTE_SLOT=sl; curDf=ids.length>=2?dfFor(ids):null; layout(); setRender(); ui(); }
+function setRender(){
+  if(!setupOn) return;
+  for(const b of $('setBtns').children){ b.classList.toggle('on',b.dataset.m===setMode); if(TARGET[b.dataset.m]) b.disabled=!real||CANDS.length<2; }
+  $('dfBox').innerHTML=dfHTML(curDf);
+  const fr=setMode==='free'; $('slotRow').hidden=!fr;
+  if(fr) $('slotRow').innerHTML=[0,1,2].map(i=>`<button type="button" data-s="${i}" class="${i===slotA?'on':''}">${'①②③'[i]} ${slots[i]!=null?'選択中':'未選択'}</button>`).join('');
+  $('setRe').textContent=fr?'全部外す':'別の候補'; $('setRe').disabled=!fr&&setMode!=='omakase'&&!(setList&&setList.list.length>1);
+  const n=ROUTES.length; $('setGo').disabled=n<2;
+  $('setMsg').textContent=n<2?'出現地点を2か所以上選んでください（ふつうは3か所）。':setNote;
+}
+function setupOpen(){ setupOn=true; setNote=setMode==='free'?FREE_NOTE:setMode==='omakase'?OMA_NOTE:setNote; applySlots(); }
+const OMA_NOTE='これまでと同じ決め方です（遠くの交差点から、方向がばらけるように選びます）。「別の候補」で、近い難易度の別の組み合わせになります。';
+const FREE_NOTE='地図の白い丸（おうちにつながる道の上の候補）をタップすると、選んでいる番号の出現地点になります。番号のボタンで、どの番号を動かすかを選べます。選んでいる番号の地点をもう一度タップすると外せます。';
+function setPick(m){
+  if(!setupOn) return; setMode=m; setIdx=0; setList=null;
+  if(m==='omakase'){ slots=[0,1,2].map(i=>omIds[i]??null); setNote=OMA_NOTE; }
+  else if(m==='free'){ const e=slots.indexOf(null); slotA=e>=0?e:0; setNote=FREE_NOTE; }
+  else { setList=rankFor(m); const T=TARGET[m];
+    if(!setList.list.length){ setNote='候補が足りないため、組み合わせを作れませんでした。'; }
+    else { const c=setList.list[0]; slots=[0,1,2].map(i=>c.ids[i]??null);
+      setNote=setList.inRange?`「${T[2]}」（難易度${T[0]}〜${T[1]}）になる組み合わせを選びました。候補 1／${setList.list.length}（「別の候補」で切り替え）`:`この道路では「${T[2]}」（${T[0]}〜${T[1]}）の難易度が作れないため、いちばん近い組み合わせ（難易度${c.score}）にしました。敵の強さは変えていません。`; } }
+  applySlots(); }
+$('setBtns').onclick=e=>{ const b=e.target.closest('button[data-m]'); if(b&&!b.disabled) setPick(b.dataset.m); };
+$('slotRow').onclick=e=>{ const b=e.target.closest('button[data-s]'); if(!b) return; slotA=+b.dataset.s; setRender(); };
+$('setRe').onclick=()=>{ if(!setupOn) return;
+  if(setMode==='free'){ slots=[null,null,null]; slotA=0; return applySlots(); }
+  if(setMode==='omakase'&&!setList){ const base=curDf&&curDf.ok?curDf.score:50, key=omIds.join(',');
+    setList={inRange:true,list:[{ids:omIds,score:base},...allCombos(DC).filter(c=>c.ids.join(',')!==key).sort((x,y)=>Math.abs(x.score-base)-Math.abs(y.score-base)).slice(0,29)]}; }
+  if(!setList||setList.list.length<2) return;
+  setIdx=(setIdx+1)%setList.list.length; const c=setList.list[setIdx]; slots=[0,1,2].map(i=>c.ids[i]??null);
+  if(setMode!=='omakase'&&setList.inRange){ const T=TARGET[setMode]; setNote=`「${T[2]}」（難易度${T[0]}〜${T[1]}）になる組み合わせです。候補 ${setIdx+1}／${setList.list.length}`; }
+  else if(setMode==='omakase') setNote=setIdx?`おまかせの難易度に近い、別の組み合わせです（${setIdx+1}／${setList.list.length}）。`:OMA_NOTE;
+  applySlots(); };
+$('setGo').onclick=()=>{ if(!setupOn||ROUTES.length<2) return;
+  setupOn=false; game.df=curDf?JSON.parse(JSON.stringify(curDf)):{ok:false};   // この時点の難易度で確定（あとで画面を回しても変わらない）
+  const d=game.df; $('msg').textContent=(d.ok?`防衛難易度 ${d.score}（${rankOf(d.score)[2]}）で決まりました。`:'防衛難易度は判定対象外です。')+`${ROUTES.length}か所から敵が来ます。道のそばにユニットを置きましょう。`;
+  SFX.place(); layout(); ui(); };
+// 自由設定：地図のタップで出現地点を選ぶ
+function setTap(p){
+  if(setMode!=='free') return void($('msg').textContent='いまは作戦設定中です。地図で出現地点を選ぶときは「自由設定」を押してください。「この作戦で始める」を押すとユニットを置けます。');
+  const list=[...candPx, ...R.map((r,i)=>({id:slots[ROUTE_SLOT[i]],x:r.pts[0].x,y:r.pts[0].y}))];
+  let best=null, bd=Math.max(24,3.5*U); for(const c of list){ const d=Math.hypot(c.x-p.x,c.y-p.y); if(d<bd){ bd=d; best=c; } }
+  if(!best){ fx(p,false); SFX.bad(); return void($('msg').textContent='そこは出現地点にできません。白い丸（おうちにつながる道の上の候補）をタップしてください。'); }
+  const si=slots.indexOf(best.id);
+  if(si>=0){ if(si===slotA){ slots[si]=null; $('msg').textContent=`${'①②③'[si]}の出現地点を外しました。`; } else { slotA=si; $('msg').textContent=`${'①②③'[si]}を動かします。新しい候補をタップしてください。`; setRender(); return; } }
+  else { slots[slotA]=best.id; $('msg').textContent=`${'①②③'[slotA]}の出現地点を決めました。`; const e=slots.indexOf(null); slotA=e>=0?e:(slotA+1)%3; }
+  fx(p,true); SFX.place(); applySlots(); }
+
 function ui(){
   const play=phase==='play';
   $('money').textContent=play?money:'-'; $('lives').textContent=play?lives:'-'; $('wave').textContent=play?(mode==='endless'?`${wave}/∞`:`${wave}/${WAVES}`):'-';
-  for(const b of $('tw').querySelectorAll('button')){ const k=b.dataset.k, lk=!unlocked(k); b.classList.toggle('lock',lk); b.querySelector('b').textContent=lk?`🔒Lv${TW[k].unlock}`:TW[k].cost; b.classList.toggle('on',k===pick&&!sel); b.disabled=!play||lk||money<TW[k].cost; }
+  for(const b of $('tw').querySelectorAll('button')){ const k=b.dataset.k, lk=!unlocked(k); b.classList.toggle('lock',lk); b.querySelector('b').textContent=lk?`🔒Lv${TW[k].unlock}`:TW[k].cost; b.classList.toggle('on',k===pick&&!sel); b.disabled=!play||setupOn||lk||money<TW[k].cost; }
   plvUI();
   const fin=mode!=='endless'&&wave>=WAVES;
-  $('next').disabled=!play||waveOn||over||fin;
-  $('next').textContent=waveOn?'ウェーブ中…':fin?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
+  $('next').disabled=!play||setupOn||waveOn||over||fin;
+  $('next').textContent=setupOn?'作戦を決めてから':waveOn?'ウェーブ中…':fin?'全ウェーブ終了':`ウェーブ${wave+1}開始`;
+  $('setup').hidden=!(play&&setupOn); dfChipUI();
   if(sel){
     const t=sel, T=TW[t.k], up=Math.round(T.cost*.8*t.lv), free=wave===0, sell=free?t.spent:Math.round(t.spent*.6);
     $('sel').hidden=false;
@@ -1203,22 +1395,38 @@ function record(S){
   if(S.dev){ $('ovX').hidden=false; $('ovX').innerHTML='<p><b>開発用のお金を使ったゲームなので、記録・経験値・名産品には入りません。</b></p>'; return; }
   // 同じゲームを二度記録しない
   msFix(); if(S.uid){ if(PL.ms.seen.includes(S.uid)) return; PL.ms.seen.unshift(S.uid); PL.ms.seen=PL.ms.seen.slice(0,50); }
-  let xp=kills+Math.min(clearedWaves,WAVES)*8+Math.max(0,clearedWaves-WAVES)*12+(win?60+star*20:0);
+  // 第9段階：ウェーブクリアと勝利ボーナス（60＋★×20）にだけ難易度の倍率をかける。倒した敵の分はそのまま。端数は最後に丸める
+  const df=S.df&&S.df.ok?S.df:null, mult=xpMult(df), wXP=Math.min(clearedWaves,WAVES)*8+Math.max(0,clearedWaves-WAVES)*12, vXP=win?60+star*20:0;
+  const baseXP=kills+wXP+vXP, xp=Math.round(kills+(wXP+vXP)*mult), dfBonus=xp-baseXP;
   const before=lvInfo(PL.xp); PL.xp+=xp; const after=lvInfo(PL.xp);
   const key=findRegKey(region), R0=PL.regions[key]||{label:regLabel(region),plays:0,clears:0,bestStar:0,bestWave:0,bestEndless:0};
   const news=[];
   R0.plays++; R0.last=Date.now(); if(region&&region.pref) R0.pref=region.pref; if(region&&region.code) R0.code=String(region.code);
   if(mode==='endless'){ if(clearedWaves>R0.bestEndless){ if(R0.bestEndless) news.push(`${R0.label}のエンドレス新記録！`); R0.bestEndless=clearedWaves; } if(clearedWaves>PL.total.bestEndless){ PL.total.bestEndless=clearedWaves; } }
   else { if(win){ R0.clears++; if(star>R0.bestStar){ if(R0.bestStar) news.push(`${R0.label}の評価が★${star}に！`); R0.bestStar=star; } } if(clearedWaves>R0.bestWave) R0.bestWave=clearedWaves; }
+  // 第10段階：防衛メダル（ふつうモードで全10ウェーブクリア。市区町村ごとに、いちばん良いメダルを残す）
+  let medalTxt='', medalNew=false;
+  if(mode!=='endless'&&win){
+    if(region) R0.lastDef=Date.now();
+    if(!df) medalTxt=S.df&&S.df.demo?'デモの道で遊んだため、防衛メダルの対象外です。':'防衛難易度を判定できなかったため、防衛メダルの対象外です。';
+    else if(!region) medalTxt='守った市区町村が分からなかったため、防衛メダルは記録できませんでした。';
+    else { if(df.score>(R0.bestDf||0)) R0.bestDf=df.score; const m=medalOf(df.score), old=R0.medal||0;
+      if(m>old){ R0.medal=m; medalNew=true; medalTxt=`${MEDAL_I[m]} ${R0.label}で${MEDAL_N[m]}メダルを獲得！${old?`（${MEDAL_N[old]}メダルから昇格）`:''}`; }
+      else if(m) medalTxt=`${MEDAL_I[old]} ${R0.label}の${MEDAL_N[old]}メダルは獲得ずみです${m<old?`（今回は${MEDAL_N[m]}メダルの難易度。もっているメダルはそのままです）`:''}`;
+      else medalTxt=`防衛難易度${df.score}のため、今回は防衛メダルはありません（30以上で銅メダル）${old?`。${MEDAL_I[old]}${MEDAL_N[old]}メダルはそのままです`:''}`; } }
   if(R0.plays===1) news.push(win?`${R0.label}を初めて守りきりました`:`${R0.label}に初めて挑戦しました`);
   PL.regions[key]=R0;
   PL.total.plays++; if(win) PL.total.clears++; PL.total.kills+=kills;
-  PL.plays.unshift({at:Date.now(),game:S.gameId,mode,region:R0.label,win,star:win?star:0,waves:clearedWaves,kills,xp}); PL.plays=PL.plays.slice(0,30);
+  PL.plays.unshift({at:Date.now(),game:S.gameId,mode,region:R0.label,win,star:win?star:0,waves:clearedWaves,kills,xp,df:df?df.score:null}); PL.plays=PL.plays.slice(0,30);
   plSave();
   // 結果画面
   const unl=[]; for(let l=before.lv+1;l<=after.lv;l++){ if(l===UNLOCK_MODE) unl.push('エンドレスモード'); for(const [k,t] of Object.entries(TW)) if(t.unlock===l) unl.push(t.n); }
   $('ovX').hidden=false;
-  $('ovX').innerHTML=`<p>経験値 <b>+${xp}</b>（倒した敵 ${kills}体・クリアしたウェーブ ${clearedWaves}）</p>`+
+  const rk=df?rankOf(df.score):null;
+  $('ovX').innerHTML=`<p>防衛難易度：${df?`<b>${df.score}</b>／100　${starTxt(rk[1])} ${rk[2]}`:S.df&&S.df.demo?'判定対象外（デモの道）':'判定対象外'}</p>`+
+    `<p>基本経験値：${baseXP}XP <small>（倒した敵 ${kills}体＝${kills}、ウェーブ ${clearedWaves}＝${wXP}${vXP?`、勝利ボーナス ${vXP}`:''}）</small></p>`+
+    `<p>難易度ボーナス：+${dfBonus}XP <small>（ウェーブと勝利の分 ×${mult.toFixed(2)}）</small></p><p>合計獲得経験値：<b>+${xp}XP</b></p>`+
+    (medalTxt?`<p class="${medalNew?'new':''}">${medalTxt}</p>`:'')+
     `<p>プレイヤー Lv${after.lv}${after.lv>before.lv?' <span class="new">レベルアップ！</span>':''}</p><div class="bar"><i style="width:${(after.lv>before.lv?0:before.cur/before.need*100)}%"></i></div>`+
     (unl.length?`<p class="new">新しく使えるようになりました：${unl.join('、')}</p>`:'')+
     news.map(t=>`<p class="new">${t}</p>`).join('')+`<p><small>地域：${R0.label}</small></p>`+(DEVMODE?'<p class="devNote">🧪 開発モードの記録です（通常の記録には入りません）</p>':'');
@@ -1246,9 +1454,10 @@ function openRec(){
   const ul=[[`エンドレスモード`,UNLOCK_MODE],...Object.values(TW).filter(t=>t.unlock).map(t=>[t.n,t.unlock])];
   $('recBody').innerHTML=`<div class="plv" style="margin-bottom:10px">プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small></div>`+
     `<p>遊んだ回数 ${T.plays}回｜全ウェーブクリア ${T.clears}回｜倒した敵 ${T.kills}体｜エンドレス最高 ウェーブ${T.bestEndless}</p>`+
+    `<p>防衛メダル：🥇金 ${regs.filter(r=>r.medal===3).length}・🥈銀 ${regs.filter(r=>r.medal===2).length}・🥉銅 ${regs.filter(r=>r.medal===1).length}（市区町村の数）</p>`+
     titleHTML()+`<h3>解放</h3><div class="ul">${ul.map(([n,l])=>`<div>${L.lv>=l?'✅':'🔒'} ${n}（Lv${l}）</div>`).join('')}</div>`+
-    `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>ふつう</th><th>エンドレス</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>')+
-    `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
+    `<h3>地域別の記録</h3>`+(regs.length?`<table class="rt"><tr><th>市区町村</th><th>回数</th><th>防衛成功</th><th>ふつう</th><th>エンドレス</th><th>メダル</th></tr>${regs.map(r=>`<tr><td>${esc(r.label)}</td><td>${r.plays}</td><td>${r.clears||0}</td><td>${r.bestStar?'★'.repeat(r.bestStar):r.bestWave?`ウェーブ${r.bestWave}まで`:'－'}</td><td>${r.bestEndless?`ウェーブ${r.bestEndless}`:'－'}</td><td>${r.medal?MEDAL_I[r.medal]+MEDAL_N[r.medal]:'－'}${r.bestDf?`<br><small>最高難易度${r.bestDf}</small>`:''}${r.lastDef?`<br><small>最終防衛 ${d(r.lastDef).split(' ')[0]}</small>`:''}</td></tr>`).join('')}</table><p><small>防衛メダル・最高難易度は、防衛難易度が入ってから遊んだゲームだけで記録します（前の記録から推測して付けることはしません）。</small></p>`:'<p>まだありません。</p>')+
+    `<h3>最近のプレイ</h3>`+(PL.plays.length?`<table class="rt"><tr><th>日時</th><th>地域</th><th>結果</th><th>経験値</th></tr>${PL.plays.slice(0,10).map(p=>`<tr><td>${d(p.at)}</td><td>${esc(p.region)}</td><td>${p.mode==='endless'?`エンドレス ウェーブ${p.waves}`:p.win?'クリア '+'★'.repeat(p.star):`ウェーブ${p.waves}まで`}${p.df!=null?`<br><small>難易度${p.df}</small>`:''}</td><td>+${p.xp}</td></tr>`).join('')}</table>`:'<p>まだありません。</p>');
   devClkUI(); devModeUI(); delete $('devModeBtn').dataset.ok; $('devLv').value=L.lv; $('recDel').textContent=DEVMODE?'開発用の記録を消す':'記録を消す'; $('rec').hidden=false; $('rec').querySelector('.box').scrollTop=0;
 }
 $('recGo').onclick=openRec; $('recX').onclick=()=>$('rec').hidden=true;
@@ -1561,8 +1770,17 @@ function titleList(){
   const ms=PL.ms||{}, stp=ms.stamps||0;
   for(const r of STAMP_RW) if(r.title) out.push({id:'st'+r.n,name:r.title,ok:stp>=r.n,hint:`任務スタンプを累計${r.n}個集める（${stp}／${r.n}）`,kind:'mission'});
   for(const ev of EVENTS) out.push({id:'ev_'+ev.id,name:evTitle(ev),ok:!!(ms.evT||{})[ev.id],hint:`${ev.name}（${md(ev.from)}〜${md(ev.to)}）の開催中に、ふつうモードで${EV_TITLE_WINS}回勝つ`,kind:'event'});
+  // 第10段階：防衛メダルの称号（金メダルの市区町村の数・都道府県の数で決める）
+  const gold=Object.values(PL.regions||{}).filter(r=>(r.medal||0)>=3);
+  out.push({id:'g_first',name:'激戦区の守護者',ok:gold.length>=1,hint:'防衛難易度80以上の街を守りきって、初めて金メダルをもらう',kind:'medal'});
+  for(const r of gold){ const nm=String(r.label||'').replace(/（.*）$/,''); out.push({id:'gm_'+(r.code?'c'+String(r.code).replace(/^0+/,''):normCity(r.label)),name:`${nm}の金メダリスト`,ok:true,hint:`${nm}で金メダル`,kind:'medalM'}); }
+  out.push({id:'g10',name:'難攻不落の守護神',ok:gold.length>=10,hint:`ちがう10の市区町村で金メダル（${gold.length}／10）`,kind:'medal'});
+  const gp=new Set(gold.map(r=>r.pref||((String(r.label||'').match(/（(.+?)）$/)||[])[1])).filter(x=>PREFS.includes(x)));
+  out.push({id:'g47',name:'全国激戦区制覇',ok:gp.size>=47,hint:`47都道府県すべてで金メダルを1つ以上（${gp.size}／47）`,kind:'medal'});
   return out;
 }
+// 都道府県ごと（または市区町村の名産品の街）の防衛メダル
+function medalsIn(pf,muni){ return Object.values(PL.regions||{}).filter(r=>(r.medal||0)>0&&(r.pref||((String(r.label||'').match(/（(.+?)）$/)||[])[1]))===pf&&(!muni||String(r.label||'').startsWith(muni))).sort((a,b)=>b.medal-a.medal||(b.bestDf||0)-(a.bestDf||0)); }
 // 新しく手に入った称号を記録し、その名前を返す
 function checkTitles(){ PL.titles=PL.titles||{}; const nw=[]; for(const t of titleList()) if(t.ok&&!PL.titles[t.id]){ PL.titles[t.id]=Date.now(); nw.push(t.name); } if(nw.length) plSave(); return nw; }
 // いちばん新しい称号
@@ -1589,14 +1807,15 @@ const JP={'北海道':[12,0,2,2],'青森県':[12,2],'秋田県':[11,3],'岩手�
 function drawJpMap(){
   const st=prefStats(), col=PL.col||{}, m=$('jpMap'); m.innerHTML='';
   // 色：金＝都道府県の名産品あり／緑＝防衛成功（名産品はまだ）／オレンジ＝挑戦したけれど未クリア／灰色＝未挑戦
-  let nGot=0,nWin=0,nPlay=0;
+  let nGot=0,nWin=0,nPlay=0; const mdl={}, mc=[0,0,0,0];
+  for(const r of Object.values(PL.regions||{})){ const pf=r.pref||((String(r.label||'').match(/（(.+?)）$/)||[])[1]); if(pf&&r.medal){ mdl[pf]=Math.max(mdl[pf]||0,r.medal); mc[r.medal]++; } }
   for(const [pf,[x,y,w=1,h=1]] of Object.entries(JP)){ const it=SOUV.find(z=>z.pref===pf&&!z.muni), got=!!(it&&col[it.id]), o=st[pf]||{}, win=got||(o.cleared||0)>0, pl=(o.played||0)>0;
     if(got) nGot++; if(win) nWin++; else if(pl) nPlay++;
     const cls=got?'got':win?'win':pl?'play':'none';
-    const b=document.createElement('button'); b.type='button'; b.className='jp '+cls; b.dataset.id=it?it.id:'';
-    b.style.gridColumn=`${x+1} / span ${w}`; b.style.gridRow=`${y+1} / span ${h}`; b.title=pf; b.setAttribute('aria-label',`${pf}：${{got:'名産品あり',win:'防衛成功・名産品まだ',play:'挑戦済み・未クリア',none:'未挑戦'}[cls]}`);
+    const b=document.createElement('button'); b.type='button'; b.className='jp '+cls+(mdl[pf]?' m'+mdl[pf]:''); b.dataset.id=it?it.id:'';
+    b.style.gridColumn=`${x+1} / span ${w}`; b.style.gridRow=`${y+1} / span ${h}`; b.title=pf; b.setAttribute('aria-label',`${pf}：${{got:'名産品あり',win:'防衛成功・名産品まだ',play:'挑戦済み・未クリア',none:'未挑戦'}[cls]}${mdl[pf]?`・${MEDAL_N[mdl[pf]]}メダルあり`:''}`);
     b.textContent=pf==='北海道'?'北海道':prefShort(pf).slice(0,2); m.appendChild(b); }
-  $('jpSum').textContent=`防衛成功 ${nWin}／47・名産品 ${nGot}／47・挑戦中 ${nPlay}・未挑戦 ${47-nWin-nPlay}`;
+  $('jpSum').textContent=`防衛成功 ${nWin}／47・名産品 ${nGot}／47・挑戦中 ${nPlay}・未挑戦 ${47-nWin-nPlay}｜防衛メダル（市区町村） 金${mc[3]}・銀${mc[2]}・銅${mc[1]}`;
 }
 function openZukan(){
   PL.col=PL.col||{};
@@ -1623,6 +1842,7 @@ function zkShow(id){
     t.innerHTML=`<p><b>${it.name}</b> <small>${where}・${it.kind}</small></p><p>${it.desc}</p><p><small>${x.getFullYear()}/${x.getMonth()+1}/${x.getDate()} に${it.cat?`${esc(has.how||'')}でもらいました`:`${esc(has.region)}を守ってもらいました`}${has.times>1?`（${has.times}回）`:''}</small></p><div class="row"><button type="button" class="${dc?'alt':'acc'}" id="decoBtn">${dc?'おうちから外す':'おうちに飾る'}（${(PL.deco||[]).filter(z=>owned(z)).length}／${DECO_MAX}）</button></div>`; }
   else if(it.cat){ const ev=EVENTS.find(e=>e.id===it.ev); t.innerHTML=`<p><b>？？？</b> <small>${where}</small></p><p>${it.cat==='season'?`${ev.name}（${md(ev.from)}〜${md(ev.to)}）の開催中に、ふつうモードで${EV_ITEM_WINS}回勝つともらえます。`:`任務スタンプを累計${it.need}個集めるともらえます（いま ${PL.ms.stamps}個）。`}</p>`; }
   else t.innerHTML=`<p><b>？？？</b> <small>${where}</small></p><p>${it.muni?`${it.pref}${it.muni}の街`:`${it.pref}の街`}を、ふつうモードで全10ウェーブ守りきるともらえます。${it.muni?'':'（その市区町村の名産品があるときは、そちらが先です）'}</p>`;
+  if(!it.cat){ const ms=medalsIn(it.pref,it.muni); t.insertAdjacentHTML('beforeend',`<p><small>${it.muni?'この街':'この都道府県'}の防衛メダル：${ms.length?ms.slice(0,4).map(r=>`${MEDAL_I[r.medal]}${esc(String(r.label).replace(/（.*）$/,''))}（最高難易度${r.bestDf||'－'}）`).join('　')+(ms.length>4?` ほか${ms.length-4}`:''):'まだありません'}</small></p>`); }
   d.appendChild(t);
   const db=$('decoBtn'); if(db) db.onclick=()=>{ if(!decoToggle(id)){ db.textContent=`飾れるのは${DECO_MAX}つまでです`; setTimeout(()=>zkShow(id),1300); return; } SFX.place(); openZukanKeep(id); };
 }
@@ -1685,7 +1905,7 @@ function munisFix(table){ const M=PL.ms; for(const w of [M.week,...Object.values
 function regionsFix(){ const R=PL.regions||{}, first={}; let ch=false;
   for(const k of Object.keys(R)){ if(k==='地域不明') continue; const n=normCity(k), m=first[n]; if(!m){ first[n]=k; continue; }
     const a=R[m], b=R[k]; a.plays=(a.plays||0)+(b.plays||0); a.clears=(a.clears||0)+(b.clears||0);
-    for(const f of ['bestStar','bestWave','bestEndless','last']) a[f]=Math.max(a[f]||0,b[f]||0); a.pref=a.pref||b.pref; a.code=a.code||b.code; delete R[k]; ch=true; }
+    for(const f of ['bestStar','bestWave','bestEndless','last','bestDf','medal','lastDef']) a[f]=Math.max(a[f]||0,b[f]||0); a.pref=a.pref||b.pref; a.code=a.code||b.code; delete R[k]; ch=true; }
   return ch; }
 // 記録するときは、書き方がちがうだけの同じ市区町村があれば、そちらに足す
 function findRegKey(r){ const k0=regKey(r); if(!r||PL.regions[k0]) return k0; const n=normCity(k0); return Object.keys(PL.regions).find(k=>normCity(k)===n)||k0; }   // 確実に分かった市区町村だけ（コードで数えるので、名前の書き方がちがっても同じ）
@@ -1816,6 +2036,7 @@ const upCost=t=>Math.round(TW[t.k].cost*.8*t.lv);
 const TUT=[
   {id:'place', el:'#srch', t:'まず、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押すか、地図をタップしてください。迷ったら「横浜駅で試す」でOKです。', done:()=>!!home},
   {id:'start', el:'#here', t:'おうちが置かれました。オレンジの丸の中で戦います。よければ「ここを守る！」を押してください。まわりの道から、敵の通り道が決まります（10秒ほど）。', done:()=>phase==='play'},
+  {id:'setup', el:'#setGo', t:'敵の出てくる場所（赤い番号）と防衛難易度が決まりました。難易度を変えたいときは「かんたん」「高難度」などを押します。よければ「この作戦で始める」を押してください。', done:()=>phase==='play'&&!setupOn},
   {id:'map', el:null, t:()=>`黄色い点線が敵の通り道、赤い「！」が敵の出てくる入口です。今回は入口が${R.length}つあります。赤くぬられた場所にはユニットを置けません。`, next:true},
   {id:'u1', el:'#tw', t:'ユニットを置きましょう。いまは「ねこ警備員」が選ばれています。赤くない場所の、道の近くを選んでください。スマホは同じ場所を2回タップ、パソコンはクリックで置けます。', done:()=>towers.length>=1},
   {id:'u2', el:null, t:()=>`置けました！ 敵は${R.length}つの入口から来ます。ほかの入口からの道のそばにも、もう1体置いてみましょう。道の曲がり角の近くがおすすめです。`, done:()=>towers.length>=2, next:true},
@@ -1846,12 +2067,12 @@ function tutShow(){
 // 押してほしいボタンを点滅させる（あとから出てくるボタンにも付ける）
 function tutHL(scroll){
   const st=TUT[tutI]; if(!st||!st.el) return; const el=document.querySelector(st.el);
-  if(el&&!el.closest('[hidden]')&&!el.classList.contains('tutOn')){ el.classList.add('tutOn'); if(scroll&&(st.el==='#next'||st.el==='#spd')) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  if(el&&!el.closest('[hidden]')&&!el.classList.contains('tutOn')){ el.classList.add('tutOn'); if(scroll&&(st.el==='#next'||st.el==='#spd'||st.el==='#setGo')) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
 }
 function tutStart(){
   $('help').hidden=true;
   // いまの状態に合わせて、途中から始める
-  tutI = tutAt(phase==='select' ? (home?'start':'place') : phase==='loading' ? 'start' : waveOn ? 'fight' : wave>=1 ? 'up' : towers.length>=1 ? 'tap' : 'map');
+  tutI = tutAt(phase==='select' ? (home?'start':'place') : phase==='loading' ? 'start' : setupOn ? 'setup' : waveOn ? 'fight' : wave>=1 ? 'up' : towers.length>=1 ? 'tap' : 'map');
   tutShow();
 }
 const tutStop=()=>{ tutI=-1; tutMark(); tutShow(); };
@@ -1879,6 +2100,7 @@ const fx=(p,ok)=>{ tapFx={x:p.x,y:p.y,t:performance.now(),ok}; };
 $('wrap').addEventListener('click',e=>{
   if(phase!=='play'||over||e.target.closest('.ov,.pick,#sel,#banner')) return;
   const p=ptr(e);
+  if(setupOn) return setTap(p);
   // 動かしている途中
   if(moving){
     const r=why(p,moving);
@@ -1900,7 +2122,7 @@ $('wrap').addEventListener('click',e=>{
   money-=T.cost; $('msg').textContent=`${T.n}を配置しました。`+(pick==='mol'&&!towers[towers.length-1].bars.length?'ただし、150m以内に柵を置ける道がありません（おうちのすぐそばの道には置けません）。「動かす」で道の近くへ移してください。':''); ui();
 });
 $('next').onclick=()=>{
-  if(phase!=='play'||waveOn||over||(mode!=='endless'&&wave>=WAVES)) return;
+  if(phase!=='play'||setupOn||waveOn||over||(mode!=='endless'&&wave>=WAVES)) return;
   if(moving){ moving=null; } pending=null;
   wave++; waveOn=true; queue=[];
   const {n,mult,boars}=waveDef(wave);
@@ -1910,8 +2132,8 @@ $('next').onclick=()=>{
   spawnT=0; waveHurt=false; boarSaid=false; combo=0; $('msg').textContent=wave%5===0?`ウェーブ${wave}：イノシシが来ます！`:`ウェーブ${wave}開始！`; ui();
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
-$('again').onclick=()=>{ if(recording) return; newGame(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); };
-$('change').onclick=()=>{ if(recording) return; modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
+$('again').onclick=()=>{ if(recording) return; newGame(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); setupOpen(); };
+$('change').onclick=()=>{ if(recording) return; setupOn=false; modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます</small>'; if(home) pickHome(home); reset(); ui(); };
 
 // ===== 1コマ =====
@@ -1965,7 +2187,7 @@ function end(win){
   $('ovX').hidden=false; $('ovX').innerHTML='<p>記録しています…</p>';
   // 終わった時点の結果を確定（地域・倒した数・開発用フラグなど）。このあと何をしても変わらない
   const g=game, pl=g&&g.place;
-  const S={gameId:g?g.id:0,uid:g?g.uid:null,at:nowMs(),win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,devLv:devLvUsed,region:null};   // at：ゲームが終わった時刻（任務・イベントはこの時刻で数える）
+  const S={gameId:g?g.id:0,uid:g?g.uid:null,at:nowMs(),win,star,mode,cleared:Math.max(0,endWaves),kills:towers.reduce((a,t)=>a+t.kills,0)+soldKills,dev:devPlay,devLv:devLvUsed,region:null,df:g&&g.df?JSON.parse(JSON.stringify(g.df)):null};   // at：ゲームが終わった時刻（任務・イベントはこの時刻で数える）
   // このゲームの場所の地域判定だけを待つ。失敗・時間切れなら地域は「なし」（ほかのゲームの地域は使わない）
   const rp=pl?pl.regionP.then(r=>({ok:true,r})):Promise.resolve({ok:true,r:null});
   // 記録が終わるまで「もう一度」「場所を選び直す」は押せない
@@ -2000,7 +2222,12 @@ function draw(t){
     }
     cx.setLineDash([]);
   }
-  for(const r of R){ const s=r.pts[0]; cx.fillStyle='#e0353b'; cx.beginPath(); cx.arc(s.x,s.y,1.6*U,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=`800 ${1.6*U}px sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('!',s.x,s.y+1); }
+  if(setupOn){   // 作戦設定中：候補（白い丸）と、出現地点の番号
+    if(setMode==='free'){ cx.lineWidth=2; for(const c of candPx){ if(slots.includes(c.id)) continue; cx.fillStyle='#ffffffe6'; cx.strokeStyle='#14213d'; cx.beginPath(); cx.arc(c.x,c.y,Math.max(6,1.1*U),0,7); cx.fill(); cx.stroke(); } }
+    cx.textAlign='center'; cx.textBaseline='middle'; cx.font=`800 ${Math.max(13,1.9*U)}px sans-serif`;
+    R.forEach((r,i)=>{ const s=r.pts[0], n=ROUTE_SLOT[i]; cx.fillStyle=setMode==='free'&&n===slotA?'#ff5a1f':'#e0353b'; cx.strokeStyle='#fff'; cx.lineWidth=2.5; cx.beginPath(); cx.arc(s.x,s.y,Math.max(11,2*U),0,7); cx.fill(); cx.stroke(); cx.fillStyle='#fff'; cx.fillText(String(n+1),s.x,s.y+1); });
+  }
+  else for(const r of R){ const s=r.pts[0]; cx.fillStyle='#e0353b'; cx.beginPath(); cx.arc(s.x,s.y,1.6*U,0,7); cx.fill(); cx.fillStyle='#fff'; cx.font=`800 ${1.6*U}px sans-serif`; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText('!',s.x,s.y+1); }
   const ring=(x,y,r,c)=>{ cx.beginPath(); cx.arc(x,y,r,0,7); cx.fillStyle=c+'22'; cx.fill(); cx.strokeStyle=c+'bb'; cx.lineWidth=2; cx.stroke(); };
   // 置く前の見本（パソコンはマウスの位置、スマホは1回目にタップした位置）
   const pv=pending||mouse;
@@ -2009,7 +2236,7 @@ function draw(t){
     else ring(moving.x,moving.y,moving.r*K,'#ff5a1f');
   }
   else if(sel) ring(sel.x,sel.y,sel.r*K,'#ff5a1f');
-  else if(pv&&!over){ const T=TW[pick]; const ok=canPlace(pv)&&money>=T.cost; ring(pv.x,pv.y,T.r*K,ok?'#ff5a1f':'#888888'); if(ok&&pick==='mol') barPreview(pv.x,pv.y,T.r,1); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
+  else if(pv&&!over&&!setupOn){ const T=TW[pick]; const ok=canPlace(pv)&&money>=T.cost; ring(pv.x,pv.y,T.r*K,ok?'#ff5a1f':'#888888'); if(ok&&pick==='mol') barPreview(pv.x,pv.y,T.r,1); if(ok){ cx.globalAlpha=.55; drawUnit(cx,pick,pv.x,pv.y,2.4*U*SZ,t); cx.globalAlpha=1; } }
   if(pending){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.setLineDash([4,4]); cx.beginPath(); cx.arc(pending.x,pending.y,3.4*U*SZ,0,7); cx.stroke(); cx.setLineDash([]); }
   if(tapFx){ const age=(performance.now()-tapFx.t)/1000; if(age>.6) tapFx=null; else { cx.globalAlpha=1-age/.6; cx.strokeStyle=tapFx.ok?'#3ccf5a':'#ff4a3a'; cx.lineWidth=3; cx.beginPath(); cx.arc(tapFx.x,tapFx.y,(2+age*6)*U,0,7); cx.stroke(); if(!tapFx.ok){ const k=1.2*U; cx.beginPath(); cx.moveTo(tapFx.x-k,tapFx.y-k); cx.lineTo(tapFx.x+k,tapFx.y+k); cx.moveTo(tapFx.x+k,tapFx.y-k); cx.lineTo(tapFx.x-k,tapFx.y+k); cx.stroke(); } cx.globalAlpha=1; } }
   // 支援ユニットの実績（ユニットの下に小さく出す）
