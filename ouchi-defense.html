@@ -146,8 +146,9 @@ i.conf{position:fixed;z-index:1200;width:8px;height:6px;pointer-events:none}
 /* ===== 第8段階：防衛作戦の設定・防衛難易度 ===== */
 #setup{background:#fff4d6;border:3px solid var(--gold);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
 #setup p{margin:0} .setT{font-weight:800} .setT small{font-weight:500;color:#6b6457;font-size:11px;margin-left:4px}
-.dfNum{font-size:14px;font-weight:800} .dfNum b{font-size:24px;color:var(--acc)} .dfRank{font-weight:800;color:#a8670a} .dfX{color:var(--ink);font-size:12px;background:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap} .dfWhy{font-size:12px;color:#4a4438} .dfMd{font-size:11px;color:#6b6457}
-.setBtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.dfNum{font-size:14px;font-weight:800} .dfNum b{font-size:24px;color:var(--acc)} .dfRank{font-weight:800;color:#a8670a} .dfX{color:var(--ink);font-size:12px;background:#fff;border-radius:6px;padding:1px 6px;white-space:nowrap} .dfWhy{font-size:12px;color:#4a4438} .dfMd{font-size:11px;color:#6b6457} .dfXn{font-size:10px;color:#6b6457}
+.setBtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.setBtns button[data-m=gold]{background:#fff6d0}
 .setBtns button,#slotRow button{min-height:44px;padding:2px 3px;font-size:12px;line-height:1.2;background:#fff;color:var(--ink);border:2px solid var(--line)}
 .setBtns button small{display:block;font-size:10px;font-weight:500;color:#6b6457}
 .setBtns button.on,#slotRow button.on{border-color:var(--acc);box-shadow:0 0 0 3px #ff5a1f44}
@@ -177,7 +178,7 @@ body{touch-action:manipulation}
  .note{font-size:10px}
  #tut{position:static;width:auto;box-shadow:none}
  .setT small,.setBtns button small,.dfMd{display:none}
- #setup{order:-1;padding:6px 8px;gap:4px} .dfNum b{font-size:20px}
+ #setup{order:-1;padding:6px 8px;gap:4px} .dfNum b{font-size:20px} .setBtns{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:420px){ .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} }
 /* ===== スマホ横画面：左70％を地図、右30％を操作パネル（パネルだけスクロール） ===== */
@@ -358,7 +359,7 @@ body{touch-action:manipulation}
       <ul>
         <li>「ここを守る！」のあと、ユニットを置く前に<b>作戦設定</b>があります。敵の出てくる場所（赤い番号①②③）と、<b>防衛難易度</b>（1〜100）が出ます。</li>
         <li>難易度は道の形で決まります：敵の通り道がおうちの近くまで別々か（40点）、敵が来る方向の広がり（30点）、おうちまでの道のりの短さ（20点）、まとめて攻撃できる置き場所の少なさ（10点）。一本道の行き止まりのように通り道が途中で合流する場所はかんたんに、3方向から別々に来る場所はむずかしくなります。</li>
-        <li><b>おまかせ</b>（これまでどおりの決め方）、<b>かんたん</b>（1〜40）、<b>標準</b>（41〜60）、<b>高難度</b>（61〜100）、<b>自由設定</b>（地図の白い丸をタップして2〜3か所選ぶ）から選べます。「別の候補」で別の組み合わせになります。道の形で目標の難易度が作れないときは、いちばん近い組み合わせになります（敵の強さは変わりません）。</li>
+        <li><b>おまかせ</b>（これまでどおりの決め方）、<b>かんたん</b>（1〜40）、<b>標準</b>（41〜60）、<b>高難度</b>（61〜100）、<b>金メダル挑戦</b>（80〜100）、<b>自由設定</b>（地図の白い丸をタップして原則3か所選ぶ）から選べます。作戦設定のあいだだけ、地図を拡大・縮小・移動できます（「全体を表示」で元にもどります）。一本道などで出現地点が3か所とれないときは、とれる数（1〜2か所）で遊べます。金メダルの条件を満たす組み合わせがない場所では、いちばん高い難易度の組み合わせになります。「別の候補」で別の組み合わせになります。道の形で目標の難易度が作れないときは、いちばん近い組み合わせになります（敵の強さは変わりません）。</li>
         <li>「この作戦で始める」を押すと決まり、そのゲームのあいだは変えられません。「同じ場所でもう一度」では、また作戦設定から始まります。</li>
         <li>難易度が高いほど、ウェーブクリアと勝利の経験値がふえます（1〜20：1.00倍、21〜40：1.05倍、41〜60：1.15倍、61〜80：1.30倍、81〜100：1.50倍）。倒した敵の経験値は変わりません。</li>
         <li>ふつうモードで全10ウェーブ守りきると、難易度30以上で🥉銅、60以上で🥈銀、80以上で🥇金の<b>防衛メダル</b>が市区町村ごとにもらえます。低い難易度で守りきっても、もらったメダルはなくなりません。「記録」と、図鑑の全国防衛マップ（マスの右上の丸）で見られます。</li>
@@ -412,10 +413,10 @@ body{touch-action:manipulation}
   <div id="setup" hidden role="region" aria-label="防衛作戦の設定">
     <p class="setT">防衛作戦の設定<small>ユニットを置く前に、敵の出てくる場所を決めます</small></p>
     <div id="dfBox" aria-live="polite"></div>
-    <div class="setBtns" id="setBtns"><button type="button" data-m="omakase">おまかせ<small>これまでどおり</small></button><button type="button" data-m="easy">かんたん<small>1〜40</small></button><button type="button" data-m="std">標準<small>41〜60</small></button><button type="button" data-m="hard">高難度<small>61〜100</small></button><button type="button" data-m="free">自由設定<small>地図で選ぶ</small></button></div>
+    <div class="setBtns" id="setBtns"><button type="button" data-m="omakase">おまかせ<small>これまでどおり</small></button><button type="button" data-m="easy">かんたん<small>1〜40</small></button><button type="button" data-m="std">標準<small>41〜60</small></button><button type="button" data-m="hard">高難度<small>61〜100</small></button><button type="button" data-m="gold">金メダル挑戦<small>80〜100</small></button><button type="button" data-m="free">自由設定<small>地図で選ぶ</small></button></div>
     <div id="slotRow" hidden></div>
     <p id="setMsg"></p>
-    <div class="row"><button type="button" class="alt" id="setRe">別の候補</button><button type="button" class="acc" id="setGo">この作戦で始める</button></div>
+    <div class="row"><button type="button" class="alt" id="setFit">全体を表示</button><button type="button" class="alt" id="setRe">別の候補</button><button type="button" class="acc" id="setGo">この作戦で始める</button></div>
   </div>
   <div id="hud">
     <div class="st">
@@ -630,6 +631,14 @@ function omakaseIds(G){
     for(const c of cand){ if(best.length>=3) break; if(best.every(b=>angGap(b.ang,c.ang)>=need)) best.push(c); }
     if(best.length>=3) break;
   }
+  // 方角の条件で3か所そろわないとき（一本道など）：方角が同じでも、選んだルートと重ならない地点を足す
+  // 候補はおうちにつながる道の上で、まっすぐ270m以上・道のり300m以上（自由設定の候補と同じ条件）
+  if(best.length<3){
+    const onR=(a,b)=>{ let c=G.prev.get(a); while(c!==undefined){ if(c===b) return true; c=G.prev.get(c); } return false; };   // b が a のルートの上にある
+    const wide=[]; for(const id of G.D.keys()){ if(G.D.get(id)<300) continue; const g=dist(G.nodes.get(id),ll); if(g<RADIUS*.45||g>RADIUS) continue; wide.push({id,g}); }
+    wide.sort((a,b)=>b.g-a.g||(String(a.id)<String(b.id)?-1:String(a.id)>String(b.id)?1:0));
+    for(const c of [...cand,...wide]){ if(best.length>=3) break; if(best.some(b=>b.id===c.id||onR(b.id,c.id)||onR(c.id,b.id))) continue; best.push(c); }
+  }
   return best.map(b=>b.id);
 }
 function buildRoutes(data, ll){ const G=buildGraph(data,ll), ids=omakaseIds(G); return {routes:ids.map(s=>routeOf(G,s)), allEdges:G.allEdges, G, ids}; }
@@ -648,7 +657,7 @@ const DIFF={
 const RANKS=[[20,1,'かんたん'],[40,2,'やさしい'],[60,3,'ふつう'],[80,4,'むずかしい'],[100,5,'激戦区']];
 const XP_MULT=[[20,1],[40,1.05],[60,1.15],[80,1.3],[100,1.5]];   // 第9段階：経験値の倍率
 const MEDALS=[[80,3],[60,2],[30,1]], MEDAL_N=['','銅','銀','金'], MEDAL_I=['','🥉','🥈','🥇'];   // 第10段階：防衛メダル
-const TARGET={easy:[1,40,'かんたん'],std:[41,60,'標準'],hard:[61,100,'高難度']};
+const TARGET={easy:[1,40,'かんたん'],std:[41,60,'標準'],hard:[61,100,'高難度'],gold:[80,100,'金メダル挑戦']};
 const rankOf=sc=>RANKS.find(r=>sc<=r[0])||RANKS[4];
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 const xpMult=df=>df&&df.ok?XP_MULT.find(r=>df.score<=r[0])[1]:1;
@@ -709,8 +718,8 @@ function spawnCands(C){ const G=C.G, cell=new Map();
 // 候補から作れる組み合わせを全部（多いときは決まった順の乱数で3000通りまで）評価しておく
 function allCombos(C){ if(C.combos) return C.combos; const m=CANDS.length, k=Math.min(3,m), out=[], seen=new Set(), infos=CANDS.map(id=>routeInfo(C,id));
   const add=ix=>{ const key=ix.join(','); if(seen.has(key)) return; seen.add(key); out.push({ids:ix.map(i=>CANDS[i]),score:evalDf(C,ix.map(i=>infos[i])).score}); };
-  const total=k===3?m*(m-1)*(m-2)/6:k===2?m*(m-1)/2:0;
-  if(total<=3000){ if(k===3){ for(let a=0;a<m;a++) for(let b=a+1;b<m;b++) for(let c=b+1;c<m;c++) add([a,b,c]); } else if(k===2){ for(let a=0;a<m;a++) for(let b=a+1;b<m;b++) add([a,b]); } }
+  const total=k===3?m*(m-1)*(m-2)/6:k===2?m*(m-1)/2:k;
+  if(total<=3000){ if(k===3){ for(let a=0;a<m;a++) for(let b=a+1;b<m;b++) for(let c=b+1;c<m;c++) add([a,b,c]); } else if(k===2){ for(let a=0;a<m;a++) for(let b=a+1;b<m;b++) add([a,b]); } else if(k===1) add([0]); }
   else { let sd=(m*7919+Math.round(Math.abs(C.G.ll.lat)*1e4)+Math.round(Math.abs(C.G.ll.lng)*1e4))>>>0;
     const rnd=()=>{ sd=(sd+0x6D2B79F5)>>>0; let t=sd; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; };
     let guard=0; while(out.length<3000&&guard++<20000){ const ix=[]; while(ix.length<k){ const i=Math.floor(rnd()*m); if(!ix.includes(i)) ix.push(i); } add(ix.sort((x,y)=>x-y)); } }
@@ -721,12 +730,20 @@ function rankFor(m){ const Lc=allCombos(DC), [a,b]=TARGET[m], ctr=(a+b)/2, key=c
   if(inR.length) return {inRange:true,list:inR.slice().sort((x,y)=>Math.abs(x.score-ctr)-Math.abs(y.score-ctr)||tie(x,y))};
   const dd=c=>c.score<a?a-c.score:c.score-b, srt=Lc.slice().sort((x,y)=>dd(x)-dd(y)||tie(x,y));
   return {inRange:false,list:srt.length?srt.filter(c=>dd(c)<=dd(srt[0])+5):[]}; }
+// 自由設定で選ぶ数：原則3か所。この場所で選べる地点が3つ未満のときだけ、その数
+// 「選べる地点の数」は、ほかのルートと重ならずに選べる地点の数で数える（一本道の上の候補は、何個あっても1か所）
+let needC=null;
+const needN=()=>{ if(needC&&needC.g===G0) return needC.n; const onR=(a,b)=>{ let c=G0.prev.get(a); while(c!==undefined){ if(c===b) return true; c=G0.prev.get(c); } return false; };
+  const pick=[]; for(const id of [...omIds,...CANDS]){ if(pick.length>=3) break; if(pick.some(q=>q===id||onR(q,id)||onR(id,q))) continue; pick.push(id); }
+  needC={g:G0,n:Math.max(1,Math.min(3,Math.max(pick.length,omIds.length)))}; return needC.n; };
+const canGo=()=>ROUTES.length>=(setMode==='free'?needN():1);
 function dfFor(ids){ if(!real) return {ok:false,demo:true}; try{ return evalDf(DC,ids.map(id=>routeInfo(DC,id))); }catch(e){ console.warn(e); return {ok:false}; } }
 
 // ===== ゲーム =====
 const cv=$('cv'), cx=cv.getContext('2d');
 let SZ=1, szI=1; const SZS=[[1.3,'大'],[1,'中'],[.65,'小']];   // キャラの大きさ
 let W=0,H=0,U=1,K=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
+let setView=false, layoutBusy=false, lastMoveT=0;   // setView：作戦設定中に地図を動かした
 let G0=null, DC=null, CANDS=[], omIds=[], slots=[null,null,null], slotA=0, setMode='omakase', setList=null, setIdx=0, setNote='', setupOn=false, curDf=null, candPx=[], ROUTE_SLOT=[];   // 第8段階：作戦設定
 let healed=0, stopTotal=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=null, pending=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
 
@@ -740,11 +757,11 @@ async function start(){
   real=!!data;
   if(!data) data=demoRoads(home);
   const g=buildRoutes(data,home);
-  if(g.routes.length<2){ data=demoRoads(home); real=false; Object.assign(g,buildRoutes(data,home)); }
+  if(g.routes.length<1){ if(real) fetchLog.push('出現地点にできる道が見つからない'); data=demoRoads(home); real=false; Object.assign(g,buildRoutes(data,home)); }
   ROUTES=g.routes; EDGES=g.allEdges;
   G0=g.G; DC=dfCtx(G0); CANDS=spawnCands(DC); omIds=[...g.ids]; slots=[0,1,2].map(i=>omIds[i]??null); slotA=0; setMode='omakase'; setList=null; setIdx=0; ROUTE_SLOT=omIds.map((_,i)=>i); curDf=dfFor(omIds);
   $('pick').hidden=true; phase='play'; ring?.remove();
-  $('msg').textContent = real ? `${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。まず作戦設定で、敵の出てくる場所と防衛難易度を決めてください。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます（防衛難易度は判定対象外です）。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
+  $('msg').textContent = real ? `${ROUTES.length<3?`道の形の都合で、出現地点は${ROUTES.length}か所です。`:''}${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。まず作戦設定で、敵の出てくる場所と防衛難易度を決めてください。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます（防衛難易度は判定対象外です）。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
   reset(); newGame(); layout(); ui(); setupOpen();
   setTimeout(layout,300);
 }
@@ -752,8 +769,8 @@ function reset(){ devPlay=false; devLvUsed=false; healed=0; stopTotal=0; hurtTot
 
 let zoneImg=null;
 function layout(){
-  map.invalidateSize();
-  if(phase==='play') map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false});
+  layoutBusy=true; map.invalidateSize(); layoutBusy=false;
+  if(phase==='play'&&!(setupOn&&setView)){ layoutBusy=true; map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false}); layoutBusy=false; }
   const dpr=devicePixelRatio||1, b=cv.getBoundingClientRect();
   W=b.width; H=b.height; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
   U=Math.max(Math.min(W,H)/100,4.6);
@@ -774,7 +791,10 @@ function layout(){
   zoneImg=document.createElement('canvas'); zoneImg.width=W*dpr; zoneImg.height=H*dpr;
 }
 addEventListener('resize',layout);
-map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); });
+map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); else if(setupOn&&!layoutBusy){ setView=true; layout(); setRender(); } });
+map.on('move zoom',()=>{ if(setupOn&&!layoutBusy) lastMoveT=performance.now(); });
+// 作戦設定中だけ地図を動かせる（ダブルタップの拡大は、候補のタップとまちがえないよう使わない）
+function setupMap(on){ lockMap(!on); if(on) map.doubleClickZoom.disable(); }
 
 const posOn=(ri,dm)=>{ const r=R[ri], d=dm*K; let i=1; while(i<r.cum.length-1&&r.cum[i]<d) i++; const a=r.pts[i-1], b=r.pts[i], f=Math.min(1,(d-r.cum[i-1])/((r.cum[i]-r.cum[i-1])||1)); return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}; };
 const segDist=(p,a,b)=>{ const dx=b.x-a.x, dy=b.y-a.y, l=dx*dx+dy*dy; let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t); };
@@ -1138,27 +1158,27 @@ $('tw').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; pick=b.d
 
 // ===== 第8段階：防衛作戦の設定（ユニットを置く前だけ。決めたらそのゲームのあいだは変えられない） =====
 function dfHTML(df){
-  if(!df) return '<p class="dfNum">防衛難易度：－</p><p class="dfWhy">出現地点を2〜3か所選ぶと計算します。</p>';
+  if(!df) return '<p class="dfNum">防衛難易度：－</p><p class="dfWhy">出現地点を選ぶと計算します。</p>';
   if(!df.ok) return `<p class="dfNum">防衛難易度：判定対象外</p><p class="dfWhy">${df.demo?'本物の道路データが取れず、デモの道で遊ぶため':'難易度を計算できなかったため'}、経験値の倍率は1.00倍で、防衛メダルはもらえません（ゲームはそのまま遊べます）。</p>`;
   const r=rankOf(df.score), m=medalOf(df.score);
-  return `<p class="dfNum">防衛難易度：<b>${df.score}</b>／100</p><p class="dfRank">${starTxt(r[1])} ${r[2]}　<span class="dfX">経験値 ×${xpMult(df).toFixed(2)}</span></p>`+
-    (df.why&&df.why.length?`<p class="dfWhy">${df.why.join('。')}。</p>`:'')+`<p class="dfMd">ふつうモードで守りきると：${m?`${MEDAL_I[m]}${MEDAL_N[m]}メダル`:'メダルなし（難易度30以上で銅メダル）'}</p>`; }
+  return `<p class="dfNum">防衛難易度：<b>${df.score}</b>／100</p><p class="dfRank">${starTxt(r[1])} ${r[2]}　<span class="dfX">ウェーブ・勝利の経験値 ×${xpMult(df).toFixed(2)}</span></p>`+
+    (df.why&&df.why.length?`<p class="dfWhy">${df.why.join('。')}。</p>`:'')+`<p class="dfXn">※倍率はウェーブクリアと勝利ボーナスの分だけ。敵を倒した経験値は変わりません。</p><p class="dfMd">ふつうモードで守りきると：${m?`${MEDAL_I[m]}${MEDAL_N[m]}メダル`:'メダルなし（難易度30以上で銅メダル）'}</p>`; }
 function dfChipUI(){ const d=setupOn?curDf:(game&&game.df), c=$('dfChip'); c.hidden=!(phase==='play'&&d); if(!c.hidden) c.textContent=d.ok?`防衛難易度 ${d.score} ${starTxt(rankOf(d.score)[1])}`:'防衛難易度 判定対象外'; }
 function applySlots(){ const ids=[], sl=[]; slots.forEach((id,i)=>{ if(id!=null){ ids.push(id); sl.push(i); } });
-  ROUTES=ids.map(id=>routeOf(G0,id)); ROUTE_SLOT=sl; curDf=ids.length>=2?dfFor(ids):null; layout(); setRender(); ui(); }
+  ROUTES=ids.map(id=>routeOf(G0,id)); ROUTE_SLOT=sl; curDf=ids.length?dfFor(ids):null; layout(); setRender(); ui(); }
 function setRender(){
   if(!setupOn) return;
   for(const b of $('setBtns').children){ b.classList.toggle('on',b.dataset.m===setMode); if(TARGET[b.dataset.m]) b.disabled=!real||CANDS.length<2; }
   $('dfBox').innerHTML=dfHTML(curDf);
   const fr=setMode==='free'; $('slotRow').hidden=!fr;
   if(fr) $('slotRow').innerHTML=[0,1,2].map(i=>`<button type="button" data-s="${i}" class="${i===slotA?'on':''}">${'①②③'[i]} ${slots[i]!=null?'選択中':'未選択'}</button>`).join('');
-  $('setRe').textContent=fr?'全部外す':'別の候補'; $('setRe').disabled=!fr&&setMode!=='omakase'&&!(setList&&setList.list.length>1);
-  const n=ROUTES.length; $('setGo').disabled=n<2;
-  $('setMsg').textContent=n<2?'出現地点を2か所以上選んでください（ふつうは3か所）。':setNote;
+  $('setFit').disabled=!setView; $('setRe').textContent=fr?'全部外す':'別の候補'; $('setRe').disabled=!fr&&setMode!=='omakase'&&!(setList&&setList.list.length>1);
+  const nd=needN(); $('setGo').disabled=!canGo();
+  $('setMsg').textContent=!canGo()?`出現地点を${nd}か所選んでください（いま${ROUTES.length}か所）。${nd<3?`この場所では、道の形の都合で${nd}か所までです。`:''}`:setNote+(setMode==='free'&&nd<3?`（この場所で選べる地点は${nd}か所です）`:'');
 }
-function setupOpen(){ setupOn=true; setNote=setMode==='free'?FREE_NOTE:setMode==='omakase'?OMA_NOTE:setNote; applySlots(); }
+function setupOpen(){ setupOn=true; setView=false; setupMap(true); setNote=setMode==='free'?FREE_NOTE:setMode==='omakase'?OMA_NOTE:setNote; applySlots(); }
 const OMA_NOTE='これまでと同じ決め方です（遠くの交差点から、方向がばらけるように選びます）。「別の候補」で、近い難易度の別の組み合わせになります。';
-const FREE_NOTE='地図の白い丸（おうちにつながる道の上の候補）をタップすると、選んでいる番号の出現地点になります。番号のボタンで、どの番号を動かすかを選べます。選んでいる番号の地点をもう一度タップすると外せます。';
+const FREE_NOTE='出現地点は原則3か所です。地図の白い丸（おうちにつながる道の上の候補）をタップすると、選んでいる番号の出現地点になります。番号のボタンで、どの番号を動かすかを選べます。2本指（パソコンはホイールや＋−）で地図を拡大・縮小、ドラッグで移動できます。選んでいる番号の地点をもう一度タップすると外せます。';
 function setPick(m){
   if(!setupOn) return; setMode=m; setIdx=0; setList=null;
   if(m==='omakase'){ slots=[0,1,2].map(i=>omIds[i]??null); setNote=OMA_NOTE; }
@@ -1166,7 +1186,7 @@ function setPick(m){
   else { setList=rankFor(m); const T=TARGET[m];
     if(!setList.list.length){ setNote='候補が足りないため、組み合わせを作れませんでした。'; }
     else { const c=setList.list[0]; slots=[0,1,2].map(i=>c.ids[i]??null);
-      setNote=setList.inRange?`「${T[2]}」（難易度${T[0]}〜${T[1]}）になる組み合わせを選びました。候補 1／${setList.list.length}（「別の候補」で切り替え）`:`この道路では「${T[2]}」（${T[0]}〜${T[1]}）の難易度が作れないため、いちばん近い組み合わせ（難易度${c.score}）にしました。敵の強さは変えていません。`; } }
+      setNote=setList.inRange?`「${T[2]}」（難易度${T[0]}〜${T[1]}）になる組み合わせを選びました。候補 1／${setList.list.length}（「別の候補」で切り替え）`:m==='gold'?`この道路では、金メダルの条件（難易度80以上）を満たす組み合わせが見つかりませんでした（${allCombos(DC).length}通りを調べました）。調べた中でいちばん高い難易度${c.score}の組み合わせにしました。敵の強さや計算式は変えていません。`:`この道路では「${T[2]}」（${T[0]}〜${T[1]}）の難易度が作れないため、いちばん近い組み合わせ（難易度${c.score}）にしました。敵の強さは変えていません。`; } }
   applySlots(); }
 $('setBtns').onclick=e=>{ const b=e.target.closest('button[data-m]'); if(b&&!b.disabled) setPick(b.dataset.m); };
 $('slotRow').onclick=e=>{ const b=e.target.closest('button[data-s]'); if(!b) return; slotA=+b.dataset.s; setRender(); };
@@ -1179,12 +1199,14 @@ $('setRe').onclick=()=>{ if(!setupOn) return;
   if(setMode!=='omakase'&&setList.inRange){ const T=TARGET[setMode]; setNote=`「${T[2]}」（難易度${T[0]}〜${T[1]}）になる組み合わせです。候補 ${setIdx+1}／${setList.list.length}`; }
   else if(setMode==='omakase') setNote=setIdx?`おまかせの難易度に近い、別の組み合わせです（${setIdx+1}／${setList.list.length}）。`:OMA_NOTE;
   applySlots(); };
-$('setGo').onclick=()=>{ if(!setupOn||ROUTES.length<2) return;
-  setupOn=false; game.df=curDf?JSON.parse(JSON.stringify(curDf)):{ok:false};   // この時点の難易度で確定（あとで画面を回しても変わらない）
+$('setFit').onclick=()=>{ if(!setupOn) return; setView=false; layout(); setRender(); };
+$('setGo').onclick=()=>{ if(!setupOn||!canGo()) return;
+  setupOn=false; setView=false; setupMap(false); game.df=curDf?JSON.parse(JSON.stringify(curDf)):{ok:false};   // この時点の難易度で確定（あとで画面を回しても変わらない）
   const d=game.df; $('msg').textContent=(d.ok?`防衛難易度 ${d.score}（${rankOf(d.score)[2]}）で決まりました。`:'防衛難易度は判定対象外です。')+`${ROUTES.length}か所から敵が来ます。道のそばにユニットを置きましょう。`;
   SFX.place(); layout(); ui(); };
 // 自由設定：地図のタップで出現地点を選ぶ
 function setTap(p){
+  if(performance.now()-lastMoveT<300) return;
   if(setMode!=='free') return void($('msg').textContent='いまは作戦設定中です。地図で出現地点を選ぶときは「自由設定」を押してください。「この作戦で始める」を押すとユニットを置けます。');
   const list=[...candPx, ...R.map((r,i)=>({id:slots[ROUTE_SLOT[i]],x:r.pts[0].x,y:r.pts[0].y}))];
   let best=null, bd=Math.max(24,3.5*U); for(const c of list){ const d=Math.hypot(c.x-p.x,c.y-p.y); if(d<bd){ bd=d; best=c; } }
@@ -2133,7 +2155,7 @@ $('next').onclick=()=>{
 };
 $('spd').onclick=()=>{ speed=speed===1?2:1; $('spd').textContent=`速さ ×${speed}`; };
 $('again').onclick=()=>{ if(recording) return; newGame(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; reset(); layout(); ui(); setupOpen(); };
-$('change').onclick=()=>{ if(recording) return; setupOn=false; modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
+$('change').onclick=()=>{ if(recording) return; setupOn=false; setView=false; modeUI(); $('ov').hidden=true; confOn=false; parts=[]; floats=[]; phase='select'; lockMap(false); $('pick').hidden=false; $('demo').disabled=false; $('here').disabled=!home;
   $('pickMsg').innerHTML='地図をクリックして、守る場所（おうち）を選んでください<small>地図はドラッグ・拡大で動かせます</small>'; if(home) pickHome(home); reset(); ui(); };
 
 // ===== 1コマ =====
