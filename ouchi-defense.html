@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>おうちを守れ！まちなかタワーディフェンス（試作 第2版）</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
@@ -220,6 +220,105 @@ body{touch-action:manipulation}
  #banner{padding:8px 16px;min-width:180px} #banner h3{font-size:20px} #banner p{font-size:13px}
  #combo{font-size:22px;top:10%}
 }
+/* ===================== 第12段階：スマホ操作性・UI改善 ===================== */
+:root{--sat:env(safe-area-inset-top,0px);--sar:env(safe-area-inset-right,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px)}
+/* パネルの並び（全画面共通）：作戦設定 → お金・体力・ウェーブ・開始 → チュートリアル → ユニット → メッセージ → 設定 */
+#setup{order:1} #hud{order:2} #pinfo{order:3} #tut{order:4} aside #sel{order:5} #tw{order:6} #msg{order:7} #more{order:10}
+/* チュートリアルは画面に重ねず、パネルの中に出す（押すボタンや地図を隠さない） */
+#tut{position:static;width:auto;box-shadow:none;left:auto;bottom:auto}
+/* パネルの中では重なり順を普通にもどす（上に貼りついたお金・体力の欄の下を通るように） */
+#tut,aside #sel{z-index:auto}
+#tut .row button{flex:1 1 0;white-space:nowrap}
+#tut.min #tutT,#tut.min #tutTo,#tut.min #tutNext,#tut.min #tutEnd{display:none!important}
+#tut.min .row{justify-content:flex-end} #tut.min #tutMin{flex:0 0 auto}
+/* パソコン・スマホ横画面：チュートリアルは地図の上に浮かべる（ユニットや強化パネルと重なるときは反対の角へ） */
+#wrap>#tut{position:absolute;z-index:780;left:calc(10px + var(--sal));bottom:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;box-shadow:0 6px 20px #0006}
+#wrap>#tut.tr{left:auto;bottom:auto;right:10px;top:calc(10px + var(--sat))}
+#tutTo{margin:-4px 0 8px!important;font-size:13px!important;font-weight:800;color:#a8410f;background:#fff;border-radius:8px;padding:3px 8px}
+/* 作戦開始ボタンは、横幅いっぱいの独立した行にする */
+.setGoRow{display:flex} .setGoRow button{flex:1;min-height:48px;font-size:16px;white-space:normal;line-height:1.25}
+.setBtns{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 選んでいるユニットの表示（お金・体力の下） */
+#pinfo{margin:0;font-size:13px;line-height:1.35;background:#fff;border:2px solid var(--line);border-radius:10px;padding:4px 8px;min-height:30px}
+#pinfo .pn{font-weight:800} #pinfo .ok{color:#1d7a32;font-weight:800} #pinfo .ng{color:#c0281b;font-weight:800} #pinfo .hint{color:#4a4438}
+/* 設定・注意書きの折りたたみ */
+#more{border:2px solid var(--line);border-radius:10px;background:#fff;padding:0 10px}
+#more>summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;list-style:none}
+#more>summary::-webkit-details-marker{display:none}
+#more>summary::before{content:'▸';margin-right:6px;transition:transform .15s} #more[open]>summary::before{transform:rotate(90deg)}
+#more[open]{padding-bottom:8px} #more .row{margin:0 0 8px} #more .note{margin:0 0 6px}
+/* パネルの中に移した強化パネル */
+aside #sel{position:static;margin:0;max-width:none;box-shadow:none;border-width:2px;padding:6px 8px}
+/* 地図の拡大・縮小ボタンも指で押しやすく */
+.leaflet-touch .leaflet-bar a,.leaflet-bar a{width:44px;height:44px;line-height:44px;font-size:22px}
+#res button{min-height:44px}
+/* ノッチ・ホームバーをよける */
+.pick{top:calc(12px + var(--sat));left:calc(12px + var(--sal));right:calc(12px + var(--sar))}
+#chips{top:calc(8px + var(--sat));left:calc(8px + var(--sal))}
+.leaflet-top{top:var(--sat)} .leaflet-left{left:var(--sal)}
+.ov{padding:max(16px,var(--sat)) max(16px,var(--sar)) max(16px,var(--sab)) max(16px,var(--sal))}
+/* ゲーム中は、地図の上でのブラウザの拡大・スクロールを止める（指のずれで置いてしまわないように） */
+body[data-ph=play] #wrap{touch-action:none}
+
+/* ----- スマホ縦画面：上に地図、下に操作パネル（地図を見ながらユニットを選べる） ----- */
+@media (max-width:820px) and (orientation:portrait){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+ #wrap{flex:1 1 auto;height:auto;min-height:0}
+ aside{flex:0 0 auto;height:auto;max-height:44vh;max-height:44dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));gap:8px;border-top:4px solid var(--gold)}
+ /* ゲーム中・作戦設定中はパネルの高さを固定（地図の大きさが急に変わらないように） */
+ aside>*{flex-shrink:0}
+ body[data-ph=play] aside{height:clamp(250px,44dvh,390px);max-height:none}
+ body[data-ph=setup] aside{height:clamp(270px,52dvh,440px);max-height:none}
+ body.tuton[data-ph=play] aside{height:clamp(290px,54dvh,460px)}
+ body.tuton #pinfo{display:none}
+ body[data-ph=play] h1,body[data-ph=setup] h1{display:none}
+ body[data-ph=select] #hud,body[data-ph=select] #tw,body[data-ph=loading] #hud,body[data-ph=loading] #tw{display:none}
+ body[data-ph=setup] #tw,body[data-ph=setup] .hrow,body[data-ph=setup] .plv{display:none}
+ body[data-ph=setup] #tut{order:0}   /* 作戦設定中は、説明を作戦設定より上に出す */
+ h1{padding-top:8px}
+ #hud{position:sticky;top:0;margin:0 calc(-10px - var(--sar)) 0 calc(-10px - var(--sal));padding:6px calc(10px + var(--sar)) 6px calc(10px + var(--sal));gap:5px}
+ #hud .st div{display:flex;align-items:baseline;justify-content:center;gap:4px;padding:2px 4px} #hud .st small{font-size:10px;white-space:nowrap} #hud .st b{font-size:17px;line-height:1.2}
+ #pinfo{font-size:12px;padding:3px 8px;min-height:0}
+ .hrow{order:8} #devBar{order:8} .plv{order:9}
+ /* ユニットは横一列（横にスクロール） */
+ .tw{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 6px;margin:0 -2px;scroll-snap-type:x proximity}
+ .tw .twh{display:none}
+ .tw button{flex:0 0 84px;scroll-snap-align:start;grid-template-columns:1fr;justify-items:center;text-align:center;padding:4px 2px;gap:1px;font-size:11px;line-height:1.2;min-height:44px}
+ .tw button span{white-space:normal} .tw canvas{width:40px;height:40px}
+ #msg{font-size:12px}
+ #setup{padding:6px 8px 0;gap:4px}
+ /* 作戦開始ボタンはパネルの下に貼りつける（スクロールしても見える） */
+ .setGoRow{position:sticky;bottom:calc(-10px - var(--sab));z-index:5;background:#fff4d6;margin:0 -8px;padding:6px 8px calc(10px + var(--sab));border-top:2px solid #f2d79a}
+ #tut{padding:6px 10px 8px} #tut p{font-size:13px;margin:0 0 6px;line-height:1.45} #tut b.st{font-size:11px;margin-bottom:0}
+ .ov#ov{position:fixed;z-index:1000}
+ .pick{max-height:calc(100% - 24px - var(--sat));overflow:auto}
+}
+/* ----- スマホ横画面：地図70％・パネル30％（小さい画面はパネルを少し広げる） ----- */
+@media (orientation:landscape) and (max-height:540px){
+ body{grid-template-columns:minmax(0,7fr) minmax(200px,3fr)}
+ .setBtns{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #hud .st small{font-size:9px;white-space:nowrap;letter-spacing:-.02em}
+ #hud .row button#next{flex:1.6;font-size:12px;white-space:nowrap;padding:2px 4px} #hud .row button#spd{flex:1;font-size:12px;white-space:nowrap;padding:2px 4px}
+ aside{padding:0 calc(8px + var(--sar)) calc(8px + var(--sab)) 8px}
+ #hud{margin:0 calc(-8px - var(--sar)) 0 -8px;padding:6px calc(8px + var(--sar)) 6px 8px}
+ #setup{order:1} #hud{order:2} #pinfo{order:3} #tut{order:4} aside #sel{order:5} #tw{order:6} #msg{order:7} .hrow{order:8} #devBar{order:8} .plv{order:9} #more{order:10}
+ body[data-ph=play] h1,body[data-ph=setup] h1{display:none}
+ body[data-ph=select] #tw,body[data-ph=loading] #tw{display:none}
+ body[data-ph=setup] #tw,body[data-ph=setup] .hrow,body[data-ph=setup] .plv{display:none}
+ body[data-ph=setup] #tut{order:0}   /* 作戦設定中は、説明を作戦設定より上に出す */
+ #setGo{font-size:14px;white-space:normal}
+ .setGoRow{position:sticky;bottom:calc(-8px - var(--sab));z-index:5;background:#fff4d6;margin:0 -6px;padding:6px 6px calc(8px + var(--sab));border-top:2px solid #f2d79a}
+ #setup{padding:6px 6px 0}
+ aside>*{flex-shrink:0}
+ #pinfo{font-size:11px;padding:3px 6px;min-height:0}
+ #tutTo{font-size:11px!important}
+ #wrap>#tut{width:min(290px,calc(100% - 20px));padding:6px 8px;max-height:calc(100% - 16px)} #wrap>#tut p{font-size:12px;margin:0 0 4px} #wrap>#tut .row button{min-height:44px;font-size:12px;padding:2px 4px}
+ .ov#ov{position:fixed;z-index:1000}
+ #wrap .pick{left:calc(6px + var(--sal))}
+ .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
+}
+@media (prefers-reduced-motion:reduce){ #more>summary::before{transition:none} }
 </style>
 </head>
 <body>
@@ -409,14 +508,15 @@ body{touch-action:manipulation}
   <div class="hrow"><button class="alt helpBtn" id="hp2">遊び方</button><button class="alt helpBtn" id="tutGo">チュートリアル</button><button class="alt helpBtn" id="msGo">任務</button><button class="alt helpBtn" id="recGo">記録</button><button class="alt helpBtn" id="zkGo">図鑑</button></div>
   <div class="devBar" id="devBar" hidden>🧪 開発モード中：ここでの記録は、通常の記録とは別に保存されます</div>
   <div class="plv" id="plv"></div>
-  <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd">チュートリアルをやめる</button></div></div>
+  <div id="tut" hidden role="dialog" aria-live="polite"><b class="st" id="tutN"></b><p id="tutT"></p><p id="tutTo" hidden></p><div class="row"><button class="acc" id="tutNext">次へ</button><button class="alt" id="tutEnd" aria-label="チュートリアルをやめる">やめる</button><button class="alt" id="tutMin" aria-expanded="true">たたむ</button></div></div>
   <div id="setup" hidden role="region" aria-label="防衛作戦の設定">
     <p class="setT">防衛作戦の設定<small>ユニットを置く前に、敵の出てくる場所を決めます</small></p>
     <div id="dfBox" aria-live="polite"></div>
     <div class="setBtns" id="setBtns"><button type="button" data-m="omakase">おまかせ<small>これまでどおり</small></button><button type="button" data-m="easy">かんたん<small>1〜40</small></button><button type="button" data-m="std">標準<small>41〜60</small></button><button type="button" data-m="hard">高難度<small>61〜100</small></button><button type="button" data-m="gold">金メダル挑戦<small>80〜100</small></button><button type="button" data-m="free">自由設定<small>地図で選ぶ</small></button></div>
     <div id="slotRow" hidden></div>
     <p id="setMsg"></p>
-    <div class="row"><button type="button" class="alt" id="setFit">全体を表示</button><button type="button" class="alt" id="setRe">別の候補</button><button type="button" class="acc" id="setGo">この作戦で始める</button></div>
+    <div class="row"><button type="button" class="alt" id="setFit">全体を表示</button><button type="button" class="alt" id="setRe">別の候補</button></div>
+    <div class="setGoRow"><button type="button" class="acc" id="setGo">この作戦で始める</button></div>
   </div>
   <div id="hud">
     <div class="st">
@@ -429,8 +529,10 @@ body{touch-action:manipulation}
       <button id="spd">速さ ×1</button>
     </div>
   </div>
+  <p id="pinfo" aria-live="polite" hidden></p>
   <div class="tw" id="tw"></div>
   <p id="msg">まず地図で守る場所を選んでください。</p>
+  <details id="more"><summary>設定・データの扱い</summary>
   <div class="row"><button class="alt" id="lay">地図に切り替え</button><button class="alt" id="sz">キャラ：中</button></div>
   <div class="row"><button class="alt" id="snd">音：ON</button><button class="alt" id="vib">振動：ON</button></div>
   <p class="note">敵の通り道（点線）と置けない場所（赤）は、ウェーブの前だけ表示し、ウェーブ中は消えます。</p>
@@ -438,6 +540,7 @@ body{touch-action:manipulation}
   <p class="note">選んだ地点の位置そのものは、このブラウザの中だけで使います。道路データは、まわりの範囲の地図データを国土地理院のサーバーから読み込みます（取れないときはOpenStreetMapのサーバーに周辺の範囲を送って取ります）。</p>
   <p class="note">場所の検索では、入力した言葉を国土地理院の住所検索とOpenStreetMapの検索（Nominatim）に送ります。</p>
   <p class="note">道路：国土地理院ベクトルタイル（道路中心線）を加工して作成、またはOpenStreetMap（© OpenStreetMap contributors, ODbL）｜航空写真・地図：国土地理院 地理院タイル｜場所の検索：国土地理院 地名・住所検索、OpenStreetMap Nominatim</p>
+  </details>
 </aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -769,6 +872,7 @@ function reset(){ devPlay=false; devLvUsed=false; healed=0; stopTotal=0; hurtTot
 
 let zoneImg=null;
 function layout(){
+  if(phase==='play') pending=null;   // 第12段階：大きさが変わると1回目のタップ位置がずれるので、やり直してもらう
   layoutBusy=true; map.invalidateSize(); layoutBusy=false;
   if(phase==='play'&&!(setupOn&&setView)){ layoutBusy=true; map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false}); layoutBusy=false; }
   const dpr=devicePixelRatio||1, b=cv.getBoundingClientRect();
@@ -1237,8 +1341,47 @@ function ui(){
       $('mv').onclick=()=>{ if(waveOn) return; moving=t; pending=null; $('msg').textContent=`${T.n}を動かします。新しい場所を選んでください。`; ui(); };
       $('sell').onclick=()=>{ money+=sell; soldKills+=t.kills; towers=towers.filter(x=>x!==t); sel=null; $('msg').textContent=free?`${T.n}の配置を取り消しました（+${sell}）。`:`${T.n}を売りました（+${sell}）。`; ui(); };
     }
-  } else $('sel').hidden=true;
+    if(selShown!==sel){ selShown=sel; requestAnimationFrame(()=>scrollAside($('sel'))); }
+  } else { $('sel').hidden=true; selShown=null; }
+  phMark(); pinfoUI();
 }
+
+
+// ===== 第12段階：画面のしるし・選んでいるユニットの表示・パネルのスクロール =====
+const COARSE=matchMedia('(pointer: coarse)').matches;
+// いまの段階を body に書く（select：場所えらび／loading：読み込み／setup：作戦設定／play：ゲーム中）
+function phMark(){ const ph=phase==='play'?(setupOn?'setup':'play'):phase; if(document.body.dataset.ph!==ph){ document.body.dataset.ph=ph; try{ placeTut(); }catch(e){} } }   // 起動中（まだ準備前）は何もしない
+const WHYS={path:'敵の通り道に近すぎます（赤い所）',tower:'ほかのユニットに近すぎます',home:'おうちに近すぎます'};
+const rngTxt=(T,r)=>T.support&&!T.r?'支援（射程なし）':`${T.support?'効果の範囲':'射程'} ${Math.round(r)}m`;
+function pinfoUI(){
+  const el=$('pinfo'); let h='';
+  if(phase==='play'&&!setupOn&&!over){
+    const now=performance.now(), tch=lastTouch||COARSE, tap2=tch?'2回タップ':'クリック';
+    const ng=tapFx&&!tapFx.ok&&now-tapFx.t<2500?(WHYS[why({x:tapFx.x,y:tapFx.y},moving||undefined)]||'ここには置けません'):'';
+    if(moving){ const M=TW[moving.k];
+      h=`<span class="pn">動かし中：${M.n}</span>｜${rngTxt(M,moving.r)}<br>`+(ng?`<span class="ng">× ${ng}</span>`:pending?`<span class="ok">✓ ここに動かせます。もう一度タップで決定</span>`:`<span class="hint">新しい場所を${tap2}で決定</span>`); }
+    else if(sel){ if(!SMALL.matches) h=`<span class="pn">${TW[sel.k].n} レベル${sel.lv}を選択中</span><br><span class="hint">強化・動かす・売るは${SMALL.matches?'下':'地図の下'}のパネルで</span>`; }
+    else { const T=TW[pick];
+      h=`<span class="pn">選択中：${T.n}</span>｜${T.cost}｜${rngTxt(T,T.r)}<br>`+
+        (money<T.cost?`<span class="ng">お金が足りません（あと ${T.cost-money}）</span>`:ng?`<span class="ng">× ${ng}</span>`:pending?`<span class="ok">✓ 置けます。もう一度タップで決定</span>`:`<span class="hint">道の近く（赤くない所）を${tap2}で置く</span>`); }
+  }
+  if(el._h!==h){ el._h=h; el.innerHTML=h; el.hidden=!h; }
+}
+// パネル（aside）の中の要素が見えるようにスクロールする（上に貼りついたお金・体力の欄に隠れないように）
+function scrollAside(el){
+  const a=document.querySelector('aside'); if(!el||!a.contains(el)||a.scrollHeight<=a.clientHeight+1) return;
+  const hud=$('hud'), sticky=getComputedStyle(hud).position==='sticky'; if(sticky&&hud.contains(el)) return;   // 上に貼りついた欄の中はいつも見えている
+  const hudH=sticky?hud.offsetHeight:0;
+  const ar=a.getBoundingClientRect(), pos=e=>{ const r=e.getBoundingClientRect(); return [r.top-ar.top+a.scrollTop, r.bottom-ar.top+a.scrollTop]; };
+  let [top,bot]=pos(el);
+  const tut=$('tut');
+  if(tut!==el&&!tut.hidden&&a.contains(tut)&&!tut.contains(el)){ const [tt,tb]=pos(tut), lo=Math.min(top,tt), hi=Math.max(bot,tb);
+    if(hi-lo<=a.clientHeight-hudH-8){ top=lo; bot=hi; }                    // 説明と対象の両方が入る
+    else if(el.id==='tw'){ top=tt; bot=Math.min(tb, tt+a.clientHeight-hudH-8); } }   // ユニット欄は光らせるだけなので、説明を優先
+  const vTop=a.scrollTop+hudH, vBot=a.scrollTop+a.clientHeight;
+  if(top<vTop) a.scrollTop=Math.max(0,top-hudH-6); else if(bot>vBot) a.scrollTop=Math.min(top-hudH-6,bot-a.clientHeight+6);
+}
+let selShown=null;
 
 // ===== 音・振動の設定 =====
 const NOHIT = 10;   // 無傷ボーナス
@@ -2056,22 +2199,22 @@ addEventListener('keydown',e=>{ if(e.key==='Escape') $('help').hidden=true; });
 // done() が true になると次へ進む。next:true のときは「次へ」ボタンでも進める。skip() が true の手順は飛ばす
 const upCost=t=>Math.round(TW[t.k].cost*.8*t.lv);
 const TUT=[
-  {id:'place', el:'#srch', t:'まず、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押すか、地図をタップしてください。迷ったら「横浜駅で試す」でOKです。', done:()=>!!home},
-  {id:'start', el:'#here', t:'おうちが置かれました。オレンジの丸の中で戦います。よければ「ここを守る！」を押してください。まわりの道から、敵の通り道が決まります（10秒ほど）。', done:()=>phase==='play'},
-  {id:'setup', el:'#setGo', t:'敵の出てくる場所（赤い番号）と防衛難易度が決まりました。難易度を変えたいときは「かんたん」「高難度」などを押します。よければ「この作戦で始める」を押してください。', done:()=>phase==='play'&&!setupOn},
+  {id:'place', to:'上の検索欄、または地図の上', el:'#srch', t:'まず、守る場所（おうち）を選びます。上の検索欄に地名・駅名・住所を入れて「探す」を押すか、地図をタップしてください。迷ったら「横浜駅で試す」でOKです。', done:()=>!!home},
+  {id:'start', to:'地図の上の「ここを守る！」ボタン', el:'#here', t:'おうちが置かれました。オレンジの丸の中で戦います。よければ「ここを守る！」を押してください。まわりの道から、敵の通り道が決まります（10秒ほど）。', done:()=>phase==='play'},
+  {id:'setup', to:'「この作戦で始める」ボタン（光っています）', el:'#setGo', t:'敵の出てくる場所（赤い番号）と防衛難易度が決まりました。難易度を変えたいときは「かんたん」「高難度」などを押します。よければ「この作戦で始める」を押してください。', done:()=>phase==='play'&&!setupOn},
   {id:'map', el:null, t:()=>`黄色い点線が敵の通り道、赤い「！」が敵の出てくる入口です。今回は入口が${R.length}つあります。赤くぬられた場所にはユニットを置けません。`, next:true},
-  {id:'u1', el:'#tw', t:'ユニットを置きましょう。いまは「ねこ警備員」が選ばれています。赤くない場所の、道の近くを選んでください。スマホは同じ場所を2回タップ、パソコンはクリックで置けます。', done:()=>towers.length>=1},
-  {id:'u2', el:null, t:()=>`置けました！ 敵は${R.length}つの入口から来ます。ほかの入口からの道のそばにも、もう1体置いてみましょう。道の曲がり角の近くがおすすめです。`, done:()=>towers.length>=2, next:true},
-  {id:'u3', el:null, t:'入口が3つあるので、3体目も置きましょう。まだユニットがいない入口からの道のそばに置くと、守りのすきまがなくなります。ねこ警備員なら、3体置いてもお金が少し残ります。', done:()=>towers.length>=3, next:true, skip:()=>R.length<3||towers.length>=3},
-  {id:'tap', el:null, t:'置いたユニットをタップ（クリック）してみましょう。射程の円が出て、強化・動かす・取り消しができます。いまはお金が全額もどる「取り消し」になっています。', done:()=>!!sel, next:true},
-  {id:'wave', el:'#next', t:'準備ができたら「ウェーブ1開始」を押しましょう。ウェーブ中は、点線と赤い色が消えます。', done:()=>waveOn},
-  {id:'fight', el:'#spd', t:'敵が来ました！ ユニットが自動で攻撃します。敵を倒すとお金がふえます。「速さ ×2」で早送りもできます。', done:()=>!waveOn&&wave>=1},
-  {id:'up', el:'#up', t:()=>{ const c=Math.min(...towers.map(upCost)), n=Math.min(...Object.values(TW).map(t=>t.cost));
+  {id:'u1', to:'地図の道の近く（赤くない所）', el:'#tw', t:'ユニットを置きましょう。いまは「ねこ警備員」が選ばれています。赤くない場所の、道の近くを選んでください。スマホは同じ場所を2回タップ、パソコンはクリックで置けます。', done:()=>towers.length>=1},
+  {id:'u2', to:'地図の、別の入口からの道の近く', el:null, t:()=>`置けました！ 敵は${R.length}つの入口から来ます。ほかの入口からの道のそばにも、もう1体置いてみましょう。道の曲がり角の近くがおすすめです。`, done:()=>towers.length>=2, next:true},
+  {id:'u3', to:'地図の、別の入口からの道の近く', el:null, t:'入口が3つあるので、3体目も置きましょう。まだユニットがいない入口からの道のそばに置くと、守りのすきまがなくなります。ねこ警備員なら、3体置いてもお金が少し残ります。', done:()=>towers.length>=3, next:true, skip:()=>R.length<3||towers.length>=3},
+  {id:'tap', to:'地図の上の、置いたユニット', el:null, t:'置いたユニットをタップ（クリック）してみましょう。射程の円が出て、強化・動かす・取り消しができます。いまはお金が全額もどる「取り消し」になっています。', done:()=>!!sel, next:true},
+  {id:'wave', to:'「ウェーブ開始」ボタン（光っています）', el:'#next', t:'準備ができたら「ウェーブ1開始」を押しましょう。ウェーブ中は、点線と赤い色が消えます。', done:()=>waveOn},
+  {id:'fight', to:'「速さ」ボタン（押さなくても進みます）', el:'#spd', t:'敵が来ました！ ユニットが自動で攻撃します。敵を倒すとお金がふえます。「速さ ×2」で早送りもできます。', done:()=>!waveOn&&wave>=1},
+  {id:'up', to:'置いたユニット →「強化」ボタン', el:'#up', t:()=>{ const c=Math.min(...towers.map(upCost)), n=Math.min(...Object.values(TW).map(t=>t.cost));
       return `ウェーブ1クリア！ いまのお金は${money}です。`+(money>=c?`${money<n?'新しいユニットは買えませんが、':''}強化なら${c}でできます。置いたユニットをタップして「強化」を押してみましょう。`:`強化には${c}必要です。次のウェーブで敵を倒してお金がたまったら、ユニットをタップして「強化」を押しましょう。`); },
     done:()=>towers.some(t=>t.lv>=2), next:true},
   {id:'end', el:null, t:()=>(towers.some(t=>t.lv>=2)?'強化できました！ 強化すると攻撃力が1.5倍、射程も少し広がります（ユニットの下の黄色い丸が強化の回数）。':'')+'ウェーブの間は、ユニットを増やしたり、強化したり、動かしたりできます。全10ウェーブ守りきれば勝ちです。くわしい説明は「遊び方」にあります。', last:true}
 ];
-let tutI=-1;
+let tutI=-1, tutShownId=null;
 const tutKey='ouchi2d_tutorial_done';
 const tutSeen=()=>{ try{ return localStorage.getItem(tutKey)==='1'; }catch(e){ return false; } };
 const tutMark=()=>{ try{ localStorage.setItem(tutKey,'1'); }catch(e){} };
@@ -2079,17 +2222,19 @@ const tutAt=id=>TUT.findIndex(x=>x.id===id);
 function tutShow(){
   document.querySelectorAll('.tutOn').forEach(x=>x.classList.remove('tutOn'));
   while(tutI>=0&&tutI<TUT.length-1&&TUT[tutI].skip&&TUT[tutI].skip()) tutI++;
-  if(tutI<0){ $('tut').hidden=true; return; }
-  const st=TUT[tutI]; $('tut').hidden=false;
+  if(tutI<0){ $('tut').hidden=true; document.body.classList.remove('tuton'); return; }
+  const st=TUT[tutI]; $('tut').hidden=false; document.body.classList.add('tuton');
+  if(tutShownId!==st.id){ tutShownId=st.id; requestAnimationFrame(()=>scrollAside($('tut'))); $('tut').classList.remove('min'); $('tutMin').textContent='たたむ'; $('tutMin').setAttribute('aria-expanded','true'); }
   $('tutN').textContent=`チュートリアル ${tutI+1}/${TUT.length}`; $('tutT').textContent=typeof st.t==='function'?st.t():st.t;
   $('tutNext').hidden=!(st.next||st.last); $('tutNext').textContent=st.last?'おわる':'次へ';
   $('tutEnd').hidden=!!st.last;
+  $('tutTo').hidden=!st.to; $('tutTo').textContent=st.to?`👉 操作する場所：${st.to}`:'';
   tutHL(true);
 }
 // 押してほしいボタンを点滅させる（あとから出てくるボタンにも付ける）
 function tutHL(scroll){
   const st=TUT[tutI]; if(!st||!st.el) return; const el=document.querySelector(st.el);
-  if(el&&!el.closest('[hidden]')&&!el.classList.contains('tutOn')){ el.classList.add('tutOn'); if(scroll&&(st.el==='#next'||st.el==='#spd'||st.el==='#setGo')) el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+  if(el&&!el.closest('[hidden]')&&!el.classList.contains('tutOn')){ el.classList.add('tutOn'); requestAnimationFrame(()=>scrollAside(el)); }
 }
 function tutStart(){
   $('help').hidden=true;
@@ -2103,7 +2248,7 @@ $('tutEnd').onclick=tutStop;
 $('tutNext').onclick=()=>{ if(TUT[tutI].last) return tutStop(); tutI++; tutShow(); };
 // 毎コマ、いまの手順が終わったかを見る
 let tutTxtT=0;
-function tutTick(){ if(tutI<0) return; const st=TUT[tutI]; if(st.done&&st.done()){ tutI++; tutShow(); return; } tutHL(false);
+function tutTick(){ if(tutI<0) return; tutDodge(); const st=TUT[tutI]; if(st.done&&st.done()){ tutI++; tutShow(); return; } tutHL(false);
   // お金などで文が変わる手順は、ときどき書き直す
   const now=performance.now(); if(typeof st.t==='function'&&now-tutTxtT>500){ tutTxtT=now; $('tutT').textContent=st.t(); } }
 // はじめての人には自動で始める
@@ -2112,16 +2257,23 @@ if(!tutSeen()) setTimeout(tutStart,600);
 // ===== 操作 =====
 const ptr=e=>{ const b=cv.getBoundingClientRect(); return {x:e.clientX-b.left,y:e.clientY-b.top}; };
 // マウスのときだけ見本を追いかけさせる（スマホのタップでは動かさない）
-$('wrap').addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') mouse=e.target.closest('#sel')?null:ptr(e); });
+$('wrap').addEventListener('pointermove',e=>{ if(e.pointerType==='mouse') mouse=e.target.closest('#sel,#tut')?null:ptr(e); });
 $('wrap').addEventListener('mouseleave',()=>mouse=null);
 // スマホ（指でタップ）かどうかを覚えておく
 $('wrap').addEventListener('pointerdown',e=>{ const was=lastTouch; lastTouch=e.pointerType!=='mouse'; if(lastTouch) mouse=null; if(was!==lastTouch&&moving) ui(); });
+// 第12段階：指を動かした（ドラッグ）・2本指（ピンチ）・ブラウザに取られた（キャンセル）操作では、置かない・選ばない
+const gPtr=new Map(); let gBad=false;
+$('wrap').addEventListener('pointerdown',e=>{ if(!gPtr.size) gBad=false; gPtr.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(gPtr.size>1){ gBad=true; pending=null; } },true);
+$('wrap').addEventListener('pointermove',e=>{ const q=gPtr.get(e.pointerId); if(q&&Math.hypot(e.clientX-q.x,e.clientY-q.y)>12) gBad=true; },true);
+addEventListener('pointerup',e=>{ gPtr.delete(e.pointerId); },true);
+addEventListener('pointercancel',e=>{ if(gPtr.has(e.pointerId)) gBad=true; gPtr.delete(e.pointerId); },true);
 // スマホは「1回目のタップで見本を出す → 同じ場所をもう一度タップで決定」。パソコンはクリック1回で決定
 const confirmTap=p=>{ if(!lastTouch) return true; if(pending&&Math.hypot(pending.x-p.x,pending.y-p.y)<3.4*U) return true; pending={x:p.x,y:p.y}; return false; };
 const fx=(p,ok)=>{ tapFx={x:p.x,y:p.y,t:performance.now(),ok}; };
 $('wrap').addEventListener('click',e=>{
-  if(phase!=='play'||over||e.target.closest('.ov,.pick,#sel,#banner')) return;
+  if(phase!=='play'||over||e.target.closest('.ov,.pick,#sel,#banner,#tut')) return;   // 第12段階：地図に浮かべた説明（#tut）を押しても、下の地図には置かない
   const p=ptr(e);
+  if(gBad){ gBad=false; return void($('msg').textContent='指を動かしたので、置く・選ぶのをやめました。もう一度タップしてください。'); }
   if(setupOn) return setTap(p);
   // 動かしている途中
   if(moving){
@@ -2279,12 +2431,35 @@ function draw(t){
 function line(r,c=cx){ c.beginPath(); r.pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y)); }
 
 let last=performance.now();
-function loop(now){ tutTick(); const raw=Math.min(.05,(now-last)/1000), dt=raw*speed; last=now; if(phase==='play'&&!over&&$('help').hidden&&$('ms').hidden) step(dt); draw(now/1000); if(phase==='play'){ fxStep(raw); fxDraw(); } requestAnimationFrame(loop); }
+function loop(now){ phMark(); pinfoUI(); tutTick(); const raw=Math.min(.05,(now-last)/1000), dt=raw*speed; last=now; if(phase==='play'&&!over&&$('help').hidden&&$('ms').hidden) step(dt); draw(now/1000); if(phase==='play'){ fxStep(raw); fxDraw(); } requestAnimationFrame(loop); }
 // 横画面のときは、強化などのパネル（#sel）を右側のパネルへ移す。縦にもどしたら地図の上へもどす
 const LAND=matchMedia('(orientation: landscape) and (max-height: 540px)');
-function placeSel(){ const el=$('sel'); if(LAND.matches){ if(el.parentNode!==$('hud').parentNode) $('hud').after(el); } else if(el.parentNode!==$('wrap')) $('banner').before(el); }
-LAND.addEventListener?LAND.addEventListener('change',()=>{ placeSel(); setTimeout(layout,60); }):LAND.addListener(()=>{ placeSel(); setTimeout(layout,60); });
+// 第12段階：スマホは縦画面でも、強化パネルを地図に重ねずパネルの中に出す
+const SMALL=matchMedia('(max-width: 820px) and (orientation: portrait), (orientation: landscape) and (max-height: 540px)');
+function placeSel(){ const el=$('sel'); if(SMALL.matches){ if(el.parentNode!==$('hud').parentNode) $('hud').after(el); } else if(el.parentNode!==$('wrap')) $('banner').before(el); }
+SMALL.addEventListener?SMALL.addEventListener('change',()=>{ placeSel(); setTimeout(layout,60); }):SMALL.addListener(()=>{ placeSel(); setTimeout(layout,60); });
 placeSel();
+// 第12段階：地図の大きさが変わったとき（回転・パネルの高さが変わったとき）も合わせ直す。ユニットは緯度経度で覚えているので位置は変わらない
+if(window.ResizeObserver){ let roW=0, roH=0; new ResizeObserver(()=>{ const r=$('wrap').getBoundingClientRect(); if(Math.abs(r.width-roW)<1&&Math.abs(r.height-roH)<1) return; roW=r.width; roH=r.height; requestAnimationFrame(layout); }).observe($('wrap')); }
+// 第12段階：チュートリアルの置き場所。スマホ縦はパネルの中、パソコンとスマホ横は地図の上に浮かべる
+const PORT=matchMedia('(max-width: 820px) and (orientation: portrait)');
+// 横画面の場所えらび・作戦設定のときは、地図（検索欄・敵の入口の番号）が見えるようにパネルの中に出す
+function placeTut(){ const el=$('tut'); if(PORT.matches||(LAND.matches&&(phase!=='play'||setupOn))){ if(el.parentNode!==$('hud').parentNode) $('hud').after(el); el.classList.remove('tr'); } else if(el.parentNode!==$('wrap')) $('wrap').appendChild(el); }
+for(const q of [PORT,LAND]) q.addEventListener?q.addEventListener('change',placeTut):q.addListener(placeTut);
+placeTut();
+$('tutMin').onclick=()=>{ const m=!$('tut').classList.contains('min'); $('tut').classList.toggle('min',m); $('tutMin').textContent=m?'説明をひらく':'たたむ'; $('tutMin').setAttribute('aria-expanded',String(!m)); };
+// 浮かべた説明の下にユニットや強化パネルがあるときは、反対の角へ動かす
+function tutDodge(){
+  const el=$('tut'); if(el.hidden||el.parentNode!==$('wrap')) return;
+  const under=rect=>{ const c=cv.getBoundingClientRect(), m=24; return towers.some(t=>{ const x=c.left+t.x, y=c.top+t.y; return x>rect.left-m&&x<rect.right+m&&y>rect.top-m&&y<rect.bottom+m; })||(pending&&(()=>{ const x=c.left+pending.x, y=c.top+pending.y; return x>rect.left-m&&x<rect.right+m&&y>rect.top-m&&y<rect.bottom+m; })()); };
+  const selOn=!$('sel').hidden&&$('sel').parentNode===$('wrap');
+  const tr=el.classList.contains('tr'), r=el.getBoundingClientRect();
+  if(phase!=='play'){ if(tr) el.classList.remove('tr'); return; }   // 場所えらびのときは上に検索欄があるので左下
+  if(!tr&&(selOn||under(r))) el.classList.add('tr');
+  else if(tr&&!selOn&&under(r)){ el.classList.remove('tr'); if(under(el.getBoundingClientRect())) el.classList.add('tr'); }
+}
+// パソコンでは設定を開いておく（スマホはたたんでおく）
+if(!SMALL.matches) $('more').open=true;
 // 向きを変えたあとは、地図の大きさが決まってからもう一度合わせる（ゲームの進み具合はそのまま）
 addEventListener('orientationchange',()=>setTimeout(layout,250));
 reset(); layout(); ui(); requestAnimationFrame(loop);
