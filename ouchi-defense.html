@@ -232,8 +232,8 @@ body{touch-action:manipulation}
 #tut.min #tutT,#tut.min #tutTo,#tut.min #tutNext,#tut.min #tutEnd{display:none!important}
 #tut.min .row{justify-content:flex-end} #tut.min #tutMin{flex:0 0 auto}
 /* パソコン・スマホ横画面：チュートリアルは地図の上に浮かべる（ユニットや強化パネルと重なるときは反対の角へ） */
-#wrap>#tut{position:absolute;z-index:780;left:calc(10px + var(--sal));bottom:10px;width:min(380px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;box-shadow:0 6px 20px #0006}
-#wrap>#tut.tr{left:auto;bottom:auto;right:10px;top:calc(10px + var(--sat))}
+#wrap>#tut{position:absolute;z-index:780;left:calc(10px + var(--sal));bottom:10px;width:min(380px,calc(100% - 76px));max-height:calc(100% - 20px);overflow:auto;box-shadow:0 6px 20px #0006}
+#wrap>#tut.tr{left:auto;bottom:auto;right:66px;top:calc(10px + var(--sat))}
 #tutTo{margin:-4px 0 8px!important;font-size:13px!important;font-weight:800;color:#a8410f;background:#fff;border-radius:8px;padding:3px 8px}
 /* 作戦開始ボタンは、横幅いっぱいの独立した行にする */
 .setGoRow{display:flex} .setGoRow button{flex:1;min-height:48px;font-size:16px;white-space:normal;line-height:1.25}
@@ -313,14 +313,14 @@ body[data-ph=play] #wrap{touch-action:none}
  aside>*{flex-shrink:0}
  #pinfo{font-size:11px;padding:3px 6px;min-height:0}
  #tutTo{font-size:11px!important}
- #wrap>#tut{width:min(290px,calc(100% - 20px));padding:6px 8px;max-height:calc(100% - 16px)} #wrap>#tut p{font-size:12px;margin:0 0 4px} #wrap>#tut .row button{min-height:44px;font-size:12px;padding:2px 4px}
+ #wrap>#tut{width:min(290px,calc(100% - 76px));padding:6px 8px;max-height:calc(100% - 16px)} #wrap>#tut p{font-size:12px;margin:0 0 4px} #wrap>#tut .row button{min-height:44px;font-size:12px;padding:2px 4px}
  .ov#ov{position:fixed;z-index:1000}
  #wrap .pick{left:calc(6px + var(--sal))}
  .leaflet-bar a,.leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
 }
 /* ===== 第12段階 修正：小さい横画面のチュートリアル（簡易表示） ===== */
 #tutS{margin:0;font-size:12px;line-height:1.35;font-weight:800;color:#a8410f} #tutS b{color:var(--ink);margin-right:2px}
-#wrap>#tut.lite{width:min(360px,calc(100% - 20px));padding:4px 6px}
+#wrap>#tut.lite{width:min(360px,calc(100% - 76px));padding:4px 6px}
 #tut.lite:not(.open){display:flex;align-items:center;gap:6px}
 #tut.lite:not(.open) #tutN,#tut.lite:not(.open) #tutT,#tut.lite:not(.open) #tutTo,#tut.lite:not(.open) #tutEnd{display:none!important}
 #tut.lite:not(.open) #tutS{flex:1 1 auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -339,6 +339,17 @@ body[data-ph=play] #wrap{touch-action:none}
  .tw.moreL.moreR{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
  .tw.moreL:not(.moreR){-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 100%)}
 }
+/* ===== 第12段階 実機修正：初期画面のボタン（縦画面は2列×2段、検索欄は独立した行） ===== */
+.pick #mode{white-space:normal;line-height:1.2}
+@media (max-width:820px) and (orientation:portrait){
+ .pick{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:8px 10px;top:calc(8px + var(--sat));left:calc(8px + var(--sal));right:calc(8px + var(--sar))}
+ .pick p,.pick .srch,.pick #res{grid-column:1/-1}
+ .pick p{font-size:13px;line-height:1.35}
+ .pick button{min-height:44px;font-size:14px;padding:4px 6px;line-height:1.2}
+}
+/* 全体表示ボタン */
+.fitCtl a{font-size:12px!important;font-weight:800;color:var(--ink);text-decoration:none;display:flex!important;align-items:center;justify-content:center}
+.fitCtl a span{line-height:1}
 @media (prefers-reduced-motion:reduce){ #more>summary::before{transition:none} }
 </style>
 </head>
@@ -605,8 +616,14 @@ const EN = {
 
 // ===== 地図 =====
 // 細かい倍率にできるので、小さい画面でも戦う範囲が地図いっぱいに広がる
-const map = L.map('map',{zoomControl:true,zoomSnap:.1,zoomDelta:.5}).setView([35.4600,139.5900],15);
+// 第12段階：拡大・縮小のアニメーションは使わない（アニメーション中は地図とゲームの絵がずれるため）
+const map = L.map('map',{zoomControl:true,zoomSnap:.1,zoomDelta:.5,zoomAnimation:false,markerZoomAnimation:false,maxBoundsViscosity:1}).setView([35.4600,139.5900],15);
 map.zoomControl.setPosition('bottomright');   // 検索欄と重ならないように右下へ
+// 第12段階：全体表示ボタン（ゲーム中だけ。おうち・出現地点・敵の通り道がすべて見える範囲に戻す）
+const FitCtl=L.Control.extend({ options:{position:'bottomright'}, onAdd(){ const d=L.DomUtil.create('div','leaflet-bar fitCtl'); const a=L.DomUtil.create('a','',d);
+  a.href='#'; a.role='button'; a.title='全体表示'; a.setAttribute('aria-label','全体表示（おうちと敵の通り道がすべて見える大きさに戻す）'); a.innerHTML='<span>全体</span>';
+  L.DomEvent.disableClickPropagation(d); L.DomEvent.on(a,'click',e=>{ L.DomEvent.preventDefault(e); fitAll(); }); return d; } });
+const fitCtl=new FitCtl(); fitCtl.addTo(map); fitCtl.getContainer().hidden=true;
 const GSI='<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">地理院タイル</a>';
 const photo = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:GSI});
 const std = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:GSI}).addTo(map);
@@ -616,7 +633,14 @@ $('lay').onclick=()=>setLayer(!usePhoto);
 $('lay').textContent='航空写真に切り替え';
 $('sz').onclick=()=>{ szI=(szI+1)%3; SZ=SZS[szI][0]; $('sz').textContent='キャラ：'+SZS[szI][1]; };
 
-const lockMap = on => { for (const h of ['dragging','scrollWheelZoom','doubleClickZoom','touchZoom','boxZoom','keyboard']) on?map[h].disable():map[h].enable(); map.zoomControl.getContainer().hidden=on; };
+const lockMap = on => { for (const h of ['dragging','scrollWheelZoom','doubleClickZoom','touchZoom','boxZoom','keyboard']) on?map[h].disable():map[h].enable(); map.zoomControl.getContainer().hidden=on; fitCtl.getContainer().hidden=true; if(!on) freeLimits(); };
+// 第12段階：ゲーム中も地図を動かせるようにする（2回タップの配置と重ならないよう、ダブルタップ拡大・範囲拡大は使わない）
+function playMap(){ for(const h of ['dragging','scrollWheelZoom','touchZoom','keyboard']) map[h].enable(); map.doubleClickZoom.disable(); map.boxZoom.disable();
+  map.zoomControl.getContainer().hidden=false; fitCtl.getContainer().hidden=false; }
+// 動かせる範囲と拡大率の上限・下限（防衛エリアから大きく外れない、極端に拡大・縮小しない）
+const fitB=()=>home.toBounds(RADIUS*2.1);
+function playLimits(){ const zf=map.getBoundsZoom(fitB()); layoutBusy=true; map.setMaxBounds(home.toBounds(RADIUS*2.1*2.2)); map.setMinZoom(zf-.6); map.setMaxZoom(Math.min(18,zf+3)); layoutBusy=false; }
+function freeLimits(){ layoutBusy=true; map.setMaxBounds(null); map.setMinZoom(0); map.setMaxZoom(18); layoutBusy=false; }
 
 // ===== 場所えらび =====
 let home=null, homeMk=null, ring=null, phase='select';
@@ -868,7 +892,7 @@ function dfFor(ids){ if(!real) return {ok:false,demo:true}; try{ return evalDf(D
 const cv=$('cv'), cx=cv.getContext('2d');
 let SZ=1, szI=1; const SZS=[[1.3,'大'],[1,'中'],[.65,'小']];   // キャラの大きさ
 let W=0,H=0,U=1,K=1, ROUTES=[], EDGES=[], R=[], roadImg=null, homePx=null, real=false;
-let setView=false, layoutBusy=false, lastMoveT=0;   // setView：作戦設定中に地図を動かした
+let setView=false, layoutBusy=false, lastMoveT=0, userView=false, roadAt=null, shotOffM=0;   // shotOffM：弾が出る高さ（メートル）   // setView：作戦設定中に地図を動かした／userView：ゲーム中に地図を拡大・移動した（第12段階）
 let G0=null, DC=null, CANDS=[], omIds=[], slots=[null,null,null], slotA=0, setMode='omakase', setList=null, setIdx=0, setNote='', setupOn=false, curDf=null, candPx=[], ROUTE_SLOT=[];   // 第8段階：作戦設定
 let healed=0, stopTotal=0, hurtTotal=0, waveHurt=false, boarSaid=false, tapFx=null, pending=null, tapNg=null, moving=null, lastTouch=false, money,lives,wave,towers,enemies,shots,booms,queue,spawnT,pick='cat',sel=null,speed=1,waveOn=false,mouse=null,over=false;
 
@@ -887,7 +911,7 @@ async function start(){
   G0=g.G; DC=dfCtx(G0); CANDS=spawnCands(DC); omIds=[...g.ids]; slots=[0,1,2].map(i=>omIds[i]??null); slotA=0; setMode='omakase'; setList=null; setIdx=0; ROUTE_SLOT=omIds.map((_,i)=>i); curDf=dfFor(omIds);
   $('pick').hidden=true; phase='play'; ring?.remove();
   $('msg').textContent = real ? `${ROUTES.length<3?`道の形の都合で、出現地点は${ROUTES.length}か所です。`:''}${ROUTES.length}方向から本物の道（${roadSrc==='gsi'?'国土地理院の道路中心線':'OpenStreetMap'}）を通って敵が来ます。まず作戦設定で、敵の出てくる場所と防衛難易度を決めてください。赤くぬられた場所にはユニットを置けません（点線と赤い色は、ウェーブ中は消えます）` : `道路データが取れなかったので、デモの道（格子状）で遊びます（防衛難易度は判定対象外です）。少し時間をおいて「場所を選び直す」から試すと取れることがあります。（${fetchLog.join('／')}）`;
-  reset(); newGame(); layout(); ui(); setupOpen();
+  reset(); newGame(); userView=false; layout(); ui(); setupOpen();
   setTimeout(layout,300);
 }
 function reset(){ devPlay=false; devLvUsed=false; healed=0; stopTotal=0; hurtTotal=0; soldKills=0; $('ovX').hidden=true; money=START_MONEY; lives=20; wave=0; towers=[]; enemies=[]; shots=[]; booms=[]; queue=[]; spawnT=0; sel=null; waveOn=false; over=false; pending=null; moving=null; }
@@ -896,29 +920,51 @@ let zoneImg=null;
 function layout(){
   if(phase==='play'){ pending=null; tapNg=null; }   // 第12段階：大きさが変わる（回転など）と1回目のタップ位置がずれるので、やり直してもらう
   layoutBusy=true; map.invalidateSize(); layoutBusy=false;
-  if(phase==='play'&&!(setupOn&&setView)){ layoutBusy=true; map.fitBounds(home.toBounds(RADIUS*2.1),{animate:false}); layoutBusy=false; }
+  const inPlay=phase==='play'&&!setupOn;
+  if(inPlay) playLimits();
+  if(phase==='play'&&!(setupOn&&setView)&&!(inPlay&&userView)){ layoutBusy=true; map.fitBounds(fitB(),{animate:false}); layoutBusy=false; }   // ゲーム中に地図を動かしていたら、その見え方のまま
   const dpr=devicePixelRatio||1, b=cv.getBoundingClientRect();
   W=b.width; H=b.height; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
   U=Math.max(Math.min(W,H)/100,4.6);
   if(phase!=='play') return;
-  const px=p=>map.latLngToContainerPoint(p);
-  // 画面の大きさが変わっても同じ距離になるように、1mが画面の何点かを計る
-  K=px(home).distanceTo(px(L.latLng(home.lat,home.lng+100/(111320*Math.cos(home.lat*Math.PI/180)))))/100;
-  R=ROUTES.map(r=>{ const pts=r.map(px), cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1])); return {pts,cum,len:cum[cum.length-1],lenM:cum[cum.length-1]/K}; });
-  homePx=px(home);
-  candPx=G0?CANDS.map(id=>{ const q=px(G0.nodes.get(id)); return {id,x:q.x,y:q.y}; }):[];
-  for(const t of towers){ const p=px(t.ll); t.x=p.x; t.y=p.y; }
-  for(const t of towers) if(t.k==='mol') placeBars(t);
-  // 道路を下書きしておく
+  zoneImg=document.createElement('canvas'); zoneImg.width=W*dpr; zoneImg.height=H*dpr;
+  reproject(true);
+}
+// 第12段階：緯度経度 → 画面の点。Leaflet の latLngToContainerPoint は1点単位に丸めるので、丸めない計算を使う
+// （拡大率によって距離の計算がわずかに変わらないように）
+const proj=ll=>map.project(ll,map.getZoom())._subtract(map.getPixelOrigin())._add(map._getMapPanePos());
+// 画面の上の位置を計算し直す。戦いの計算はメートル（敵の進んだ距離 e.d、射程 r など）で行っているので、
+// 地図を拡大・縮小・移動しても、敵の速さ・射程・攻撃範囲・柵・おうちの位置は変わらない。
+function reproject(full){
+  if(phase!=='play'||!home) return;
+  const oh=homePx&&{x:homePx.x,y:homePx.y}, oK=K;
+  // 1mが画面の何点か（拡大率で変わる）
+  K=proj(home).distanceTo(proj(L.latLng(home.lat,home.lng+100/(111320*Math.cos(home.lat*Math.PI/180)))))/100;
+  R=ROUTES.map(r=>{ const pts=r.map(proj), cum=[0]; for(let i=1;i<pts.length;i++) cum.push(cum[i-1]+pts[i].distanceTo(pts[i-1])); return {pts,cum,len:cum[cum.length-1],lenM:cum[cum.length-1]/K}; });
+  homePx=proj(home);
+  candPx=G0?CANDS.map(id=>{ const q=proj(G0.nodes.get(id)); return {id,x:q.x,y:q.y}; }):[];
+  for(const t of towers){ const p=proj(t.ll); t.x=p.x; t.y=p.y; }
+  // 飛んでいる弾・花火・粒・文字は画面の点で持っているので、同じ割合で動かす（弾の速さも同じ割合）
+  if(oh&&oK&&(oK!==K||oh.x!==homePx.x||oh.y!==homePx.y)){ const f=K/oK, mv=o=>{ o.x=homePx.x+(o.x-oh.x)*f; o.y=homePx.y+(o.y-oh.y)*f; };
+    for(const q of shots){ mv(q); q.sp*=f; } for(const q of booms){ mv(q); q.r*=f; } for(const q of parts){ mv(q); q.vx*=f; q.vy*=f; } for(const q of floats) mv(q); if(tapFx) mv(tapFx); }
+  if(full||!roadImg) buildRoads();
+}
+// 道路の下書き。地図を動かしている間は、前の下書きを同じ割合で動かして使い、動かし終わったら描き直す
+function buildRoads(){
+  const dpr=devicePixelRatio||1;
   roadImg=document.createElement('canvas'); roadImg.width=W*dpr; roadImg.height=H*dpr;
   const rc=roadImg.getContext('2d'); rc.setTransform(dpr,0,0,dpr,0,0); rc.lineCap='round';
   rc.strokeStyle= real?'#ffffff55':'#e9e2cf'; rc.lineWidth= real?1.5:.9*U;
-  rc.beginPath(); for(const [a,b] of EDGES){ const p=px(a), q=px(b); rc.moveTo(p.x,p.y); rc.lineTo(q.x,q.y); } rc.stroke();
-  zoneImg=document.createElement('canvas'); zoneImg.width=W*dpr; zoneImg.height=H*dpr;
+  rc.beginPath(); for(const [a,b] of EDGES){ const p=proj(a), q=proj(b); rc.moveTo(p.x,p.y); rc.lineTo(q.x,q.y); } rc.stroke();
+  roadAt={x:homePx.x,y:homePx.y,K};
 }
+// 全体表示ボタン
+function fitAll(){ if(phase!=='play'||setupOn) return; dropPend('全体表示にした'); userView=false; layoutBusy=true; map.fitBounds(fitB(),{animate:false}); layoutBusy=false; reproject(true); $('msg').textContent='全体表示に戻しました。'; }
 addEventListener('resize',layout);
-map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); else if(setupOn&&!layoutBusy){ setView=true; layout(); setRender(); } });
-map.on('move zoom',()=>{ if(setupOn&&!layoutBusy) lastMoveT=performance.now(); });
+map.on('zoomend moveend',()=>{ if(phase!=='play') layout(); else if(setupOn&&!layoutBusy){ setView=true; layout(); setRender(); } else if(!setupOn&&!layoutBusy) reproject(true); });
+map.on('move zoom',()=>{ if(setupOn&&!layoutBusy) lastMoveT=performance.now(); if(phase==='play'&&!setupOn&&!layoutBusy) reproject(false); });
+// ゲーム中に地図を動かし始めたら、仮の場所・仮の移動先を取り消す（そのあとは、もう一度2回タップ）
+map.on('movestart zoomstart',()=>{ if(phase==='play'&&!setupOn&&!layoutBusy){ userView=true; dropPend('地図を動かした'); } });
 // 作戦設定中だけ地図を動かせる（ダブルタップの拡大は、候補のタップとまちがえないよう使わない）
 function setupMap(on){ lockMap(!on); if(on) map.doubleClickZoom.disable(); }
 
@@ -1327,9 +1373,9 @@ $('setRe').onclick=()=>{ if(!setupOn) return;
   applySlots(); };
 $('setFit').onclick=()=>{ if(!setupOn) return; setView=false; layout(); setRender(); };
 $('setGo').onclick=()=>{ if(!setupOn||!canGo()) return;
-  setupOn=false; setView=false; setupMap(false); game.df=curDf?JSON.parse(JSON.stringify(curDf)):{ok:false};   // この時点の難易度で確定（あとで画面を回しても変わらない）
+  setupOn=false; setView=false; setupMap(false); playMap(); userView=false; game.df=curDf?JSON.parse(JSON.stringify(curDf)):{ok:false};   // この時点の難易度で確定（あとで画面を回しても変わらない）
   const d=game.df; $('msg').textContent=(d.ok?`防衛難易度 ${d.score}（${rankOf(d.score)[2]}）で決まりました。`:'防衛難易度は判定対象外です。')+`${ROUTES.length}か所から敵が来ます。道のそばにユニットを置きましょう。`;
-  SFX.place(); layout(); ui(); };
+  SFX.place(); layout(); shotOffM=U/K; ui(); };   // 弾の出る高さ：これまでと同じ（全体表示のときのキャラ1段ぶん）を、ゲーム開始時にメートルに直して固定
 // 自由設定：地図のタップで出現地点を選ぶ
 function setTap(p){
   if(performance.now()-lastMoveT<300) return;
@@ -1557,7 +1603,9 @@ const unlocked=k=>!TW[k].unlock||lvInfo(PL.xp).lv>=TW[k].unlock;
 function plvUI(){ const L=lvInfo(PL.xp), tt=(()=>{ try{ return curTitle(); }catch(e){ return null; } })(); $('plv').innerHTML=`${tt?`<span class="ttl">🏅${esc(tt)}</span>`:''}プレイヤー Lv${L.lv}<span class="bar"><i style="width:${L.cur/L.need*100}%"></i></span><small>${L.cur}/${L.need} 経験値</small>`; }
 // モード（ふつう／エンドレス）
 let mode='normal';
-const modeUI=()=>{ const ok=lvInfo(PL.xp).lv>=UNLOCK_MODE; if(!ok) mode='normal'; $('mode').textContent= ok?`モード：${mode==='endless'?'エンドレス':'ふつう（10ウェーブ）'}`:`🔒エンドレスはLv${UNLOCK_MODE}から`; $('mode').disabled=!ok; };
+// 第12段階：モード名は短く（読み上げでは「モード：」から始まる名前を使う）
+const modeUI=()=>{ const ok=lvInfo(PL.xp).lv>=UNLOCK_MODE; if(!ok) mode='normal'; $('mode').textContent= ok?(mode==='endless'?'エンドレス':'ふつう（10波）'):`🔒エンドレス Lv${UNLOCK_MODE}〜`;
+  $('mode').setAttribute('aria-label', ok?`モード：${mode==='endless'?'エンドレス（押すとふつうに切り替え）':'ふつう 10ウェーブ（押すとエンドレスに切り替え）'}`:`エンドレスモードはプレイヤーレベル${UNLOCK_MODE}から使えます`); $('mode').title=$('mode').getAttribute('aria-label'); $('mode').disabled=!ok; };
 $('mode').onclick=()=>{ mode=mode==='endless'?'normal':'endless'; modeUI(); };
 // 市区町村名を調べる（国土地理院の逆ジオコーダー＋市区町村コード表。だめならOpenStreetMap）
 let muniP=null;
@@ -2238,7 +2286,7 @@ const TUT=[
     done:()=>towers.some(t=>t.lv>=2), next:true},
   {id:'end', s:'説明はここまで。「おわる」で閉じる', el:null, t:()=>(towers.some(t=>t.lv>=2)?'強化できました！ 強化すると攻撃力が1.5倍、射程も少し広がります（ユニットの下の黄色い丸が強化の回数）。':'')+'ウェーブの間は、ユニットを増やしたり、強化したり、動かしたりできます。全10ウェーブ守りきれば勝ちです。くわしい説明は「遊び方」にあります。', last:true}
 ];
-let tutI=-1, tutShownId=null, tutOpen=false;   // tutOpen：小さい横画面で「詳しく」を開いているか（手順が進んでもそのまま）
+let tutI=-1, tutShownId=null, tutOpen=false, tutMinOn=false;   // tutMinOn：縦画面・パソコンで「たたむ」を押しているか（第12段階：回転しても壊れないように状態を分けて持つ）   // tutOpen：小さい横画面で「詳しく」を開いているか（手順が進んでもそのまま）
 const tutKey='ouchi2d_tutorial_done';
 const tutSeen=()=>{ try{ return localStorage.getItem(tutKey)==='1'; }catch(e){ return false; } };
 const tutMark=()=>{ try{ localStorage.setItem(tutKey,'1'); }catch(e){} };
@@ -2251,7 +2299,9 @@ function tutShow(){
   const lite=tutLite(); $('tut').classList.toggle('lite',lite); $('tut').classList.toggle('open',lite&&tutOpen);
   $('tutMore').hidden=!lite; $('tutMore').textContent=tutOpen?'たたむ':'詳しく'; $('tutMore').setAttribute('aria-expanded',String(tutOpen));
   const sh=st.s?(typeof st.s==='function'?st.s():st.s):(st.to||''); $('tutS').hidden=!lite; $('tutS').innerHTML=`<b>${tutI+1}/${TUT.length}</b> 👉 ${sh}`;
-  if(tutShownId!==st.id&&!lite){ tutShownId=st.id; requestAnimationFrame(()=>scrollAside($('tut'))); $('tut').classList.remove('min'); $('tutMin').textContent='たたむ'; $('tutMin').setAttribute('aria-expanded','true'); }
+  if(tutShownId!==st.id){ tutShownId=st.id; tutMinOn=false; if(!lite) requestAnimationFrame(()=>scrollAside($('tut'))); }   // 手順が進んだら、縦画面・パソコンの「たたむ」は開き直す（小さい横画面の簡易表示はそのまま）
+  // 小さい横画面の簡易表示では .min を使わない（.min は縦画面・パソコン用）。回転して戻ったら、前の状態を戻す
+  $('tut').classList.toggle('min',!lite&&tutMinOn); $('tutMin').textContent=tutMinOn?'説明をひらく':'たたむ'; $('tutMin').setAttribute('aria-expanded',String(!tutMinOn));
   $('tutN').textContent=`チュートリアル ${tutI+1}/${TUT.length}`; $('tutT').textContent=typeof st.t==='function'?st.t():st.t;
   $('tutNext').hidden=!(st.next||st.last); $('tutNext').textContent=st.last?'おわる':'次へ';
   $('tutEnd').hidden=!!st.last;
@@ -2300,7 +2350,7 @@ addEventListener('pointercancel',e=>{ if(gPtr.has(e.pointerId)){ gBad=true; drop
 const confirmTap=p=>{ tapNg=null; if(!lastTouch) return true; if(pending&&Math.hypot(pending.x-p.x,pending.y-p.y)<3.4*U) return true; pending={x:p.x,y:p.y}; return false; };
 const fx=(p,ok)=>{ tapFx={x:p.x,y:p.y,t:performance.now(),ok}; };
 $('wrap').addEventListener('click',e=>{
-  if(phase!=='play'||over||e.target.closest('.ov,.pick,#sel,#banner,#tut')) return;   // 第12段階：地図に浮かべた説明（#tut）を押しても、下の地図には置かない
+  if(phase!=='play'||over||!e.target.isConnected||e.target.closest('.ov,.pick,#sel,#banner,#tut,.leaflet-control')) return;   // 押したボタンが書き直されて画面から外れた（強化パネルなど）ときも、地図の操作にしない   // 第12段階：地図に浮かべた説明（#tut）を押しても、下の地図には置かない
   const p=ptr(e);
   if(gBad){ gBad=false; return void($('msg').textContent='指を動かしたので、置く・選ぶのをやめました。もう一度タップしてください。'); }
   if(setupOn) return setTap(p);
@@ -2366,7 +2416,7 @@ function step(dt){
     b.nt=(b.nt??0)-dt; if(waveOn&&b.nt<=0){ b.nt=1.8; b.fire=.35; let n=0; for(const t of towers) if(!TW[t.k].support&&Math.hypot(t.x-b.x,t.y-b.y)<=b.r*K&&n++<4) floatTxt(t.x+(Math.random()-.5)*2*U,t.y-3.2*U,['♪','🍙','♪','🍳'][n%4],'#fff',Math.max(13,1.6*U)); } }
   for(const t of towers){ t.cd-=dt; t.fire-=dt; if(TW[t.k].support||t.cd>0) continue;
     const strong=TW[t.k].strong; let best=null,bd=-1; for(const e of enemies){ if(e.dead) continue; const p=posOn(e.ri,e.d); if(Math.hypot(p.x-t.x,p.y-t.y)<=t.r*K){ const v=strong?e.hp:e.d/R[e.ri].lenM; if(v>bd){ bd=v; best=e; } } }   // ふくろうはいちばん体力の多い敵をねらう
-    if(!best) continue; t.cd=TW[t.k].rate/(1+(t.buff||0)); t.fire=.22; shots.push({x:t.x,y:t.y-U,e:best,t,sp:420*K}); SFX.shoot(t.k); }
+    if(!best) continue; t.cd=TW[t.k].rate/(1+(t.buff||0)); t.fire=.22; shots.push({x:t.x,y:t.y-shotOffM*K,e:best,t,sp:420*K}); SFX.shoot(t.k); }   // 第12段階：弾の出る高さはメートルで持つ（地図を拡大しても弾の届く時間が変わらないように）
   for(const s of shots){ if(s.e.dead){ s.done=true; continue; } const p=posOn(s.e.ri,s.e.d), dx=p.x-s.x, dy=p.y-s.y, l=Math.hypot(dx,dy), mv=s.sp*dt;
     if(l<=mv){ s.done=true; hit(s.t,s.e,p); } else { s.x+=dx/l*mv; s.y+=dy/l*mv; } }
   shots=shots.filter(s=>!s.done); for(const b of booms) b.life-=dt; booms=booms.filter(b=>b.life>0); enemies=enemies.filter(e=>!e.dead);
@@ -2414,7 +2464,7 @@ function drawZones(){
 function draw(t){
   cx.clearRect(0,0,W,H);
   if(phase!=='play') return;
-  if(roadImg) cx.drawImage(roadImg,0,0,W,H);
+  if(roadImg){ if(roadAt&&(roadAt.K!==K||roadAt.x!==homePx.x||roadAt.y!==homePx.y)){ const f=K/roadAt.K; cx.drawImage(roadImg,homePx.x-roadAt.x*f,homePx.y-roadAt.y*f,W*f,H*f); } else cx.drawImage(roadImg,0,0,W,H); }
   cx.lineCap='round'; cx.lineJoin='round';
   // ウェーブの前（と終わったあと）だけ、置けない場所とルートの点線を表示する
   if(!waveOn){
@@ -2473,13 +2523,13 @@ if(window.ResizeObserver){ let roW=0, roH=0; new ResizeObserver(()=>{ const r=$(
 // 第12段階：チュートリアルの置き場所。スマホ縦はパネルの中、パソコンとスマホ横は地図の上に浮かべる
 const PORT=matchMedia('(max-width: 820px) and (orientation: portrait)');
 // 横画面の場所えらび・作戦設定のときは、地図（検索欄・敵の入口の番号）が見えるようにパネルの中に出す
-function placeTut(){ const el=$('tut'); if(PORT.matches||(LAND.matches&&(phase!=='play'||setupOn))){ if(el.parentNode!==$('hud').parentNode) $('hud').after(el); el.classList.remove('tr','see'); } else if(el.parentNode!==$('wrap')) $('wrap').appendChild(el); if(tutI>=0) tutShow(); }
+function placeTut(){ const el=$('tut'); if(PORT.matches||(LAND.matches&&(phase!=='play'||setupOn))){ if(el.parentNode!==$('hud').parentNode){ $('hud').after(el); if(tutI>=0) setTimeout(()=>scrollAside(el),80); } el.classList.remove('tr','see'); } else if(el.parentNode!==$('wrap')) $('wrap').appendChild(el); if(tutI>=0) tutShow(); }   // 回転してパネルに戻したら、説明が見える位置までスクロール
 for(const q of [PORT,LAND]) q.addEventListener?q.addEventListener('change',placeTut):q.addListener(placeTut);
 placeTut();
 $('tutMore').onclick=()=>{ tutOpen=!tutOpen; tutShow(); };
 // 小さい横画面で、地図の上に浮かべているときは簡易表示（1〜2行）にする
 function tutLite(){ return LAND.matches&&$('tut').parentNode===$('wrap'); }
-$('tutMin').onclick=()=>{ const m=!$('tut').classList.contains('min'); $('tut').classList.toggle('min',m); $('tutMin').textContent=m?'説明をひらく':'たたむ'; $('tutMin').setAttribute('aria-expanded',String(!m)); };
+$('tutMin').onclick=()=>{ tutMinOn=!tutMinOn; tutShow(); };
 // 浮かべた説明の下にユニットや強化パネルがあるときは、反対の角へ動かす
 function tutDodge(){
   const el=$('tut'); if(el.hidden||el.parentNode!==$('wrap')) return;
